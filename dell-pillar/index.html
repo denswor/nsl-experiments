@@ -608,6 +608,26 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .htc-gpu--tall .htc-gpu__art{width:506.5px;height:242px}
 .htc-gpu--short .htc-gpu__art{width:497px;height:215px}
 
+@media (max-width:1023px){
+  .htc-s5,.htc-s7{grid-column:1 / -1}
+  .htc-u__art{max-width:565px;width:100%;margin-left:-25px}
+}
+@media (max-width:719px){
+  .htc-switch{position:static;align-self:flex-start;margin-top:var(--space-16)}
+  .htc-card{padding:var(--space-24);gap:var(--space-16)}
+  .htc-u__copy{grid-template-columns:1fr;gap:var(--space-12)}
+  .htc-u__art{margin:var(--space-8) 0 -8px -12px}
+  .htc-st{grid-template-columns:1fr;padding-right:var(--space-24);row-gap:var(--space-24)}
+  .htc-st__img{left:-24px;width:calc(100% + 48px)}
+  .htc-drive{padding-top:calc(89.32% + 10px)}
+  .htc-st__side{border-left:0;border-top:1px solid var(--border-default);padding:var(--space-16) 0 0}
+  .htc-ia--dark{min-height:560px;background-position:62% 100%;background-size:auto 70%;background-color:#202834}
+  .htc-ia__tag{bottom:var(--space-24)}.htc-ia__tag--intel{left:24px}.htc-ia__tag--amd{left:auto;right:24px}
+  .htc-ia--light{grid-template-columns:1fr}
+  .htc-ia__cpus{grid-column:1;grid-row:auto}
+  .htc-gpu--tall,.htc-gpu--short{min-height:400px}
+}
+
 body{overflow-x:clip}
 
 /* ===== local navigation: fixed under the sticky header once the content sheet reaches it ===== */
