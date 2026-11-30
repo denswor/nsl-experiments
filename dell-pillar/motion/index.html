@@ -89,7 +89,8 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .shopsec .g3 .shop{flex-direction:row;align-items:flex-start;padding:var(--space-32)}
 .shopsec .g3 .shop__arrow{align-self:center}
 /* Popular chassis / configurations */
-.chassis{background:var(--bg-subtle);padding:var(--space-80) 0}
+/* Popular chassis: tinted surface; final colour TBD — change --chassis-bg only */
+.chassis{--chassis-bg:var(--bg-muted);background:var(--chassis-bg);padding:var(--space-80) 0}
 .chassis .chead{display:flex;flex-direction:column;gap:var(--space-12);margin-bottom:var(--space-40)}
 .chassis .chead h2,.chassis .chead p{margin:0}
 .chassis .chead p{font:var(--text-body-lg);color:var(--text-secondary);max-width:860px}
