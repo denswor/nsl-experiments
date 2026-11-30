@@ -577,7 +577,7 @@ span.nsl-tag--filled:hover { background: var(--tc); } span.nsl-tag--subtle:hover
 .nsl-gallery--mobile .nsl-gallery__thumb { width: 48px; height: 36px; }
 
 /* ---------- Commerce ---------- */
-.nsl-pcard { position: relative; display: flex; flex-direction: column; gap: var(--space-16); padding: 40px var(--space-24) var(--space-24); background: var(--bg-default); border-radius: var(--radius-xs); box-shadow: var(--shadow-md); transition: box-shadow .15s; min-width: 0; }
+.nsl-pcard { position: relative; display: flex; flex-direction: column; gap: var(--space-16); padding: 40px var(--space-24) var(--space-24); background: var(--bg-default); border-radius: var(--radius-md); box-shadow: var(--shadow-md); transition: box-shadow .15s; min-width: 0; }
 .nsl-pcard:hover { box-shadow: var(--shadow-lg); }
 .nsl-pcard:hover .nsl-btn--primary-subtle:not(:hover) { border-color: var(--brand-default); }
 .nsl-pcard--compact { gap: var(--space-12); padding-top: 52px; }
@@ -661,7 +661,12 @@ span.nsl-tag--filled:hover { background: var(--tc); } span.nsl-tag--subtle:hover
 .nsl-cartdd__total b { font: 700 20px/24px var(--font-mono); color: var(--text-primary); }
 
 /* ---------- Content ---------- */
-.nsl-review, .nsl-article { background: var(--bg-default); border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; min-width: 0; }
+.nsl-review { background: var(--bg-default); border: 1px solid var(--border-default); border-radius: var(--radius-md); overflow: hidden; min-width: 0; }
+/* ArticleCard shares the ProductCard surface: radius-md, shadow-md, shadow-lg on hover, no border */
+.nsl-article { background: var(--bg-default); border-radius: var(--radius-md); box-shadow: var(--shadow-md); transition: box-shadow .15s; overflow: hidden; min-width: 0; }
+.nsl-article:hover { box-shadow: var(--shadow-lg); }
+.nsl-article .nsl-img:has(img) { background: transparent; }
+.nsl-article .nsl-img img { object-fit: cover; }
 .nsl-review { padding: var(--space-24) 20px; display: flex; flex-direction: column; gap: var(--space-12); }
 .nsl-review__who { display: flex; align-items: center; gap: var(--space-12); font: 600 14px/20px var(--font-sans); color: var(--text-primary); }
 .nsl-review__date { font: 400 12px/16px var(--font-sans); color: var(--text-secondary); }
