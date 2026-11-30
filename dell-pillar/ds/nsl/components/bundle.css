@@ -593,7 +593,7 @@ span.nsl-tag--filled:hover { background: var(--tc); } span.nsl-tag--subtle:hover
 .nsl-pcard__title a:hover { color: var(--brand-default); }
 .nsl-pcard__foot { margin-top: auto; display: flex; flex-direction: column; gap: var(--space-16); padding-top: var(--space-8); }
 
-.nsl-mcard { container-type: inline-size; padding: var(--space-24); background: var(--bg-default); border-radius: var(--radius-xs); box-shadow: var(--shadow-md); border-bottom: 2px solid var(--border-brand); }
+.nsl-mcard { container-type: inline-size; padding: var(--space-24); background: var(--bg-default); border-radius: var(--radius-md); box-shadow: var(--shadow-md); border-bottom: 2px solid var(--border-brand); }
 .nsl-mcard__in { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr) 192px; gap: var(--space-24) 32px; }
 .nsl-mcard__media { display: flex; flex-direction: column; gap: var(--space-12); grid-row: 1 / span 2; }
 .nsl-mcard__media .nsl-img { color: var(--icon-default); }
