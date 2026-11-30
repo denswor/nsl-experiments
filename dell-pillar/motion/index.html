@@ -544,7 +544,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 
 /* How to choose (Figma "NSL — Dell PowerEdge pillar" 3:2) */
 .guide .head{position:relative}
-.htc-vr{position:absolute;opacity:0;pointer-events:none}
+.htc-vr{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;pointer-events:none}
 .htc-switch{position:absolute;right:0;bottom:0;display:flex;align-items:center;gap:4px;padding:4px;border:1px dashed var(--border-default);border-radius:var(--radius-full);font:500 12px/16px var(--font-sans);color:var(--text-secondary);background:var(--bg-default)}
 .htc-switch span{padding:0 8px;font:var(--text-mono-xs-medium,500 12px/16px var(--font-mono));text-transform:uppercase;letter-spacing:.04em}
 .htc-switch label{padding:6px 12px;border-radius:var(--radius-full);cursor:pointer}
@@ -604,7 +604,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .htc-gpu p{max-width:418px}
 .htc-gpu--short p{max-width:362px}
 .htc-gpu__tag{margin-top:auto;position:relative;z-index:1}
-.htc-gpu__art{position:absolute;right:0;bottom:0;max-width:100%;object-fit:none;object-position:left bottom}
+.htc-gpu__art{position:absolute;right:0;bottom:0;max-width:100%;object-fit:cover;object-position:left bottom}
 .htc-gpu--tall .htc-gpu__art{width:506.5px;height:242px}
 .htc-gpu--short .htc-gpu__art{width:497px;height:215px}
 
