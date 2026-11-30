@@ -135,7 +135,8 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .uses .uses__foot{margin-top:var(--space-40);font:var(--text-body-md);color:var(--text-secondary)}
 .uses .uses__foot b{color:var(--text-primary);font-weight:600}
 /* FAQ (bento, answers open) */
-.faqsec{padding:var(--space-80) 0}
+/* FAQ: tinted surface; final colour TBD — change --faq-bg only */
+.faqsec{--faq-bg:var(--bg-muted);background:var(--faq-bg);padding:var(--space-80) 0}
 .faqsec .faqb__head{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-24);margin-bottom:var(--space-40)}
 .faqsec .faqb__head h2{margin:0}
 .faqsec .faqb__grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter);align-items:stretch}
@@ -262,7 +263,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .faqx__panel{display:flex;flex-direction:column;gap:var(--space-16)}
 .faqx__panel p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
 .faqx .faqb__gens{margin-top:0}
-.faqx .faqb__gen{background:var(--bg-subtle)}
+.faqx .faqb__gen{background:var(--bg-default)}
 @media (prefers-reduced-motion:reduce){.faqx__item::details-content,.faqx__item .nsl-acc__head .nsl-icon{transition:none}}
 
 /* Shop by requirement — variant B: no arrow, icon on the right (64px), one step larger type; all six cards the same height */
@@ -675,6 +676,7 @@ body{overflow-x:clip}
 .sheet{z-index:2}
 .guide,.shopsec,.chassis,.why,.uses,.tsl,.faqsec{position:relative;z-index:2;background-color:var(--bg-default)}
 .chassis{background-color:var(--chassis-bg,var(--bg-default))}
+.faqsec{background-color:var(--faq-bg,var(--bg-default))}
 .guide{background-color:transparent}
 </style>
 </head>
