@@ -39,13 +39,13 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .list{border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-default)}
 .more{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:8px;font:var(--text-body-sm);color:var(--text-secondary)}
 .end{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:30px;background:var(--bg-subtle);border-radius:var(--radius-md);padding:40px;margin-top:8px}
-.end__ask{grid-column:span 5;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.end__ask{grid-column:span 4;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
 .end h2{margin:0;font:var(--text-heading-lg);letter-spacing:-.01em}
 .end p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
 .end__btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
 .end__note{font:var(--text-body-xs);color:var(--text-secondary)}
-.end__gens{grid-column:span 4;display:flex;flex-direction:column;gap:8px}
-.end h3{margin:0 0 4px;font:700 14px/20px var(--font-mono);color:var(--text-secondary)}
+.end__gens{grid-column:span 5;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-content:start}
+.end h3{grid-column:1 / -1;margin:0;font:700 14px/20px var(--font-mono);color:var(--text-secondary)}
 .gen{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:12px 16px;background:var(--bg-default);border-radius:var(--radius-md);box-shadow:var(--shadow-md);color:var(--text-primary);text-decoration:none;transition:box-shadow .15s}
 .gen:hover{box-shadow:var(--shadow-lg);color:var(--brand-default)}
 .gen__t{font:var(--text-heading-xs);font-family:var(--font-mono)}
@@ -53,6 +53,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .gen__d{grid-column:1;font:var(--text-body-xs);color:var(--text-secondary)}
 .gen svg{grid-column:2;grid-row:1 / span 2}
 @media (max-width:1279px){.end__ask,.end__gens{grid-column:1 / -1}}
+@media (max-width:479px){.end__gens{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:719px){.end{padding:24px;gap:24px}.end__btns,.end__btns .nsl-btn{width:100%;justify-content:center}}
 .band{background:var(--bg-subtle);border-top:1px solid var(--border-default)}
 .band .wrap{padding-top:64px;padding-bottom:80px}
