@@ -25,7 +25,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .help p{margin:0;font:var(--text-body-sm);color:var(--text-secondary)}
 .results{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}
 .qf{display:flex;flex-direction:column;gap:12px}
-.qf__head{display:flex;align-items:center;gap:8px;font:700 14px/20px var(--font-mono)}
+.qf__head{display:flex;align-items:center;gap:8px;min-height:32px;font:700 14px/20px var(--font-mono)}
 .qf__tags{display:flex;flex-wrap:wrap;gap:8px}
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
 .bar__count{margin:0;font:var(--text-heading-sm);font-family:var(--font-mono)}
@@ -175,9 +175,9 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
               h(N.Button, { variant: 'ghost', size: 'md', iconLeft: 'sliders', fullWidth: true, onClick: () => setSheet(true) }, 'Filters'),
               h(N.Select, { size: 'md', options: SORTS, value: sort, onChange: setSort })),
             h('div', { className: 'qf' },
-              h('div', { className: 'qf__head' }, h(N.Icon, { name: 'sliders', size: 16 }), 'Quick models filter',
+              h('div', { className: 'qf__head' }, h(N.Icon, { name: 'sliders', size: 16 }), 'Filter by model',
                 on.length > 0 && h(N.Button, { variant: 'text', size: 'sm', onClick: () => setOn([]) }, 'Clear')),
-              h('div', { className: 'qf__tags', role: 'group', 'aria-label': 'Quick models filter' },
+              h('div', { className: 'qf__tags', role: 'group', 'aria-label': 'Filter by model' },
                 MODELS.map((m) => { const a = on.includes(m); return h(N.Tag, { key: m, variant: 'subtle', color: 'neutral', size: 'lg', selected: a, pressed: a, iconRight: a ? 'x' : undefined, onClick: () => toggle(m) }, m); }))),
             h('div', { className: 'bar' },
               h('p', { className: 'bar__count' }, total + (total === 1 ? ' server ' : ' servers '), h('span', null, '· prices are for the base chassis')),
