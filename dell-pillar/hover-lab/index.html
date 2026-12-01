@@ -28,8 +28,8 @@ h1{font:var(--text-heading-xl);margin:0 0 8px}
 .v-c .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image img{transform:translateX(8px) scale(1.04)}
 /* D — glint over the bezel */
 .v-d .nsl-pcard__image{position:relative}
-.v-d .nsl-pcard__image::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat;mix-blend-mode:screen;opacity:0}
-.v-d .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image::after{animation:glint .7s cubic-bezier(.4,0,.2,1) forwards}
+.v-d .nsl-pcard__image::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,1) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;mix-blend-mode:overlay;opacity:0}
+.v-d .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image::after{animation:glint .9s cubic-bezier(.4,0,.2,1) forwards}
 @keyframes glint{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
 /* E — spotlight */
 .v-e .nsl-pcard{--mx:50%;--my:30%;isolation:isolate}
@@ -50,7 +50,7 @@ h1{font:var(--text-heading-xl);margin:0 0 8px}
 <section class="v v-a"><h2>A · Подъём</h2><p>Карточка поднимается на 4 px, тень растёт до shadow-lg. Самый спокойный вариант, ближе всего к текущему.</p><small>220 мс, ease-out</small><div class="row" data-row></div></section>
 <section class="v v-b"><h2>B · Фото ближе</h2><p>Карточка на месте, фото сервера плавно увеличивается (×1,06) и чуть приподнимается. Внимание уходит на железо.</p><small>350 мс, emphasized</small><div class="row" data-row></div></section>
 <section class="v v-c"><h2>C · Сдвиг к тексту</h2><p>Как у карточек 13th/17th Gen: сервер слегка выезжает (8 px) и увеличивается. Связывает две группы карточек одним жестом.</p><small>450 мс, emphasized</small><div class="row" data-row></div></section>
-<section class="v v-d"><h2>D · Блик по бейзелу</h2><p>По фото проходит светлая полоса — блик скользит по решётке бейзела. Перекликается с бликами в hero A2. Срабатывает один раз на вход.</p><small>700 мс, ease-in-out</small><div class="row" data-row></div></section>
+<section class="v v-d"><h2>D · Блик по бейзелу</h2><p>По фото проходит светлая полоса — блик скользит по решётке бейзела. Перекликается с бликами в hero A2. Срабатывает один раз на вход.</p><small>900 мс, ease-in-out</small><div class="row" data-row></div></section>
 <section class="v v-e"><h2>E · Подсветка за курсором</h2><p>Мягкое пятно света следует за курсором, край карточки подсвечивается брендовым розовым. Живо, но без движения самой карточки.</p><small>следует за курсором</small><div class="row" data-row></div></section>
 <section class="v v-f"><h2>F · Наклон (3D)</h2><p>Карточка чуть наклоняется за курсором (±4°), фото смещается сильнее карточки — эффект глубины. Самый «игровой» вариант.</p><small>за курсором, возврат 400 мс</small><div class="row" data-row></div></section>
 </div>
