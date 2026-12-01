@@ -38,6 +38,22 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .grid .nsl-pcard{height:100%}
 .list{border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-default)}
 .more{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:8px;font:var(--text-body-sm);color:var(--text-secondary)}
+.end{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:30px;background:var(--bg-subtle);border-radius:var(--radius-md);padding:40px;margin-top:8px}
+.end__ask{grid-column:span 5;display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+.end h2{margin:0;font:var(--text-heading-lg);letter-spacing:-.01em}
+.end p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
+.end__btns{display:flex;flex-wrap:wrap;gap:12px;margin-top:8px}
+.end__note{font:var(--text-body-xs);color:var(--text-secondary)}
+.end__gens{grid-column:span 4;display:flex;flex-direction:column;gap:8px}
+.end h3{margin:0 0 4px;font:700 14px/20px var(--font-mono);color:var(--text-secondary)}
+.gen{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 16px;padding:12px 16px;background:var(--bg-default);border-radius:var(--radius-md);box-shadow:var(--shadow-md);color:var(--text-primary);text-decoration:none;transition:box-shadow .15s}
+.gen:hover{box-shadow:var(--shadow-lg);color:var(--brand-default)}
+.gen__t{font:var(--text-heading-xs);font-family:var(--font-mono)}
+.gen__t b{margin-left:8px;font:var(--text-body-xs);color:var(--text-secondary)}
+.gen__d{grid-column:1;font:var(--text-body-xs);color:var(--text-secondary)}
+.gen svg{grid-column:2;grid-row:1 / span 2}
+@media (max-width:1279px){.end__ask,.end__gens{grid-column:1 / -1}}
+@media (max-width:719px){.end{padding:24px;gap:24px}.end__btns,.end__btns .nsl-btn{width:100%;justify-content:center}}
 .band{background:var(--bg-subtle);border-top:1px solid var(--border-default)}
 .band .wrap{padding-top:64px;padding-bottom:80px}
 .band h2{margin:0;font:var(--text-heading-lg);letter-spacing:-.01em}
@@ -45,9 +61,6 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .cmp{display:flex;flex-direction:column;gap:16px}
 .cmp__table{overflow-x:auto}
 .seo{margin-top:64px;max-width:calc((100% - 330px) / 12 * 8 + 210px);display:flex;flex-direction:column;gap:16px}
-.final{margin-top:64px;background:var(--bg-default);border-radius:var(--radius-md);padding:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
-.final__copy{display:flex;flex-direction:column;gap:8px;max-width:760px}
-.final__btns{display:flex;flex-wrap:wrap;gap:12px}
 /* Tablet: two cards per row, narrower sidebar */
 @media (max-width:1279px){.side{flex-basis:300px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Under 1024: mobile header, sidebar becomes a bottom sheet */
@@ -65,7 +78,6 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   .grid{grid-template-columns:minmax(0,1fr)}
   .band .wrap{padding-top:40px;padding-bottom:48px}
   .seo{max-width:none;margin-top:40px}
-  .final{margin-top:40px;padding:24px}.final__btns,.final__btns .nsl-btn{width:100%;justify-content:center}
 }
 </style>
 </head>
@@ -130,6 +142,24 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
       h(N.FilterPanel, { collapsible: true, groups: GROUPS, price: [5999, 18999], priceOpen: false, onApply: false }));
   }
 
+  const OTHER_GENS = [['17th Gen', 5, 'Latest, Xeon 6 and EPYC 9005'], ['15th Gen', 63, 'Xeon 3rd Gen, EPYC 7003'], ['14th Gen', 63, 'Xeon Scalable 1st and 2nd Gen'], ['13th Gen', 33, 'Xeon E5 v3 / v4']];
+  function EndOfList(p) {
+    return h('section', { className: 'end', id: 'enquiry', 'aria-label': 'Not found what you need' },
+      h('div', { className: 'end__ask' },
+        h('h2', null, p.empty ? 'No 16th Gen servers match this filter' : 'Didn\u2019t find the right server?'),
+        h('p', null, 'Tell us the workload or send a spec sheet: GPU, more drives, a specific RAID or a batch for a rollout. An engineer replies with a build and a quote.'),
+        h('div', { className: 'end__btns' },
+          h(N.Button, { variant: 'secondary', size: 'lg', iconLeft: 'mail' }, 'Send an enquiry'),
+          h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181')),
+        h('span', { className: 'end__note' }, 'Mon\u2013Fri, 8 am \u2013 6 pm ET')),
+      h('nav', { className: 'end__gens', 'aria-label': 'Other generations' },
+        h('h3', null, 'Or browse another generation'),
+        OTHER_GENS.map((g) => h('a', { key: g[0], href: '#', className: 'gen' },
+          h('span', { className: 'gen__t' }, g[0], h('b', null, g[1] + ' servers')),
+          h('span', { className: 'gen__d' }, g[2]),
+          h(N.Icon, { name: 'arrow-right', size: 20 })))));
+  }
+
   function App() {
     const [on, setOn] = React.useState([]);
     const [stock, setStock] = React.useState(false);
@@ -148,7 +178,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
     const rest = list.length - visible.length;
 
     const cards = !visible.length
-      ? h(N.EmptyState, { icon: 'search', title: 'No servers on this page match' }, 'Clear the quick filter, or send us the build you need.')
+      ? null
       : view === 'grid'
         ? h('div', { className: 'grid' }, visible.map((c) => h(N.ProductCard, { key: c.i, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure', hover: 'lift' })))
         : h('div', { className: 'list' }, visible.map((c) => h(N.SearchResult, { key: c.i, kind: 'product', typeLabel: c.type, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure' })));
@@ -185,10 +215,12 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
                 h('label', { className: 'sort' }, 'Sort by:', h('div', null, h(N.Select, { size: 'sm', options: SORTS, value: sort, onChange: setSort }))),
                 h(N.ButtonGroup, { size: 'sm', items: VIEWS, value: view, onChange: setView }))),
             cards,
-            visible.length > 0 && h('div', { className: 'more' },
+            rest > 0 && h('div', { className: 'more' },
               h('span', null, 'Showing ' + visible.length + ' of ' + total),
-              rest > 0 && h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'plus', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more'),
-              rest > 0 && h(N.Pagination, { total: Math.ceil(total / PAGE) }))))),
+              h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'plus', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more'),
+              h(N.Pagination, { total: Math.ceil(total / PAGE) })),
+            // End of the list (or nothing found): ask for help, or try another generation
+            rest === 0 && h(EndOfList, { empty: !visible.length })))),
       h('div', { className: 'band' }, h('div', { className: 'wrap' },
         h('section', { className: 'cmp' },
           h(N.SectionHeader, { title: 'Compare 16th Gen platforms', size: 'xl' }),
@@ -198,14 +230,8 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
           h('h2', null, 'Why buy refurbished 16th Gen from NewServerLife'),
           h('p', null, 'Current-generation PowerEdge at a lower price than new. Every server passes multi-stage testing before it ships from our Florida warehouse, and comes with a warranty of up to 2 years.'),
           h('p', null, 'Build it for virtualization, storage or databases: the configurator shows only parts that fit the chassis you picked.'),
-          h(N.Link, { iconRight: 'arrow-right', href: '#' }, 'Read more about refurbished servers')),
-        h('section', { className: 'final', id: 'enquiry' },
-          h('div', { className: 'final__copy' },
-            h('h2', null, 'Need a build that isn’t listed?'),
-            h('p', null, 'GPU, more drives, a specific RAID or a batch of servers for a rollout. Mon–Fri, 8 am – 6 pm ET.')),
-          h('div', { className: 'final__btns' },
-            h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181'),
-            h(N.Button, { variant: 'secondary', size: 'lg', iconLeft: 'mail' }, 'Send an enquiry'))))),
+          h(N.Link, { iconRight: 'arrow-right', href: '#' }, 'Read more about refurbished servers')))),
+
       h(Footer),
       h(N.BottomSheet, { open: sheet, onClose: () => setSheet(false), title: 'Filters', maxHeight: '85vh',
         footer: h(N.Button, { variant: 'primary', size: 'lg', fullWidth: true, onClick: () => setSheet(false) }, 'Show ' + total + ' servers') },
