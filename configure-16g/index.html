@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="ds/nsl/components/bundle.css">
 <style>
 body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
-a{color:var(--text-link)}a:hover{color:var(--secondary-hover)}
+a:not(.nsl-btn):not(.gen){color:var(--text-link)}a:not(.nsl-btn):not(.gen):hover{color:var(--secondary-hover)}
 /* Container = NSL grid: desktop 1170 (margin 35), wide 1530 from 1680, fluid below 1024 */
 .wrap{--cm:var(--grid-margin-tablet);box-sizing:border-box;width:100%;max-width:calc(var(--container-desktop) + 2 * var(--cm));margin:0 auto;padding-inline:var(--cm)}
 @media (min-width:1680px){.wrap{--cm:var(--grid-margin-wide);max-width:calc(var(--container-wide) + 2 * var(--cm))}}
