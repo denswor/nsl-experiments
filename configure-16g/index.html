@@ -25,9 +25,6 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .body{display:flex;gap:30px;align-items:flex-start}
 /* Sidebar = 3 of 12 columns (270 at 1170, 370 at 1530) */
 .side{flex:0 0 calc((100% - 11 * var(--gutter)) / 12 * 3 + 2 * var(--gutter));box-sizing:border-box;padding-right:24px;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow-y:auto;display:flex;flex-direction:column;gap:24px}
-.help{background:var(--bg-subtle);border-radius:var(--radius-md);padding:24px;display:flex;flex-direction:column;gap:12px}
-.help h2{margin:0;font:var(--text-heading-sm);letter-spacing:-.01em}
-.help p{margin:0;font:var(--text-body-sm);color:var(--text-secondary)}
 .results{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}
 .qf{display:flex;flex-direction:column;gap:12px}
 .qf__head{display:flex;align-items:center;gap:8px;min-height:32px;font:700 14px/20px var(--font-mono)}
@@ -156,7 +153,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
         h('p', null, 'Tell us the workload or send a spec sheet: GPU, more drives, a specific RAID or a batch for a rollout. An engineer replies with a build and a quote.'),
         h('div', { className: 'end__btns' },
           h(N.Button, { variant: 'secondary', size: 'lg', iconLeft: 'mail' }, 'Send an enquiry'),
-          h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181')),
+          h(N.Button, { variant: 'secondary-subtle', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181')),
         h('span', { className: 'end__note' }, 'Mon\u2013Fri, 8 am \u2013 6 pm ET')),
       h('nav', { className: 'end__gens', 'aria-label': 'Other generations' },
         h('h3', null, 'Or browse another generation'),
@@ -201,11 +198,8 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
           h('div', { className: 'visual', 'aria-hidden': true }, h(N.Icon, { name: 'image', size: 32 }), 'Visual · 4 columns')),
         h('div', { className: 'body' },
           h('aside', { className: 'side', 'aria-label': 'Filters' },
-            h(Filters, { stock, setStock }),
-            h('div', { className: 'help' },
-              h('h2', null, 'Looking for something special?'),
-              h('p', null, 'Tell us the workload or paste a spec sheet. An engineer replies with a build and a quote.'),
-              h(N.Button, { variant: 'secondary-subtle', size: 'md', iconLeft: 'mail', fullWidth: true, href: '#enquiry' }, 'Send an enquiry'))),
+            h(Filters, { stock, setStock })),
+
           h('section', { className: 'results', 'aria-label': 'Servers' },
             h('div', { className: 'mfilters' },
               h(N.Button, { variant: 'ghost', size: 'md', iconLeft: 'sliders', fullWidth: true, onClick: () => setSheet(true) }, 'Filters'),
