@@ -729,7 +729,11 @@ function ProductCard(p) {
   var preset = CTA_PRESETS[p.ctaType || 'cart'] || CTA_PRESETS.cart;
   var specs = (p.specs || []).slice(0, p.maxSpecs !== undefined ? p.maxSpecs : 6);
   var showBadges = p.badges && p.badges.length;
-  return h('article', { className: cx('nsl-pcard', p.compact && 'nsl-pcard--compact', p.className) },
+  /* hover: list of opt-in effects — 'lift' (card rises 4px), 'zoom' (photo scales up), 'glow' (light follows the cursor, brand edge). Default: shadow only. */
+  var fx = p.hover === true ? ['lift', 'zoom', 'glow'] : (Array.isArray(p.hover) ? p.hover : (typeof p.hover === 'string' && p.hover !== 'none' ? p.hover.split(/[\s,]+/) : []));
+  var glow = fx.indexOf('glow') > -1;
+  var onMove = glow ? function (e) { var el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--nsl-pcard-mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--nsl-pcard-my', (e.clientY - r.top) + 'px'); } : undefined;
+  return h('article', { className: cx('nsl-pcard', p.compact && 'nsl-pcard--compact', fx.indexOf('lift') > -1 && 'nsl-pcard--lift', fx.indexOf('zoom') > -1 && 'nsl-pcard--zoom', glow && 'nsl-pcard--glow', p.className), onPointerMove: onMove },
     (showBadges || p.discount) && h('div', { className: 'nsl-pcard__badges' }, h('div', { className: 'nsl-pcard__badgeset' }, (p.badges || []).map(function (b) { return h(ProductBadge, { key: b, type: b }); })), p.discount && h('span', { className: 'nsl-pcard__discount' }, p.discount)),
     p.showImage !== false && h('div', { className: 'nsl-pcard__image' }, p.image ? h('img', { src: p.image, alt: '' }) : null),
     h('h3', { className: 'nsl-pcard__title' }, h('a', { href: p.href || '#' }, p.title)),

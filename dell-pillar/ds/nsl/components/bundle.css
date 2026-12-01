@@ -1234,3 +1234,14 @@ a.nsl-navhead:focus-visible { outline: none; box-shadow: var(--shadow-focus); bo
 
 /* ProductCard description (page-level extension, not yet in the DS): body-sm, text-secondary, under the title */
 .nsl-pcard__desc{margin:0;font:var(--text-body-sm);color:var(--text-secondary)}
+
+/* ProductCard hover effects (opt-in via the hover prop; each works alone or combined) */
+.nsl-pcard--lift { transition: transform .22s cubic-bezier(0,0,.2,1), box-shadow .22s; }
+.nsl-pcard--lift:is(:hover, :focus-within) { transform: translateY(-4px); }
+.nsl-pcard--zoom .nsl-pcard__image img { transition: transform .35s cubic-bezier(.2,0,0,1); }
+.nsl-pcard--zoom:is(:hover, :focus-within) .nsl-pcard__image img { transform: translateY(-4px) scale(1.06); }
+.nsl-pcard--glow { --nsl-pcard-mx: 50%; --nsl-pcard-my: 30%; isolation: isolate; }
+.nsl-pcard--glow::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: -1; opacity: 0; transition: opacity .25s; background: radial-gradient(360px circle at var(--nsl-pcard-mx) var(--nsl-pcard-my), color-mix(in srgb, var(--brand-default) 7%, transparent), transparent 60%); }
+.nsl-pcard--glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; opacity: 0; transition: opacity .25s; background: radial-gradient(220px circle at var(--nsl-pcard-mx) var(--nsl-pcard-my), color-mix(in srgb, var(--brand-default) 55%, transparent), transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.nsl-pcard--glow:hover::before, .nsl-pcard--glow:hover::after { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .nsl-pcard--lift, .nsl-pcard--zoom .nsl-pcard__image img { transition: none; transform: none !important; } }
