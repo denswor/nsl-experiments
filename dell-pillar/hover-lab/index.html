@@ -1,0 +1,71 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product card hover — варианты</title>
+<link rel="stylesheet" href="../ds/nsl/tokens.css"><link rel="stylesheet" href="../ds/nsl/components/bundle.css">
+<style>
+body{margin:0;background:var(--bg-subtle);font:var(--text-body-md);color:var(--text-primary)}
+.wrap{max-width:1530px;margin:0 auto;padding:48px 24px 96px}
+h1{font:var(--text-heading-xl);margin:0 0 8px}
+.lead{color:var(--text-secondary);margin:0 0 16px;max-width:900px}
+.bar{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-bottom:40px;font:var(--text-body-sm)}
+.bar label{display:inline-flex;gap:8px;align-items:center;cursor:pointer}
+.v{margin-bottom:56px}
+.v h2{font:var(--text-heading-md);margin:0 0 4px}
+.v p{margin:0 0 4px;color:var(--text-secondary);max-width:900px}
+.v small{display:block;font:500 12px/16px var(--font-mono);color:var(--text-tertiary,#8a8f9c);margin-bottom:20px;text-transform:uppercase;letter-spacing:.04em}
+.row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px}
+@media(max-width:1100px){.row{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.row{grid-template-columns:1fr}}
+.row .nsl-pcard{height:100%;box-sizing:border-box}
+.nsl-pcard__image{overflow:visible}
+.nsl-pcard__image img{transition:transform .35s cubic-bezier(.2,0,0,1)}
+/* A — lift */
+.v-a .nsl-pcard{transition:transform .22s cubic-bezier(0,0,.2,1),box-shadow .22s}
+.v-a .nsl-pcard:is(:hover,:focus-within,.is-h){transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+/* B — photo closer */
+.v-b .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image img{transform:translateY(-4px) scale(1.06)}
+/* C — slide like notes cards */
+.v-c .nsl-pcard__image img{transition-duration:.45s}
+.v-c .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image img{transform:translateX(8px) scale(1.04)}
+/* D — glint over the bezel */
+.v-d .nsl-pcard__image{position:relative}
+.v-d .nsl-pcard__image::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.85) 50%,transparent 65%) no-repeat;background-size:250% 100%;background-position:150% 0;-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat;mix-blend-mode:screen;opacity:0}
+.v-d .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image::after{animation:glint .7s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes glint{0%{opacity:1;background-position:150% 0}100%{opacity:1;background-position:-50% 0}}
+/* E — spotlight */
+.v-e .nsl-pcard{--mx:50%;--my:30%;isolation:isolate}
+.v-e .nsl-pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(185,31,105,.07),transparent 60%)}
+.v-e .nsl-pcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--mx) var(--my),rgba(185,31,105,.55),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.v-e .nsl-pcard:is(:hover,.is-h)::before,.v-e .nsl-pcard:is(:hover,.is-h)::after{opacity:1}
+/* F — tilt */
+.v-f .row{perspective:1200px}
+.v-f .nsl-pcard{--rx:0deg;--ry:0deg;--px:0px;--py:0px;transform:rotateX(var(--rx)) rotateY(var(--ry));transform-style:preserve-3d;transition:transform .4s cubic-bezier(.2,0,0,1),box-shadow .2s;will-change:transform}
+.v-f .nsl-pcard.tracking{transition:transform .08s linear,box-shadow .2s}
+.v-f .nsl-pcard:is(:hover,.is-h){box-shadow:var(--shadow-lg)}
+.v-f .nsl-pcard__image img{transform:translate(var(--px),var(--py)) scale(1.02)}
+@media (prefers-reduced-motion:reduce){.row .nsl-pcard,.row .nsl-pcard *{transition:none!important;animation:none!important;transform:none!important}}
+</style></head><body><div class="wrap">
+<h1>Ховер карточек моделей — варианты</h1>
+<p class="lead">Наведи на карточки. Во всех вариантах сохраняется то, что уже есть в DS: тень shadow-lg и розовая рамка у кнопки. При «уменьшенной анимации» в системе остаётся только тень. Клавиатурный фокус внутри карточки даёт тот же эффект, что и ховер (кроме E и F — они от курсора).</p>
+<div class="bar"><label><input type="checkbox" id="force"> Показать состояние ховера у всех карточек сразу</label><a href="../" style="color:var(--brand-default)">← к странице</a></div>
+<section class="v v-a"><h2>A · Подъём</h2><p>Карточка поднимается на 4 px, тень растёт до shadow-lg. Самый спокойный вариант, ближе всего к текущему.</p><small>220 мс, ease-out</small><div class="row" data-row></div></section>
+<section class="v v-b"><h2>B · Фото ближе</h2><p>Карточка на месте, фото сервера плавно увеличивается (×1,06) и чуть приподнимается. Внимание уходит на железо.</p><small>350 мс, emphasized</small><div class="row" data-row></div></section>
+<section class="v v-c"><h2>C · Сдвиг к тексту</h2><p>Как у карточек 13th/17th Gen: сервер слегка выезжает (8 px) и увеличивается. Связывает две группы карточек одним жестом.</p><small>450 мс, emphasized</small><div class="row" data-row></div></section>
+<section class="v v-d"><h2>D · Блик по бейзелу</h2><p>По фото проходит светлая полоса — блик скользит по решётке бейзела. Перекликается с бликами в hero A2. Срабатывает один раз на вход.</p><small>700 мс, ease-in-out</small><div class="row" data-row></div></section>
+<section class="v v-e"><h2>E · Подсветка за курсором</h2><p>Мягкое пятно света следует за курсором, край карточки подсвечивается брендовым розовым. Живо, но без движения самой карточки.</p><small>следует за курсором</small><div class="row" data-row></div></section>
+<section class="v v-f"><h2>F · Наклон (3D)</h2><p>Карточка чуть наклоняется за курсором (±4°), фото смещается сильнее карточки — эффект глубины. Самый «игровой» вариант.</p><small>за курсором, возврат 400 мс</small><div class="row" data-row></div></section>
+</div>
+<script src="../vendor/react.production.min.js"></script><script src="../vendor/react-dom.production.min.js"></script><script src="../ds/nsl/components/bundle.js"></script>
+<script>
+const CARDS=[{"title": "Dell PowerEdge R640", "href": "https://newserverlife.com/server-models/dell-poweredge-r640/", "badges": ["in-stock", "hot"], "specs": [{"icon": "layers", "text": "14th Gen"}, {"icon": "form", "text": "1U Rackmount"}, {"icon": "cpu", "text": "2 CPUs"}], "specVariant": "icons", "description": "One of our most requested 1U servers. High compute density for virtualization, databases and NVMe-based builds.", "price": "$510", "ctaType": "configure", "cta": "View configurations", "showImage": true, "image": "https://newserverlife.com/upload/iblock/4f6/640_site.webp"}, {"title": "Dell PowerEdge R740xd", "href": "https://newserverlife.com/server-models/dell-poweredge-r740xd/", "badges": ["in-stock"], "specs": [{"icon": "layers", "text": "14th Gen"}, {"icon": "form", "text": "2U Rackmount"}, {"icon": "cpu", "text": "2 CPUs"}], "specVariant": "icons", "description": "Storage-focused 2U server with up to 24 front 2.5\" bays, including NVMe configurations. Built for software-defined storage, backup and high-capacity arrays.", "price": "$828", "ctaType": "configure", "cta": "View configurations", "showImage": true, "image": "https://newserverlife.com/upload/iblock/4d5/740_2.webp"}, {"title": "Dell PowerEdge R740", "href": "https://newserverlife.com/server-models/dell-poweredge-r740/", "badges": ["in-stock"], "discount": "-20%", "specs": [{"icon": "layers", "text": "14th Gen"}, {"icon": "form", "text": "2U Rackmount"}, {"icon": "cpu", "text": "2 CPUs"}], "specVariant": "icons", "description": "Balanced 2U platform with extra PCIe slots and GPU support. A good all-round choice if you need more expansion than the R640 offers.", "price": "$761", "oldPrice": "$951", "ctaType": "configure", "cta": "View configurations", "showImage": true, "image": "https://newserverlife.com/upload/iblock/4ad/_740.webp"}, {"title": "Dell PowerEdge R750", "href": "https://newserverlife.com/server-models/dell-poweredge-r750/", "badges": ["in-stock"], "specs": [{"icon": "layers", "text": "15th Gen"}, {"icon": "form", "text": "2U Rackmount"}, {"icon": "cpu", "text": "2 CPUs"}], "specVariant": "icons", "description": "3rd Gen Xeon Scalable with PCIe 4.0 and DDR4-3200. A flexible 2U platform with 8, 16 and 24 SFF NVMe options.", "price": "$3,499", "ctaType": "configure", "cta": "View configurations", "showImage": true, "image": "https://newserverlife.com/upload/iblock/7a9/r750.webp"}];
+const h=React.createElement;
+document.querySelectorAll('[data-row]').forEach(r=>ReactDOM.createRoot(r).render(h(React.Fragment,null,...CARDS.map((p,i)=>h(NSL.ProductCard,Object.assign({key:i},p))))));
+setTimeout(()=>{
+ document.querySelectorAll('.v-d .nsl-pcard__image').forEach(b=>{const i=b.querySelector('img');if(i)b.style.setProperty('--img',`url("${i.src}")`)});
+ document.querySelectorAll('.v-e .nsl-pcard').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+ document.querySelectorAll('.v-f .nsl-pcard').forEach(c=>{
+  c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('tracking');c.style.setProperty('--ry',(x*8)+'deg');c.style.setProperty('--rx',(-y*8)+'deg');c.style.setProperty('--px',(x*14)+'px');c.style.setProperty('--py',(y*10)+'px')});
+  c.addEventListener('pointerleave',()=>{c.classList.remove('tracking');['--rx','--ry'].forEach(v=>c.style.setProperty(v,'0deg'));['--px','--py'].forEach(v=>c.style.setProperty(v,'0px'))});
+ });
+},300);
+document.getElementById('force').addEventListener('change',e=>document.querySelectorAll('.row .nsl-pcard').forEach(c=>c.classList.toggle('is-h',e.target.checked)));
+</script></body></html>
