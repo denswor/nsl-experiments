@@ -188,7 +188,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
             visible.length > 0 && h('div', { className: 'more' },
               h('span', null, 'Showing ' + visible.length + ' of ' + total),
               rest > 0 && h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'plus', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more'),
-              !filtered && h(N.Pagination, { total: 3 }))))),
+              rest > 0 && h(N.Pagination, { total: Math.ceil(total / PAGE) }))))),
       h('div', { className: 'band' }, h('div', { className: 'wrap' },
         h('section', { className: 'cmp' },
           h(N.SectionHeader, { title: 'Compare 16th Gen platforms', size: 'xl' }),
