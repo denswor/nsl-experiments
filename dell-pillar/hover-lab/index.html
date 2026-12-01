@@ -42,11 +42,19 @@ h1{font:var(--text-heading-xl);margin:0 0 8px}
 .v-f .nsl-pcard.tracking{transition:transform .08s linear,box-shadow .2s}
 .v-f .nsl-pcard:is(:hover,.is-h){box-shadow:var(--shadow-lg)}
 .v-f .nsl-pcard__image img{transform:translate(var(--px),var(--py)) scale(1.02)}
+/* G — A + B + E */
+.v-g .nsl-pcard{--mx:50%;--my:30%;isolation:isolate;transition:transform .22s cubic-bezier(0,0,.2,1),box-shadow .22s}
+.v-g .nsl-pcard:is(:hover,:focus-within,.is-h){transform:translateY(-4px);box-shadow:var(--shadow-lg)}
+.v-g .nsl-pcard:is(:hover,:focus-within,.is-h) .nsl-pcard__image img{transform:translateY(-4px) scale(1.06)}
+.v-g .nsl-pcard::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:-1;opacity:0;transition:opacity .25s;background:radial-gradient(360px circle at var(--mx) var(--my),rgba(185,31,105,.07),transparent 60%)}
+.v-g .nsl-pcard::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;opacity:0;transition:opacity .25s;background:radial-gradient(220px circle at var(--mx) var(--my),rgba(185,31,105,.55),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.v-g .nsl-pcard:is(:hover,.is-h)::before,.v-g .nsl-pcard:is(:hover,.is-h)::after{opacity:1}
 @media (prefers-reduced-motion:reduce){.row .nsl-pcard,.row .nsl-pcard *{transition:none!important;animation:none!important;transform:none!important}}
 </style></head><body><div class="wrap">
 <h1>Ховер карточек моделей — варианты</h1>
 <p class="lead">Наведи на карточки. Во всех вариантах сохраняется то, что уже есть в DS: тень shadow-lg и розовая рамка у кнопки. При «уменьшенной анимации» в системе остаётся только тень. Клавиатурный фокус внутри карточки даёт тот же эффект, что и ховер (кроме E и F — они от курсора).</p>
 <div class="bar"><label><input type="checkbox" id="force"> Показать состояние ховера у всех карточек сразу</label><a href="../" style="color:var(--brand-default)">← к странице</a></div>
+<section class="v v-g" id="combo"><h2>G · A + B + E</h2><p>Карточка поднимается на 4 px с тенью shadow-lg, фото сервера приближается (×1,06), за курсором идёт мягкая подсветка и розовая кромка.</p><small>подъём 220 мс · фото 350 мс · подсветка за курсором</small><div class="row" data-row></div></section>
 <section class="v v-a"><h2>A · Подъём</h2><p>Карточка поднимается на 4 px, тень растёт до shadow-lg. Самый спокойный вариант, ближе всего к текущему.</p><small>220 мс, ease-out</small><div class="row" data-row></div></section>
 <section class="v v-b"><h2>B · Фото ближе</h2><p>Карточка на месте, фото сервера плавно увеличивается (×1,06) и чуть приподнимается. Внимание уходит на железо.</p><small>350 мс, emphasized</small><div class="row" data-row></div></section>
 <section class="v v-c"><h2>C · Сдвиг к тексту</h2><p>Как у карточек 13th/17th Gen: сервер слегка выезжает (8 px) и увеличивается. Связывает две группы карточек одним жестом.</p><small>450 мс, emphasized</small><div class="row" data-row></div></section>
@@ -61,7 +69,7 @@ const h=React.createElement;
 document.querySelectorAll('[data-row]').forEach(r=>ReactDOM.createRoot(r).render(h(React.Fragment,null,...CARDS.map((p,i)=>h(NSL.ProductCard,Object.assign({key:i},p))))));
 setTimeout(()=>{
  document.querySelectorAll('.v-d .nsl-pcard__image').forEach(b=>{const i=b.querySelector('img');if(i)b.style.setProperty('--img',`url("${i.src}")`)});
- document.querySelectorAll('.v-e .nsl-pcard').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
+ document.querySelectorAll('.v-e .nsl-pcard, .v-g .nsl-pcard').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
  document.querySelectorAll('.v-f .nsl-pcard').forEach(c=>{
   c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;c.classList.add('tracking');c.style.setProperty('--ry',(x*8)+'deg');c.style.setProperty('--rx',(-y*8)+'deg');c.style.setProperty('--px',(x*14)+'px');c.style.setProperty('--py',(y*10)+'px')});
   c.addEventListener('pointerleave',()=>{c.classList.remove('tracking');['--rx','--ry'].forEach(v=>c.style.setProperty(v,'0deg'));['--px','--py'].forEach(v=>c.style.setProperty(v,'0px'))});
