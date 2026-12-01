@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configure Dell PowerEdge 16th Gen servers | NewServerLife (prototype)</title>
+<link rel="stylesheet" href="ds/nsl/tokens.css">
+<link rel="stylesheet" href="ds/nsl/components/bundle.css">
+<style>
+body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
+a{color:var(--text-link)}a:hover{color:var(--secondary-hover)}
+.wrap{max-width:1680px;box-sizing:border-box;margin:0 auto;padding:0 clamp(16px,4.5vw,75px)}
+.hdr{position:sticky;top:-40px;z-index:20}
+.hdr-m{display:none;position:sticky;top:0;z-index:20}
+main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:column;gap:24px}
+.intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px 30px;align-items:center}
+.intro__copy{grid-column:span 8;display:flex;flex-direction:column;gap:12px}
+.intro h1{margin:0;font:var(--text-heading-xl);letter-spacing:-.01em}
+.intro p{margin:0;font:var(--text-body-lg);color:var(--text-secondary)}
+.visual{grid-column:span 4;height:180px;box-sizing:border-box;border:1px dashed var(--border-default);border-radius:var(--radius-md);background:var(--bg-subtle);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:var(--text-secondary);font:var(--text-mono-xs);text-transform:uppercase}
+.body{display:flex;gap:30px;align-items:flex-start}
+.side{flex:0 0 370px;box-sizing:border-box;padding-right:24px;position:sticky;top:96px;max-height:calc(100vh - 120px);overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+.help{background:var(--bg-subtle);border-radius:var(--radius-md);padding:24px;display:flex;flex-direction:column;gap:12px}
+.help h2{margin:0;font:var(--text-heading-sm);letter-spacing:-.01em}
+.help p{margin:0;font:var(--text-body-sm);color:var(--text-secondary)}
+.results{flex:1;min-width:0;display:flex;flex-direction:column;gap:20px}
+.qf{display:flex;flex-direction:column;gap:12px}
+.qf__head{display:flex;align-items:center;gap:8px;font:700 14px/20px var(--font-mono)}
+.qf__tags{display:flex;flex-wrap:wrap;gap:8px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px;justify-content:space-between}
+.bar__count{margin:0;font:var(--text-heading-sm);font-family:var(--font-mono)}
+.bar__count span{font:var(--text-body-sm);color:var(--text-secondary)}
+.bar__tools{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.sort{display:flex;align-items:center;gap:8px;font:var(--text-body-sm);color:var(--text-secondary);white-space:nowrap}
+.sort>div{width:220px}
+.mfilters{display:none}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:30px}
+.grid .nsl-pcard{height:100%}
+.list{border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-default)}
+.more{display:flex;flex-direction:column;align-items:center;gap:16px;padding-top:8px;font:var(--text-body-sm);color:var(--text-secondary)}
+.band{background:var(--bg-subtle);border-top:1px solid var(--border-default)}
+.band .wrap{padding-top:64px;padding-bottom:80px}
+.band h2{margin:0;font:var(--text-heading-lg);letter-spacing:-.01em}
+.band p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
+.cmp{display:flex;flex-direction:column;gap:16px}
+.cmp__table{overflow-x:auto}
+.seo{margin-top:64px;max-width:calc((100% - 330px) / 12 * 8 + 210px);display:flex;flex-direction:column;gap:16px}
+.final{margin-top:64px;background:var(--bg-default);border-radius:var(--radius-md);padding:40px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px}
+.final__copy{display:flex;flex-direction:column;gap:8px;max-width:760px}
+.final__btns{display:flex;flex-wrap:wrap;gap:12px}
+/* Tablet: two cards per row, narrower sidebar */
+@media (max-width:1279px){.side{flex-basis:300px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* Under 1024: mobile header, sidebar becomes a bottom sheet */
+@media (max-width:1023px){
+  .hdr{display:none}.hdr-m{display:block}
+  .side{display:none}
+  .intro__copy{grid-column:1 / -1}.visual{display:none}
+  .mfilters{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:sticky;top:48px;z-index:10;background:var(--bg-default);margin:0 calc(-1 * clamp(16px,4.5vw,75px));padding:8px clamp(16px,4.5vw,75px);border-bottom:1px solid var(--border-default)}
+  .bar__tools .sort,.bar__tools .nsl-bgroup{display:none}
+  .qf__tags{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * clamp(16px,4.5vw,75px));padding:2px clamp(16px,4.5vw,75px)}
+  .qf__tags>*{flex:none}
+}
+@media (max-width:719px){
+  .intro h1{font:var(--text-heading-lg)}.intro p{font:var(--text-body-sm)}
+  .grid{grid-template-columns:minmax(0,1fr)}
+  .band .wrap{padding-top:40px;padding-bottom:48px}
+  .seo{max-width:none;margin-top:40px}
+  .final{margin-top:40px;padding:24px}.final__btns,.final__btns .nsl-btn{width:100%;justify-content:center}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="ds/nsl/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, N = NSL;
+  const X2 = 'Up to 2x Xeon Scalable', E2 = 'Up to 2x AMD EPYC';
+  const spec = (form, cpu, ram, note, bays) => [{ icon: 'form', text: form + ' Rackmount' }, { icon: 'cpu', text: cpu }, { icon: 'ram', text: ram, note: note }, { icon: 'storage', text: bays }];
+  // Page 1 of newserverlife.com/configure/16th-gen-dell/ (18 of 44), in the site's order
+  const ALL = [
+    ['R7625 24SFF', ['in-stock'], spec('2U', E2, 'Up to 8192GB', '(24 x DDR5)', '24x SFF 2.5" hot-swap'), 18999],
+    ['R760 16SFF', ['hot'], spec('2U', X2, 'Up to 8192GB', '(32 x DDR5)', '16x SFF 2.5" hot-swap'), 7299, 7599],
+    ['R660xs 8SFF', ['in-stock'], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '8x SFF 2.5" hot-swap'), 8299],
+    ['R760xs 12LFF', ['in-stock'], spec('2U', X2, 'Up to 2048GB', '(16 x DDR5)', '12x LFF 3.5" hot-swap'), 8599],
+    ['R360 8SFF', ['in-stock'], spec('1U', 'Xeon E', 'Up to 128GB', '(4 x DDR5)', '8x SFF 2.5" hot-swap'), 5999],
+    ['R660xs 4LFF', ['in-stock'], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '4x LFF 3.5" hot-swap'), 7499],
+    ['R760 12LFF', ['in-stock'], spec('2U', X2, 'Up to 8192GB', '(32 x DDR5)', '12x LFF 3.5" hot-swap'), 9499],
+    ['R760 8NVMe w/PERC', [], spec('2U', X2, 'Up to 8192GB', '(32 x DDR5)', '8x SFF NVMe hot-swap'), 7799],
+    ['R660xs 4LFF + 2SFF', ['hot'], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '4x LFF 3.5" hot-swap'), 7299, 7799],
+    ['R760 8SFF NVMe', ['in-stock'], spec('2U', X2, 'Up to 8192GB', '(32 x DDR5)', '8x SFF NVMe hot-swap'), 7799],
+    ['R660 8SFF', [], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '8x SFF 2.5" hot-swap'), 8499],
+    ['R7625 16SFF', [], spec('2U', E2, 'Up to 6144GB', '(24 x DDR5)', '16x SFF 2.5" hot-swap'), 17999],
+    ['R660 10SFF', [], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '10x SFF 2.5" hot-swap'), 8999],
+    ['R660 8NVMe', [], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '8x SFF NVMe hot-swap'), 12499],
+    ['R760xd2 24LFF', [], spec('2U', X2, 'Up to 1536GB', '(16 x DDR5)', '24x LFF 3.5" hot-swap'), 9999],
+    ['R660 10NVMe', [], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '10x SFF NVMe hot-swap'), 13499],
+    ['R760xd2 24LFF + 4LFF', [], spec('2U', X2, 'Up to 1536GB', '(16 x DDR5)', '28x LFF 3.5" hot-swap'), 12999],
+    ['R7615 16SFF', [], spec('2U', 'AMD EPYC', 'Up to 8192GB', '(32 x DDR5)', '16x SFF 2.5" hot-swap'), 8499]
+  ].map((r, i) => ({ i, name: r[0], model: r[0].split(' ')[0], title: 'Dell PowerEdge ' + r[0], badges: r[1], specs: r[2], price: r[3], old: r[4], type: 'Chassis · ' + r[2][0].text.split(' ')[0] }));
+  const MODELS = ['R360', 'R660', 'R660xs', 'R760', 'R760xs', 'R760xd2', 'R6615', 'R6625', 'R7615', 'R7625'];
+  const opt = (l, n) => ({ value: l, label: l, aside: String(n) });
+  const GROUPS = [
+    { title: 'Generation', type: 'radio', options: [['17', 5], ['16', 44], ['15', 63], ['14', 63], ['13', 33]].map((g) => ({ value: g[0], label: g[0] + 'th Gen', aside: String(g[1]) })), selected: '16', open: false },
+    { title: 'Chassis Type', options: [opt('1U Rackmount', 20), opt('2U Rackmount', 24)] },
+    { title: 'CPU Family', options: [opt('AMD EPYC', 19), opt('Xeon Silver', 24), opt('Xeon Gold', 24), opt('Xeon Platinum', 24), opt('Xeon E-2200', 1)] },
+    { title: 'Drive Form Factor', options: [opt('SFF 2.5"', 36), opt('LFF 3.5"', 9)] },
+    { title: 'Drive Interface', options: [opt('SAS', 38), opt('SATA', 38), opt('NVMe U.2', 16)] }
+  ];
+  const SORTS = ['Recommended', 'Price: low to high', 'Price: high to low'];
+  const VIEWS = [{ label: 'Grid', value: 'grid', icon: 'grid' }, { label: 'List', value: 'list', icon: 'list' }];
+  const ROWS = [
+    ['R360', '1U', '1x Xeon E', '128GB · 4 DIMM', '8 SFF', '$5,999'],
+    ['R660', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', '8 / 10 SFF, 8 / 10 NVMe', '$8,499'],
+    ['R660xs', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', '8 SFF, 4 LFF, 4 LFF + 2 SFF', '$7,299'],
+    ['R760', '2U', '2x Xeon Scalable', '8TB · 32 DIMM', '16 SFF, 12 LFF, 8 NVMe', '$7,299'],
+    ['R760xs', '2U', '2x Xeon Scalable', '2TB · 16 DIMM', '12 LFF', '$8,599'],
+    ['R760xd2', '2U', '2x Xeon Scalable', '1.5TB · 16 DIMM', '24 LFF, 24 LFF + 4 LFF', '$9,999'],
+    ['R7615', '2U', '1x AMD EPYC', '8TB · 32 DIMM', '16 SFF', '$8,499'],
+    ['R7625', '2U', '2x AMD EPYC', '8TB · 24 DIMM', '16 SFF, 24 SFF', '$17,999']
+  ];
+  const CRUMBS = [{ label: 'Home', href: '#' }, { label: 'Configure', href: '#' }, { label: 'Dell PowerEdge 16th Gen' }];
+  const PAGE = 12;
+
+  function Filters(p) {
+    return h(React.Fragment, null,
+      h(N.Toggle, { size: 'md', label: 'In stock only', checked: p.stock, onChange: p.setStock }),
+      h(N.FilterPanel, { collapsible: true, groups: GROUPS, price: [5999, 18999], priceOpen: false, onApply: false }));
+  }
+
+  function App() {
+    const [on, setOn] = React.useState([]);
+    const [stock, setStock] = React.useState(false);
+    const [sort, setSort] = React.useState('Recommended');
+    const [view, setView] = React.useState('grid');
+    const [shown, setShown] = React.useState(PAGE);
+    const [sheet, setSheet] = React.useState(false);
+    const toggle = (m) => { setOn(on.includes(m) ? on.filter((x) => x !== m) : on.concat([m])); setShown(PAGE); };
+
+    let list = ALL.filter((c) => (!on.length || on.includes(c.model)) && (!stock || c.badges.includes('in-stock')));
+    if (sort === 'Price: low to high') list = list.slice().sort((a, b) => a.price - b.price);
+    if (sort === 'Price: high to low') list = list.slice().sort((a, b) => b.price - a.price);
+    const filtered = on.length > 0 || stock;
+    const total = filtered ? list.length : 44;
+    const visible = list.slice(0, shown);
+    const rest = list.length - visible.length;
+
+    const cards = !visible.length
+      ? h(N.EmptyState, { icon: 'search', title: 'No servers on this page match' }, 'Clear the quick filter, or send us the build you need.')
+      : view === 'grid'
+        ? h('div', { className: 'grid' }, visible.map((c) => h(N.ProductCard, { key: c.i, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure', hover: 'lift' })))
+        : h('div', { className: 'list' }, visible.map((c) => h(N.SearchResult, { key: c.i, kind: 'product', typeLabel: c.type, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure' })));
+
+    return h(React.Fragment, null,
+      h('div', { className: 'hdr' }, h(N.Header, { cartCount: 0 })),
+      h('div', { className: 'hdr-m' }, h(N.MobileHeader, { cartCount: 0 })),
+      h('main', { className: 'wrap' },
+        h(N.Breadcrumbs, { items: CRUMBS }),
+        h('div', { className: 'intro' },
+          h('div', { className: 'intro__copy' },
+            h('h1', null, 'Configure a Dell PowerEdge 16th Gen server'),
+            h('p', null, 'Refurbished 1U and 2U rack servers on Intel Xeon Scalable and AMD EPYC. Pick a chassis, then choose CPU, memory and drives in the configurator.')),
+          h('div', { className: 'visual', 'aria-hidden': true }, h(N.Icon, { name: 'image', size: 32 }), 'Visual · 4 columns')),
+        h('div', { className: 'body' },
+          h('aside', { className: 'side', 'aria-label': 'Filters' },
+            h(Filters, { stock, setStock }),
+            h('div', { className: 'help' },
+              h('h2', null, 'Looking for something special?'),
+              h('p', null, 'Tell us the workload or paste a spec sheet. An engineer replies with a build and a quote.'),
+              h(N.Button, { variant: 'secondary-subtle', size: 'md', iconLeft: 'mail', fullWidth: true, href: '#enquiry' }, 'Send an enquiry'))),
+          h('section', { className: 'results', 'aria-label': 'Servers' },
+            h('div', { className: 'mfilters' },
+              h(N.Button, { variant: 'ghost', size: 'md', iconLeft: 'sliders', fullWidth: true, onClick: () => setSheet(true) }, 'Filters'),
+              h(N.Select, { size: 'md', options: SORTS, value: sort, onChange: setSort })),
+            h('div', { className: 'qf' },
+              h('div', { className: 'qf__head' }, h(N.Icon, { name: 'sliders', size: 16 }), 'Quick models filter',
+                on.length > 0 && h(N.Button, { variant: 'text', size: 'sm', onClick: () => setOn([]) }, 'Clear')),
+              h('div', { className: 'qf__tags', role: 'group', 'aria-label': 'Quick models filter' },
+                MODELS.map((m) => { const a = on.includes(m); return h(N.Tag, { key: m, variant: 'subtle', color: 'neutral', size: 'lg', selected: a, pressed: a, iconRight: a ? 'x' : undefined, onClick: () => toggle(m) }, m); }))),
+            h('div', { className: 'bar' },
+              h('p', { className: 'bar__count' }, total + (total === 1 ? ' server ' : ' servers '), h('span', null, '· prices are for the base chassis')),
+              h('div', { className: 'bar__tools' },
+                h('label', { className: 'sort' }, 'Sort by:', h('div', null, h(N.Select, { size: 'sm', options: SORTS, value: sort, onChange: setSort }))),
+                h(N.ButtonGroup, { size: 'sm', items: VIEWS, value: view, onChange: setView }))),
+            cards,
+            visible.length > 0 && h('div', { className: 'more' },
+              h('span', null, 'Showing ' + visible.length + ' of ' + total),
+              rest > 0 && h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'plus', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more'),
+              !filtered && h(N.Pagination, { total: 3 }))))),
+      h('div', { className: 'band' }, h('div', { className: 'wrap' },
+        h('section', { className: 'cmp' },
+          h(N.SectionHeader, { title: 'Compare 16th Gen platforms', size: 'xl' }),
+          h('p', { style: { maxWidth: 860 } }, 'Each platform comes in several drive cages. Start from the platform, then pick the cage that fits your drives.'),
+          h('div', { className: 'cmp__table' }, h(N.Table, { columns: ['Platform', 'Form', 'CPU', 'Max memory', 'Drive cages', { label: 'From', align: 'right' }], rows: ROWS, rowHeaders: true }))),
+        h('section', { className: 'seo' },
+          h('h2', null, 'Why buy refurbished 16th Gen from NewServerLife'),
+          h('p', null, 'Current-generation PowerEdge at a lower price than new. Every server passes multi-stage testing before it ships from our Florida warehouse, and comes with a warranty of up to 2 years.'),
+          h('p', null, 'Build it for virtualization, storage or databases: the configurator shows only parts that fit the chassis you picked.'),
+          h(N.Link, { iconRight: 'arrow-right', href: '#' }, 'Read more about refurbished servers')),
+        h('section', { className: 'final', id: 'enquiry' },
+          h('div', { className: 'final__copy' },
+            h('h2', null, 'Need a build that isn’t listed?'),
+            h('p', null, 'GPU, more drives, a specific RAID or a batch of servers for a rollout. Mon–Fri, 8 am – 6 pm ET.')),
+          h('div', { className: 'final__btns' },
+            h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181'),
+            h(N.Button, { variant: 'secondary', size: 'lg', iconLeft: 'mail' }, 'Send an enquiry'))))),
+      h(Footer),
+      h(N.BottomSheet, { open: sheet, onClose: () => setSheet(false), title: 'Filters', maxHeight: '85vh',
+        footer: h(N.Button, { variant: 'primary', size: 'lg', fullWidth: true, onClick: () => setSheet(false) }, 'Show ' + total + ' servers') },
+        h('div', { style: { display: 'flex', flexDirection: 'column', gap: 24 } }, h(Filters, { stock, setStock }))));
+  }
+
+  // Footer variant follows the window width
+  function Footer() {
+    const q = (w) => window.matchMedia('(min-width: ' + w + 'px)').matches;
+    const pick = () => (q(1680) ? 'wide' : q(1024) ? 'desktop' : 'mobile');
+    const [v, setV] = React.useState(pick());
+    React.useEffect(() => { const f = () => setV(pick()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+    return h(N.Footer, { variant: v });
+  }
+
+  ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+})();
+</script>
+</body>
+</html>
