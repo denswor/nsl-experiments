@@ -216,7 +216,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
 .pcard-wide{position:relative;overflow:hidden;min-height:232px;box-sizing:border-box;display:grid;grid-template-columns:200px minmax(0,1fr);gap:var(--space-24);padding:var(--space-24);background:var(--bg-default);border-radius:var(--radius-md);box-shadow:var(--shadow-md);transition:box-shadow .15s}
 .pcard-wide:hover{box-shadow:var(--shadow-lg)}
 .pcard-wide__image{min-height:184px}
-.pcard-wide__art{position:absolute;left:0;top:0;height:100%;width:auto;max-width:none;object-fit:cover;object-position:left center;pointer-events:none}
+.pcard-wide__art{position:absolute;left:0;top:0;height:100%;width:224px;max-width:none;object-fit:cover;object-position:right center;pointer-events:none}
 .pcard-wide__body{position:relative;z-index:1}
 .pcard-wide__body{display:flex;flex-direction:column;gap:var(--space-12);min-width:0}
 .pcard-wide__title{margin:0;font:600 20px/24px var(--font-mono);letter-spacing:-0.01em;color:var(--text-primary)}
@@ -418,6 +418,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
   .tsl__track{--n:8}
   .cta-final h2{font:var(--text-heading-2xl);max-width:760px}
   .pcard-wide{grid-template-columns:160px minmax(0,1fr)}
+  .pcard-wide__art{width:184px}
 }
 /* ===== Tablet portrait 768 (8-column grid feel, 24 gutter): mobile header, two columns ===== */
 @media (max-width:1023px){
@@ -485,7 +486,7 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font:var(--
   .chassis .blog-v{display:none}
   .pcard-wide{grid-template-columns:minmax(0,1fr)}
   .pcard-wide__image{min-height:0;margin:calc(-1 * var(--space-24)) calc(-1 * var(--space-24)) 0;height:180px;position:relative;overflow:hidden}
-  .pcard-wide__art{height:100%}
+  .pcard-wide__art{height:100%;width:auto;object-position:left center}
   /* compare: each model becomes a card */
   .nsl-table-wrap{overflow:visible}
   .t2{min-width:0;display:block}
