@@ -212,14 +212,14 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
           h('b', null, a[1]), h('span', null, a[2]))))),
       h('div', { className: 'seo__cols' },
         h('div', { className: 'seo__block' },
-          h('h3', null, 'Our Top Categories'),
-          h('ul', { className: 'seo__cats' }, CATS.map((c) => h('li', { key: c[0] },
-            h('a', { href: '#' }, c[0], h(N.Icon, { name: 'arrow-right', size: 16 })), h('span', null, c[1]))))),
-        h('div', { className: 'seo__block' },
           h('h3', null, 'Why We’re the Best Place for Refurbished Servers'),
           h('p', null, 'At newserverlife.com, we pride ourselves on offering the best refurbished servers for sale. Whether you’re searching for budget-friendly models or high-performance servers with top Xeon processors, we ensure quality and affordability. Shop confidently, knowing every purchase is backed by rigorous testing and excellent customer support.'),
           h('h3', { className: 'seo__h3-next' }, 'Configure and Order Your Refurbished Server Today'),
-          h('p', null, 'With our easy-to-use configurator, you can build and order your ideal refurbished server today. Whether it’s a Dell refurbished server, an HP ProLiant, or a Cisco server, we have customizable options for every budget and need. Take advantage of exclusive deals on refurbished servers and upgrade your IT infrastructure with confidence.'))));
+          h('p', null, 'With our easy-to-use configurator, you can build and order your ideal refurbished server today. Whether it’s a Dell refurbished server, an HP ProLiant, or a Cisco server, we have customizable options for every budget and need. Take advantage of exclusive deals on refurbished servers and upgrade your IT infrastructure with confidence.')),
+        h('div', { className: 'seo__block' },
+          h('h3', null, 'Our Top Categories'),
+          h('ul', { className: 'seo__cats' }, CATS.map((c) => h('li', { key: c[0] },
+            h('a', { href: '#' }, c[0], h(N.Icon, { name: 'arrow-right', size: 16 })), h('span', null, c[1])))))));
   }
 
   function App() {
