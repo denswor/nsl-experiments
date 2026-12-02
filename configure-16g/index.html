@@ -69,8 +69,24 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .band p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
 .cmp{display:flex;flex-direction:column;gap:16px}
 .cmp__table{overflow-x:auto}
-.seo{margin-top:64px;max-width:calc((100% - 330px) / 12 * 8 + 210px);display:flex;flex-direction:column;gap:16px}
+.seo{margin-top:64px;padding-top:64px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:48px}
+.seo__intro{max-width:calc((100% - 11 * var(--gutter)) / 12 * 8 + 7 * var(--gutter));display:flex;flex-direction:column;gap:16px}
+.seo__block{display:flex;flex-direction:column;gap:20px;min-width:0}
+.seo h3{margin:0;font:var(--text-heading-sm);letter-spacing:-.01em}
+.seo__h3-next{margin-top:16px !important}
+.seo__adv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gutter)}
+.seo__adv li{display:flex;flex-direction:column;gap:8px;padding:24px 20px;background:var(--bg-default);border-radius:var(--radius-md);box-shadow:var(--shadow-md);font:var(--text-body-sm);color:var(--text-secondary)}
+.seo__adv b{font:var(--text-heading-xs);font-family:var(--font-mono);color:var(--text-primary)}
+.seo__ico{width:40px;height:40px;border-radius:var(--radius-md);background:var(--bg-subtle);display:grid;place-items:center;color:var(--text-primary);margin-bottom:8px}
+.seo__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.seo__cats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.seo__cats li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--border-default);font:var(--text-body-sm);color:var(--text-secondary)}
+.seo__cats li:first-child{padding-top:0}
+.seo__cats a{display:inline-flex;align-items:center;gap:8px;font:var(--text-heading-xs);font-family:var(--font-mono);text-decoration:none}
+.seo__cats a:hover{color:var(--brand-default)}
 /* Tablet: two cards per row, narrower sidebar */
+/* 5 in a row down to 1280; below: 2 columns, the last card full width */
+@media (max-width:1279px){.seo__adv{grid-template-columns:repeat(2,minmax(0,1fr))}.seo__adv li:last-child{grid-column:1 / -1}}
 @media (max-width:1279px){.side{flex-basis:calc((100% - 11 * var(--gutter)) / 12 * 4 + 3 * var(--gutter))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Under 1024: mobile header, sidebar becomes a bottom sheet */
 @media (max-width:1023px){
@@ -86,7 +102,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   .intro h1{font:var(--text-heading-lg)}.intro p{font:var(--text-body-sm)}
   .grid{grid-template-columns:minmax(0,1fr)}
   .band .wrap{padding-top:40px;padding-bottom:48px}
-  .seo{max-width:none;margin-top:40px}
+  .seo{margin-top:40px;padding-top:40px;gap:32px}.seo__intro{max-width:none}.seo__cols,.seo__adv{grid-template-columns:minmax(0,1fr)}.seo__adv li{padding:16px 20px}
 }
 </style>
 </head>
@@ -169,6 +185,43 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
           h(N.Icon, { name: 'arrow-right', size: 20 })))));
   }
 
+  // SEO text from the live page (was collapsed at the top), laid out under the comparison table
+  const ADV = [
+    ['layers', 'Extensive Selection', 'Explore configurations including Dell PowerEdge, HP ProLiant, and blade servers.'],
+    ['check-circle', 'Quality', 'Every server undergoes multi-stage testing to ensure durability and optimal performance.'],
+    ['shield', 'Warranty', 'Enjoy up to 2 years of warranty on all refurbished servers.'],
+    ['truck', 'Fast and Reliable Shipping', 'With warehouses in Florida, USA, we deliver promptly across the country.'],
+    ['sliders', 'Customizable', 'Configure servers to meet your workload demands, from virtualization to data storage.']
+  ];
+  const CATS = [
+    ['Refurbished Rack Servers', 'Scalable and space-efficient solutions for data centers.'],
+    ['Refurbished Tower Servers', 'Perfect for small to medium businesses with limited space.'],
+    ['Refurbished Dell Servers', 'Choose from PowerEdge models, including 1U, 2U, and tower configurations.'],
+    ['Refurbished HP Servers', 'Featuring ProLiant, blade, and tower options for versatile workloads.'],
+    ['Enterprise Solutions', 'Affordable servers designed for heavy-duty performance.']
+  ];
+  function SeoText() {
+    return h('section', { className: 'seo', 'aria-labelledby': 'seo-h' },
+      h('div', { className: 'seo__intro' },
+        h('h2', { id: 'seo-h' }, 'Why Choose Refurbished Servers?'),
+        h('p', null, 'Refurbished servers are a smart way to get exceptional performance at a fraction of the cost of new models. Our inventory includes trusted brands like Dell, HP, HPE, Lenovo, Cisco, and Supermicro, all rigorously tested to ensure top-tier quality and reliability. From refurbished rack servers to tower and blade servers, we provide solutions customized to your specific requirements.')),
+      h('div', { className: 'seo__block' },
+        h('h3', null, 'Advantages of Buying Refurbished Servers from NewServerLife'),
+        h('ul', { className: 'seo__adv' }, ADV.map((a) => h('li', { key: a[1] },
+          h('span', { className: 'seo__ico' }, h(N.Icon, { name: a[0], size: 20 })),
+          h('b', null, a[1]), h('span', null, a[2]))))),
+      h('div', { className: 'seo__cols' },
+        h('div', { className: 'seo__block' },
+          h('h3', null, 'Our Top Categories'),
+          h('ul', { className: 'seo__cats' }, CATS.map((c) => h('li', { key: c[0] },
+            h('a', { href: '#' }, c[0], h(N.Icon, { name: 'arrow-right', size: 16 })), h('span', null, c[1]))))),
+        h('div', { className: 'seo__block' },
+          h('h3', null, 'Why We’re the Best Place for Refurbished Servers'),
+          h('p', null, 'At newserverlife.com, we pride ourselves on offering the best refurbished servers for sale. Whether you’re searching for budget-friendly models or high-performance servers with top Xeon processors, we ensure quality and affordability. Shop confidently, knowing every purchase is backed by rigorous testing and excellent customer support.'),
+          h('h3', { className: 'seo__h3-next' }, 'Configure and Order Your Refurbished Server Today'),
+          h('p', null, 'With our easy-to-use configurator, you can build and order your ideal refurbished server today. Whether it’s a Dell refurbished server, an HP ProLiant, or a Cisco server, we have customizable options for every budget and need. Take advantage of exclusive deals on refurbished servers and upgrade your IT infrastructure with confidence.'))));
+  }
+
   function App() {
     const [on, setOn] = React.useState([]);
     const [stock, setStock] = React.useState(false);
@@ -233,11 +286,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
           h(N.SectionHeader, { title: 'Compare 16th Gen platforms', size: 'xl' }),
           h('p', { style: { maxWidth: 860 } }, 'Each platform comes in several drive cages. Start from the platform, then pick the cage that fits your drives.'),
           h('div', { className: 'cmp__table' }, h(N.Table, { columns: ['Platform', 'Form', 'CPU', 'Max memory', 'Drive cages', { label: 'From', align: 'right' }], rows: ROWS, rowHeaders: true }))),
-        h('section', { className: 'seo' },
-          h('h2', null, 'Why buy refurbished 16th Gen from NewServerLife'),
-          h('p', null, 'Current-generation PowerEdge at a lower price than new. Every server passes multi-stage testing before it ships from our Florida warehouse, and comes with a warranty of up to 2 years.'),
-          h('p', null, 'Build it for virtualization, storage or databases: the configurator shows only parts that fit the chassis you picked.'),
-          h(N.Link, { iconRight: 'arrow-right', href: '#' }, 'Read more about refurbished servers')))),
+        h(SeoText))),
 
       h(Footer),
       h(N.BottomSheet, { open: sheet, onClose: () => setSheet(false), title: 'Filters', maxHeight: '85vh',
