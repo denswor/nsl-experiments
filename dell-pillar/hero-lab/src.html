@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hero lab — анимация hero Dell PowerEdge | NSL experiments</title>
+<link rel="stylesheet" href="../ds/nsl/tokens.css">
+<link rel="stylesheet" href="../ds/nsl/components/bundle.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+
+<section class="hero nsl-on-dark" id="hero" aria-label="Hero">
+  <div class="hbg" id="hbg" aria-hidden="true">
+    <div class="hbg__kb">
+      <div class="hbg__img"></div>
+      <div class="gl-host" id="glHost"></div>
+      <div class="hbg__tint"></div>
+      <div class="glint glint--sweep"></div>
+      <div class="glint glint--pointer"></div>
+      <div class="flash"></div>
+      <!--EDGES-->
+      <svg class="leds" id="leds" viewBox="0 0 1920 720" preserveAspectRatio="xMidYMax slice"></svg>
+    </div>
+  </div>
+  <canvas class="hexc" id="hexc" aria-hidden="true"></canvas>
+  <div class="gl-over" id="glOver" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <div class="nsl-container hero__in">
+    <nav class="crumbs a-crumbs" aria-label="Breadcrumbs"><a href="#">Home</a><i>→</i><a href="#">Servers</a><i>→</i><span>Dell PowerEdge</span></nav>
+    <div class="center" id="center">
+      <!--LOGO-->
+      <h1 id="h1" aria-label="Refurbished DELL PowerEdge Servers"></h1>
+      <p class="lead a-lead" id="lead">Tested enterprise rack servers from 13th to <span class="odo" id="odo"><span class="odo__col"><span>13</span><span>14</span><span>15</span><span>16</span><span>17</span></span></span>th generation.<br>Pick a popular model or build your own with the <b class="kw">CPU</b>, <b class="kw">RAM</b>, <b class="kw">storage</b><br>and <b class="kw">networking</b> your workload needs.</p>
+      <div class="ctas">
+        <span class="mag a-cta"><a class="nsl-btn nsl-btn--primary nsl-btn--xl cta1" href="#"><span class="nsl-btn__label">Browse Dell Models</span></a></span>
+        <span class="mag a-cta"><a class="nsl-btn nsl-btn--primary-ghost-inverted nsl-btn--xl cta2" href="#"><span class="nsl-btn__label">Talk to an Expert</span><svg class="drawb" aria-hidden="true"><rect pathLength="1"></rect></svg></a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="below">
+  <div class="nsl-container">
+    <div class="ph-head"><h2>Popular Dell PowerEdge models</h2><p>Заглушка контента — нужна, чтобы проверить параллакс и уход hero при скролле.</p></div>
+    <div class="ph-grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="ph-band"></div>
+  </div>
+</main>
+
+<aside class="panel" id="panel">
+  <button class="panel__toggle" id="ptoggle" type="button" aria-expanded="true" title="Свернуть / развернуть (P)">⟩</button>
+  <div class="panel__in">
+    <header class="panel__head">
+      <b>Hero lab</b>
+      <span>Dell PowerEdge · варианты анимации</span>
+    </header>
+    <div class="panel__act">
+      <button class="pbtn pbtn--main" id="replay" type="button">↻ Проиграть заново <kbd>R</kbd></button>
+      <button class="pbtn" id="copylink" type="button" title="Ссылка на текущую комбинацию">Ссылка</button>
+    </div>
+    <div class="panel__scroll" id="controls"></div>
+    <footer class="panel__foot"><span id="fps">— fps</span><span id="glinfo"></span></footer>
+  </div>
+</aside>
+
+<script type="module" src="lab.js"></script>
+</body>
+</html>
