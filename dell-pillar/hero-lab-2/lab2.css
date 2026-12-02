@@ -81,3 +81,13 @@ body.b-leds .rack__leds{display:block}
 
 /* reduced motion */
 body.rm .rack__back::before,body.rm .rack__back i,body.rm .mfx,body.rm .l2-bg,body.rm .veil,body.rm .led-g *{animation:none !important}
+
+/* readability: overall darkening + soft scrim behind the copy (both under the text, over the picture) */
+.shade{position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:radial-gradient(60% 58% at 50% 50%,rgba(12,8,30,var(--scrim,0)),rgba(12,8,30,calc(var(--scrim,0)*.45)) 60%,transparent 100%),rgba(12,8,30,var(--shade,0))}
+.logo-wrap{display:block;overflow:clip;overflow-clip-margin:2px}
+.rng{display:grid;grid-template-columns:1fr;gap:4px;padding:8px 0}
+.rng b{font:600 13px/18px var(--font-sans);display:flex;justify-content:space-between}
+.rng b em{font:500 12px/18px var(--font-mono);font-style:normal;color:#b91f69}
+.rng input{width:100%;accent-color:#b91f69}
+.rng span{font-size:12px;line-height:16px;color:#6b6880}

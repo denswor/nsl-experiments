@@ -57,6 +57,7 @@ const OPTS = {
   ]},
 };
 const PRESETS = [
+  ['Основной ★', { m: 'layers', tx: 'mask', x: ['cpar', 'mag', 'draw', 'odo'], bg: ['rise', 'dust', 'par', 'fpull', 'dof', 'focus', 'scan', 'glint', 'grain'], gl: 'relight', d: 35, sc: 0 }],
   ['Готовая картинка', { m: 'styled', tx: 'none', x: [], bg: [], gl: 'off' }],
   ['Слои, статично', { m: 'layers', tx: 'none', x: [], bg: ['dof'], gl: 'off' }],
   ['Включение ★', { m: 'layers', tx: 'decode', x: ['caret', 'odo', 'sheen', 'cpar'], bg: ['dof', 'rise', 'focus', 'par', 'back', 'leds', 'lcd'], gl: 'off' }],
@@ -66,12 +67,13 @@ const PRESETS = [
   ['Данные', { m: 'layers', tx: 'type', x: ['caret', 'kw'], bg: ['dof', 'par', 'leds', 'lcd'], gl: 'streams' }],
   ['Всё выкл.', { m: 'layers', tx: 'none', x: [], bg: [], gl: 'off' }],
 ];
-const S = { m: 'layers', tx: 'decode', x: new Set(['caret', 'odo', 'sheen', 'cpar']), bg: new Set(['dof', 'rise', 'focus', 'par', 'back', 'leds', 'lcd']), gl: 'off', sys: new Set() };
+const S = { m: 'layers', tx: 'mask', x: new Set(['cpar', 'mag', 'draw', 'odo']), bg: new Set(['rise', 'dust', 'par', 'fpull', 'dof', 'focus', 'scan', 'glint', 'grain']), gl: 'relight', sys: new Set(), d: 35, sc: 0 };
 
 function readHash() {
   const p = new URLSearchParams(location.hash.slice(1));
   if (!p.has('tx')) return;
   S.m = p.get('m') || 'layers';
+  S.d = p.has('d') ? +p.get('d') : 0; S.sc = p.has('sc') ? +p.get('sc') : 0;
   S.tx = p.get('tx') || 'none';
   S.x = new Set((p.get('x') || '').split(',').filter(Boolean));
   S.bg = new Set((p.get('bg') || '').split(',').filter(Boolean));
@@ -79,7 +81,7 @@ function readHash() {
   S.sys = new Set((p.get('sys') || '').split(',').filter(Boolean));
 }
 function writeHash() {
-  const h = `m=${S.m}&tx=${S.tx}&x=${[...S.x]}&bg=${[...S.bg]}&gl=${S.gl}` + (S.sys.size ? `&sys=${[...S.sys]}` : '');
+  const h = `m=${S.m}&d=${S.d}&sc=${S.sc}&tx=${S.tx}&x=${[...S.x]}&bg=${[...S.bg]}&gl=${S.gl}` + (S.sys.size ? `&sys=${[...S.sys]}` : '');
   history.replaceState(null, '', '#' + h);
 }
 
@@ -87,6 +89,9 @@ function writeHash() {
 function buildPanel() {
   const root = $('#controls');
   let html = `<div class="grp"><h3>Пресеты</h3><div class="presets">${PRESETS.map((p, i) => `<button class="chip" data-preset="${i}" type="button">${p[0]}</button>`).join('')}</div></div>`;
+  html += `<div class="grp"><h3>Читаемость текста</h3>
+    <label class="rng"><b>Затемнение картинки <em id="dv"></em></b><input type="range" id="dr" min="0" max="80" step="5"><span>Тёмный слой поверх фона и стойки, под текстом.</span></label>
+    <label class="rng"><b>Подложка за текстом <em id="scv"></em></b><input type="range" id="scr" min="0" max="80" step="5"><span>Мягкое радиальное затемнение только в центре, где текст; края остаются светлыми.</span></label></div>`;
   for (const [key, g] of Object.entries(OPTS)) {
     html += `<div class="grp"><h3>${g.title}</h3>`;
     for (const [v, label, desc, tag] of g.items) {
@@ -98,14 +103,18 @@ function buildPanel() {
   }
   root.innerHTML = html;
   root.addEventListener('change', e => {
-    const i = e.target; const k = i.name;
+    const i = e.target; const k = i.name; if (!OPTS[k]) return;
     if (OPTS[k].type === 'radio') S[k] = i.value; else i.checked ? S[k].add(i.value) : S[k].delete(i.value);
     apply(k === 'gl' ? 'gl' : k === 'm' ? 'all' : 'replay');
+  });
+  root.addEventListener('input', e => {
+    if (e.target.id === 'dr') { S.d = +e.target.value; applyShade(); writeHash(); syncPanel(); }
+    if (e.target.id === 'scr') { S.sc = +e.target.value; applyShade(); writeHash(); syncPanel(); }
   });
   root.addEventListener('click', e => {
     const b = e.target.closest('[data-preset]'); if (!b) return;
     const p = PRESETS[+b.dataset.preset][1];
-    S.m = p.m; S.tx = p.tx; S.x = new Set(p.x); S.bg = new Set(p.bg); S.gl = p.gl;
+    S.m = p.m; S.d = p.d ?? 0; S.sc = p.sc ?? 0; S.tx = p.tx; S.x = new Set(p.x); S.bg = new Set(p.bg); S.gl = p.gl;
     syncPanel(); apply('all');
   });
   $('#replay').onclick = () => { scrollTo({ top: 0 }); replay(); };
@@ -117,11 +126,14 @@ function buildPanel() {
     if (e.key === 'p' || e.key === 'P' || e.key === 'з' || e.key === 'З') $('#ptoggle').click();
   });
 }
+function applyShade() { hero.style.setProperty('--shade', (S.d / 100).toFixed(2)); hero.style.setProperty('--scrim', (S.sc / 100).toFixed(2)); }
 function syncPanel() {
+  const dr = $('#dr'), sr = $('#scr');
+  if (dr) { dr.value = S.d; $('#dv').textContent = S.d + '%'; sr.value = S.sc; $('#scv').textContent = S.sc + '%'; }
   for (const [key, g] of Object.entries(OPTS)) $$(`input[name="${key}"]`).forEach(i => { i.checked = g.type === 'radio' ? S[key] === i.value : S[key].has(i.value); });
   $$('[data-preset]').forEach(b => {
     const p = PRESETS[+b.dataset.preset][1];
-    const same = p.m === S.m && p.tx === S.tx && p.gl === S.gl && eq(p.x, S.x) && eq(p.bg, S.bg);
+    const same = p.m === S.m && (p.d ?? 0) === S.d && (p.sc ?? 0) === S.sc && p.tx === S.tx && p.gl === S.gl && eq(p.x, S.x) && eq(p.bg, S.bg);
     b.classList.toggle('on', same);
   });
 }
@@ -133,7 +145,7 @@ function apply(what) {
   for (const g of ['bg', 'x']) for (const [v] of OPTS[g].items) body.classList.toggle(`${g === 'bg' ? 'b' : 'x'}-${v}`, S[g].has(v));
   body.classList.toggle('rm', S.sys.has('rm'));
   body.classList.toggle('m-styled', S.m === 'styled');
-  writeHash(); syncPanel(); setRate();
+  writeHash(); syncPanel(); setRate(); applyShade();
   if (what === 'all' || what === 'gl') setGL(S.m === 'styled' ? 'off' : S.gl);
   if (what === 'all' || what === 'replay') replay();
   if (!S.x.has('mag')) $$('.mag').forEach(m => m.style.transform = '');
@@ -173,7 +185,8 @@ function replay() {
   let tH1 = 0, after = 0;
   if (mode !== 'none') {
     fadeUp(crumbs, 0, -6, 500);
-    fadeUp(logo, 100, 12, 700);
+    if (mode === 'mask') anim(logo, [{ transform: 'translateY(105%)' }, { transform: 'none' }], { duration: 900, delay: 80 });
+    else fadeUp(logo, 100, 12, 700);
   }
   if (mode === 'fade') { fadeUp(h1, 200, 0, 600); after = 600; }
   if (mode === 'mask') {
