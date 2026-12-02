@@ -1,0 +1,83 @@
+/* Hero lab 2: layered render. Loaded after ../hero-lab/lab.css (text, buttons, panel stay the same). */
+.hero{container-type:size;background:#151a3a}
+:root{--grad:linear-gradient(90deg,#1d3a66 0%,#3b2f5c 45%,#5a2a62 75%,#6b1f5e 100%)}
+
+/* ready-made render as one picture */
+.l2-styled{position:absolute;inset:0;background:url(../assets/hero-l2-styled.jpg) center bottom/cover no-repeat;display:none}
+body.m-styled .l2-styled{display:block}
+body.m-styled .hbg,body.m-styled .rackbox,body.m-styled .veil,body.m-styled .focus,body.m-styled .focus-in{display:none}
+
+/* background layer */
+.hbg{top:-8%;bottom:-8%}
+.l2-bg{position:absolute;inset:0;background:var(--grad);background-size:100% 100%}
+.dust{position:absolute;inset:0;width:100%;height:100%;display:none}
+body.b-dust .dust{display:block}
+.gl-behind{position:absolute;inset:0;pointer-events:none}
+.gl-behind canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .8s}
+.gl-behind canvas.on{opacity:1}
+
+/* rack: an exact image box, bottom-centred; two stacked copies keep overlays aligned (base under the veil, top above it) */
+.rackbox{position:absolute;left:50%;bottom:0;width:max(108cqw,232cqh);aspect-ratio:2556/800;translate:-50% 0;will-change:transform;pointer-events:none}
+.rack{position:absolute;inset:0;transform-origin:50% 100%}
+.rack__img{position:absolute;inset:0;width:100%;height:100%;display:block;transition:opacity .3s}
+body.gl-photo .rack__img{opacity:0}
+.rack .gl-host canvas{position:absolute;inset:0;width:100%;height:100%}
+.rack__lcd,.rack__leds{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.rack__lcd{display:none}
+body.b-lcd .rack__lcd{display:block}
+.rackbox--top{z-index:1}
+
+/* the brand veil: same gradient over everything at ~55% — matches the ready-made render */
+.veil{position:absolute;inset:0;background:var(--grad);opacity:.62;pointer-events:none}
+body.b-tint .l2-bg,body.b-tint .veil{background:linear-gradient(90deg,#1d3a66,#3b2f5c,#6b1f5e,#2a2a6a,#1d3a66,#3b2f5c,#6b1f5e);background-size:300% 100%;animation:tint2 22s linear infinite}
+@keyframes tint2{from{background-position:0 0}to{background-position:-150% 0}}
+
+/* depth of field: blur towards the top (static), focus pull on intro and on scroll */
+.focus{position:absolute;inset:0;z-index:2;pointer-events:none;display:none;--fp:0;
+  -webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(28% + var(--fp)*35%),transparent calc(58% + var(--fp)*35%));
+  mask-image:linear-gradient(to bottom,#000 calc(28% + var(--fp)*35%),transparent calc(58% + var(--fp)*35%))}
+body.b-dof .focus{display:block}
+.focus-in{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+
+/* backlight behind the rack */
+.rack__back{position:absolute;left:8%;right:8%;top:2%;height:42%;display:none;pointer-events:none}
+.rack__back::before{content:"";position:absolute;inset:-60% -10% -20%;background:radial-gradient(50% 55% at 50% 70%,rgba(255,90,170,.55),rgba(120,90,255,.28) 45%,transparent 72%);filter:blur(10px);animation:breath 7s ease-in-out infinite}
+.rack__back i{position:absolute;left:50%;top:55%;width:150%;height:260%;translate:-50% -100%;background:repeating-conic-gradient(from 180deg at 50% 100%,transparent 0deg 7deg,rgba(255,200,240,.10) 8deg 9deg,transparent 10deg 17deg);-webkit-mask-image:radial-gradient(60% 100% at 50% 100%,#000 20%,transparent 75%);mask-image:radial-gradient(60% 100% at 50% 100%,#000 20%,transparent 75%);animation:rays 26s ease-in-out infinite alternate;transform-origin:50% 100%}
+body.b-back .rack__back{display:block}
+@keyframes breath{0%,100%{opacity:.75}50%{opacity:1}}
+@keyframes rays{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+
+/* effects masked by the metal mask (bezels and grilles only) */
+.mfx{position:absolute;inset:0;display:none;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat;mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat}
+body.b-sweep .mfx--sweep{display:block;background:linear-gradient(105deg,transparent 0 42%,rgba(190,150,255,.35) 46%,rgba(255,240,255,.95) 50%,rgba(190,150,255,.35) 54%,transparent 58% 100%) 0 0/260% 100% no-repeat;background-position:130% 0;animation:sweep 7.5s cubic-bezier(.45,0,.25,1) 1.2s infinite;opacity:.75}
+.mfx--scan{background:linear-gradient(to bottom,transparent 0 44%,rgba(90,170,255,.3) 48%,rgba(220,240,255,1) 50%,rgba(90,170,255,.3) 52%,transparent 56% 100%) 0 0/100% 300% no-repeat;background-position:0 100%}
+.mfx--scan.run{display:block;animation:scan var(--sd,2.6s) linear forwards}
+@keyframes scan{from{background-position:0 93%}to{background-position:0 -2%}}
+body.b-glint .mfx--glint{display:block;background:radial-gradient(circle 240px at var(--rx,50%) var(--ry,50%),rgba(255,240,255,.95),rgba(190,150,255,.35) 40%,transparent 70%)}
+
+/* LEDs */
+.rack__leds{display:none}
+body.b-leds .rack__leds{display:block}
+.led{opacity:0}
+.led.on{opacity:1}
+.led-g{transition:opacity .15s}
+.led-ring2{fill:none;stroke:#ff9a3c;stroke-width:3;filter:url(#lg)}
+.led-act{fill:#5dff8e;filter:url(#lg)}
+.led-pwr{fill:none;stroke:#5dff8e;stroke-width:3;filter:url(#lg)}
+.led-blue{fill:#4aa3ff;filter:url(#lg)}
+.led-cyan{fill:#7fe6ff;filter:url(#lg)}
+.led-g.on .led-ring2{animation:ring2 var(--d,3s) ease-in-out var(--dl,0s) infinite}
+.led-g.on .led-act{animation:act var(--d,1.2s) steps(1,end) var(--dl,0s) infinite}
+.led-g.on .led-blue,.led-g.on .led-cyan{animation:breathe 4.4s ease-in-out var(--dl,0s) infinite}
+@keyframes ring2{0%,100%{opacity:.35}50%{opacity:1}}
+.led-g.boot{animation:boot .5s steps(2,end) 1}
+@keyframes boot{0%{opacity:0}30%{opacity:1}55%{opacity:.2}100%{opacity:1}}
+
+/* LCD cover (under the veil) */
+.lcd-cov{transform-box:fill-box;transform-origin:100% 50%}
+.lcd-glow{fill:#6fb6ff;opacity:0;filter:url(#lg)}
+
+/* reduced motion */
+body.rm .rack__back::before,body.rm .rack__back i,body.rm .mfx,body.rm .l2-bg,body.rm .veil,body.rm .led-g *{animation:none !important}

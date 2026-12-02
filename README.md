@@ -42,6 +42,9 @@ dell-pillar/      Refurbished Dell PowerEdge Servers pillar page, wide 1680 (sta
   a2/            full page with Hero A2: edge lights on the hex grilles, DELL badge pass, parallax, sections over the hero
   b1/, b2/        short pages with Hero B1 (front view, drift parallax) and B2 (angled, dolly): grille light wave, drive LEDs
   assets/         hero photos and masks for a2, b1, b2
+  hero-lab-2/     hero lab on the new Blender render (assets/hero-l2-*): layered bg + rack cutout + veil + overlays;
+                  lab2.js (controls, intros, rack intro, LEDs/LCD, dust), gl2.js (WebGL2 depth + relight), three-fx2.js (streams behind the rack);
+                  reuses ../hero-lab/lab.css for text, buttons and panel
   hero-lab/       hero animation lab: every text / background / WebGL effect behind a switch, presets, slow-mo, reduced motion, #hash link
                   src.html → build.py → index.html (inlines the A2 edge SVG and logo); lab.js (controls, intros, CSS layers),
                   gl.js (raw WebGL2: depth parallax, ASCII, liquid), three-fx.js (Three.js: streams, hex field; vendor/three.module.min.js r187, lazy)
