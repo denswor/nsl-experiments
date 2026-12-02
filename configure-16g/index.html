@@ -73,11 +73,12 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .seo__intro{max-width:calc((100% - 11 * var(--gutter)) / 12 * 8 + 7 * var(--gutter));display:flex;flex-direction:column;gap:16px}
 .seo__block{display:flex;flex-direction:column;gap:20px;min-width:0}
 .seo h3{margin:0;font:var(--text-heading-sm);letter-spacing:-.01em}
-.seo__h3-next{margin-top:16px !important}
-.seo__adv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gutter)}
-.seo__adv li{display:flex;flex-direction:column;gap:8px;padding:24px 20px;background:var(--bg-default);border-radius:var(--radius-md);box-shadow:var(--shadow-md);font:var(--text-body-sm);color:var(--text-secondary)}
+.seo__h3-next{margin-top:28px !important}
+.seo__adv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px var(--gutter)}
+.seo__adv li{display:flex;align-items:flex-start;gap:16px;font:var(--text-body-sm);color:var(--text-secondary)}
+.seo__adv-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .seo__adv b{font:var(--text-heading-xs);font-family:var(--font-mono);color:var(--text-primary)}
-.seo__ico{width:40px;height:40px;border-radius:var(--radius-md);background:var(--bg-subtle);display:grid;place-items:center;color:var(--text-primary);margin-bottom:8px}
+.seo__ico{flex:none;width:40px;height:40px;border-radius:var(--radius-md);background:var(--bg-default);box-shadow:var(--shadow-md);display:grid;place-items:center;color:var(--text-primary)}
 .seo__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
 .seo__cats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
 .seo__cats li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--border-default);font:var(--text-body-sm);color:var(--text-secondary)}
@@ -85,8 +86,8 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .seo__cats a{display:inline-flex;align-items:center;gap:8px;font:var(--text-heading-xs);font-family:var(--font-mono);text-decoration:none}
 .seo__cats a:hover{color:var(--brand-default)}
 /* Tablet: two cards per row, narrower sidebar */
-/* 5 in a row down to 1280; below: 2 columns, the last card full width */
-@media (max-width:1279px){.seo__adv{grid-template-columns:repeat(2,minmax(0,1fr))}.seo__adv li:last-child{grid-column:1 / -1}}
+/* Narrow half: advantages in one column */
+@media (max-width:1279px){.seo__adv{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:1279px){.side{flex-basis:calc((100% - 11 * var(--gutter)) / 12 * 4 + 3 * var(--gutter))}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* Under 1024: mobile header, sidebar becomes a bottom sheet */
 @media (max-width:1023px){
@@ -102,7 +103,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   .intro h1{font:var(--text-heading-lg)}.intro p{font:var(--text-body-sm)}
   .grid{grid-template-columns:minmax(0,1fr)}
   .band .wrap{padding-top:40px;padding-bottom:48px}
-  .seo{margin-top:40px;padding-top:40px;gap:32px}.seo__intro{max-width:none}.seo__cols,.seo__adv{grid-template-columns:minmax(0,1fr)}.seo__adv li{padding:16px 20px}
+  .seo{margin-top:40px;padding-top:40px;gap:32px}.seo__intro{max-width:none}.seo__cols,.seo__adv{grid-template-columns:minmax(0,1fr)}
 }
 </style>
 </head>
@@ -205,22 +206,24 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
       h('div', { className: 'seo__intro' },
         h('h2', { id: 'seo-h' }, 'Why Choose Refurbished Servers?'),
         h('p', null, 'Refurbished servers are a smart way to get exceptional performance at a fraction of the cost of new models. Our inventory includes trusted brands like Dell, HP, HPE, Lenovo, Cisco, and Supermicro, all rigorously tested to ensure top-tier quality and reliability. From refurbished rack servers to tower and blade servers, we provide solutions customized to your specific requirements.')),
-      h('div', { className: 'seo__block' },
-        h('h3', null, 'Advantages of Buying Refurbished Servers from NewServerLife'),
-        h('ul', { className: 'seo__adv' }, ADV.map((a) => h('li', { key: a[1] },
-          h('span', { className: 'seo__ico' }, h(N.Icon, { name: a[0], size: 20 })),
-          h('b', null, a[1]), h('span', null, a[2]))))),
       h('div', { className: 'seo__cols' },
+        // Left half: advantages, then the two text blocks
         h('div', { className: 'seo__block' },
-          h('h3', null, 'Why We’re the Best Place for Refurbished Servers'),
+          h('h3', null, 'Advantages of Buying Refurbished Servers from NewServerLife'),
+          h('ul', { className: 'seo__adv' }, ADV.map((a) => h('li', { key: a[1] },
+            h('span', { className: 'seo__ico' }, h(N.Icon, { name: a[0], size: 20 })),
+            h('span', { className: 'seo__adv-t' }, h('b', null, a[1]), a[2])))),
+          h('h3', { className: 'seo__h3-next' }, 'Why We’re the Best Place for Refurbished Servers'),
           h('p', null, 'At newserverlife.com, we pride ourselves on offering the best refurbished servers for sale. Whether you’re searching for budget-friendly models or high-performance servers with top Xeon processors, we ensure quality and affordability. Shop confidently, knowing every purchase is backed by rigorous testing and excellent customer support.'),
           h('h3', { className: 'seo__h3-next' }, 'Configure and Order Your Refurbished Server Today'),
           h('p', null, 'With our easy-to-use configurator, you can build and order your ideal refurbished server today. Whether it’s a Dell refurbished server, an HP ProLiant, or a Cisco server, we have customizable options for every budget and need. Take advantage of exclusive deals on refurbished servers and upgrade your IT infrastructure with confidence.')),
+        // Right half: categories
         h('div', { className: 'seo__block' },
           h('h3', null, 'Our Top Categories'),
           h('ul', { className: 'seo__cats' }, CATS.map((c) => h('li', { key: c[0] },
             h('a', { href: '#' }, c[0], h(N.Icon, { name: 'arrow-right', size: 16 })), h('span', null, c[1])))))));
   }
+
 
   function App() {
     const [on, setOn] = React.useState([]);
