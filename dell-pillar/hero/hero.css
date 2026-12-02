@@ -1,0 +1,62 @@
+/* Dell pillar hero, "L2": layered Blender render of the rack. Settings are the "Основной" set from hero-lab-2.
+   Layers, bottom to top: gradient bg (+dust) → rack cutout (+WebGL relight) → brand veil → metal-masked scan/glint
+   → depth-of-field blur → darkening → grain → copy. Everything is decorative (aria-hidden) and off under reduced motion. */
+.l2hero .hero{--l2-grad:linear-gradient(90deg,#1d3a66 0%,#3b2f5c 45%,#5a2a62 75%,#6b1f5e 100%);--l2-shade:.35;
+  overflow:hidden;color:var(--neutral-white);background:#151a3a;isolation:isolate}
+.l2-hbg{position:absolute;left:0;right:0;top:-8%;bottom:-8%;will-change:transform}
+.l2-bg{position:absolute;inset:0;background:var(--l2-grad)}
+.l2-dust{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+/* exact image box, bottom-centred, wider than the hero so the rack fills it; two copies keep the overlays aligned */
+.l2-rackbox{position:absolute;left:50%;bottom:0;width:max(108%,calc(var(--hero-h,820px)*2.32));aspect-ratio:2556/800;translate:-50% 0;will-change:transform;pointer-events:none}
+.l2-rack{position:absolute;inset:0;transform-origin:50% 100%}
+.l2-rack__img{position:absolute;inset:0;width:100%;height:100%;display:block}
+.l2-gl{position:absolute;inset:0}
+.l2-gl canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.l2hero.gl-on .l2-rack__img{opacity:0}
+
+/* brand veil: the same gradient over everything at ~62% */
+.l2-veil{position:absolute;inset:0;background:var(--l2-grad);opacity:.62;pointer-events:none}
+
+/* effects masked by the metal mask (bezels and grilles only) */
+.l2-mfx{position:absolute;inset:0;display:none;pointer-events:none;mix-blend-mode:screen;
+  -webkit-mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat;mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat}
+.l2-mfx--scan{background:linear-gradient(to bottom,transparent 0 44%,rgba(90,170,255,.3) 48%,rgba(220,240,255,1) 50%,rgba(90,170,255,.3) 52%,transparent 56% 100%) 0 0/100% 300% no-repeat;background-position:0 100%}
+.l2-mfx--scan.run{display:block;animation:l2scan 2.6s linear forwards}
+@keyframes l2scan{from{background-position:0 93%}to{background-position:0 -2%}}
+.l2-mfx--glint{background:radial-gradient(circle 240px at var(--rx,50%) var(--ry,50%),rgba(255,240,255,.95),rgba(190,150,255,.35) 40%,transparent 70%)}
+.l2hero.ptr .l2-mfx--glint{display:block}
+
+/* depth of field: blur towards the top; the sharp zone slides down while the page scrolls (--fp 0…1) */
+.l2-focus{position:absolute;inset:0;pointer-events:none;--fp:0;-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  -webkit-mask-image:linear-gradient(to bottom,#000 calc(28% + var(--fp)*35%),transparent calc(58% + var(--fp)*35%));
+  mask-image:linear-gradient(to bottom,#000 calc(28% + var(--fp)*35%),transparent calc(58% + var(--fp)*35%))}
+.l2-focus-in{position:absolute;inset:0;pointer-events:none;opacity:0;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
+.l2-shade{position:absolute;inset:0;pointer-events:none;background:rgba(12,8,30,var(--l2-shade))}
+.l2-grain{position:absolute;inset:-50%;pointer-events:none;opacity:.12;mix-blend-mode:overlay;animation:l2grain .9s steps(6) infinite;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.4 -.2'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes l2grain{0%{transform:translate(0,0)}20%{transform:translate(-4%,3%)}40%{transform:translate(3%,-5%)}60%{transform:translate(-6%,-2%)}80%{transform:translate(5%,4%)}100%{transform:translate(0,0)}}
+
+/* copy: masked logo and lines, 13 → 17 odometer, drawn border on the second button */
+.l2-logo{display:block;overflow:clip;overflow-clip-margin:2px;flex:none}
+.l2-logo .logo{display:block}
+.l2-ln{display:block;overflow:clip;overflow-clip-margin:4px;padding-bottom:2px}
+.l2-ln>span{display:inline-block}
+.l2-odo{display:inline-block;height:1lh;overflow:hidden;vertical-align:bottom;font-variant-numeric:tabular-nums}
+.l2-odo>span{display:flex;flex-direction:column;transform:translateY(-4lh)}
+.l2-odo>span>span{height:1lh}
+.l2-drawb{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;display:none}
+.l2-drawb rect{fill:none;stroke:#fff;stroke-width:1.5px;stroke-dasharray:1 1;stroke-dashoffset:1}
+.l2-drawing{border-color:transparent !important}
+.l2-drawing .l2-drawb{display:block}
+.l2-drawing .l2-drawb rect{animation:l2drawb 1.1s cubic-bezier(.6,0,.2,1) forwards}
+@keyframes l2drawb{to{stroke-dashoffset:0}}
+.l2hero .ctas .nsl-btn{position:relative;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.l2hero .center{will-change:transform,opacity}
+
+/* until the intro starts (buttons are mounted by React), keep the animated parts at their first frame */
+.l2-pre .l2hero .hero__in,.l2-pre .l2hero .l2-rack{opacity:0}
+
+@media (prefers-reduced-motion:reduce){
+  .l2-grain{animation:none}
+  .l2-focus-in,.l2-mfx{display:none !important}
+}
