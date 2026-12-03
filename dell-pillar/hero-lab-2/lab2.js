@@ -1,5 +1,5 @@
 // Hero lab 2 — same text intros as lab 1, new layered rack render (gradient bg + transparent rack + veil + overlays).
-// WebGL effects load on demand from gl2.js; Three.js streams: three-fx2.js.
+// WebGL effects load on demand from gl2.js; Three.js streams (horizontal behind the rack, vertical in front): three-fx2.js.
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const body = document.body;
@@ -49,6 +49,7 @@ const OPTS = {
     ['depth', '2.5D-объём по рядам', 'Нижние ряды ближе: стойка поворачивается за курсором, фон — отдельным слоем.', 'w'],
     ['relight', 'Свет от курсора по металлу', 'Курсор — источник света: нормали из рельефа рендера, блики на рамках и решётках.', 'w'],
     ['both', 'Объём + свет', 'Оба эффекта в одном шейдере.', 'w'],
+    ['vstreams', 'Вертикальные потоки', 'Three.js: частицы летят вверх и вниз по вертикальным «рельсам», уходящим в перспективу вверх, как ракурс стойки. Перед стойкой, под размытием верха.', 't'],
     ['streams', 'Потоки данных за стойкой', 'Three.js: светящиеся «пакеты» летят позади стойки, силуэт их перекрывает.', 't'],
   ]},
   sys: { title: 'Просмотр', type: 'check', items: [
@@ -403,7 +404,7 @@ async function setGL(mode) {
     $('#glinfo').textContent = 'загрузка…';
     const t0 = performance.now();
     let fx;
-    if (mode === 'streams') { const m = await import('./three-fx2.js'); if (tok !== glToken) return; fx = await m.create(mode, env); }
+    if (mode === 'streams' || mode === 'vstreams') { if (mode === 'vstreams') env.over = $('#glFront'); const m = await import('./three-fx2.js'); if (tok !== glToken) return; fx = await m.create(mode, env); }
     else { const m = await import('./gl2.js'); if (tok !== glToken) return; fx = await m.create(mode, env); }
     if (tok !== glToken) { fx.destroy(); return; }
     glCur = fx;

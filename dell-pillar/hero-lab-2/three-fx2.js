@@ -1,4 +1,5 @@
-// Lab 2 copy of ../hero-lab/three-fx.js: streams retuned to fly in the space above and behind the rack cutout.
+// Lab 2 copy of ../hero-lab/three-fx.js: streams retuned to fly in the space above and behind the rack cutout;
+// vstreams: particles rising and falling on vertical rails, camera tilted up so the rails converge towards the top.
 import * as THREE from '../vendor/three.module.min.js';
 
 export async function create(mode, env) {
@@ -8,7 +9,7 @@ export async function create(mode, env) {
   env.over.append(canvas);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 2, .1, 120);
-  const fx = mode === 'streams' ? streams(scene, camera, env) : hexfield(scene, camera, env, renderer);
+  const fx = mode === 'streams' ? streams(scene, camera, env) : mode === 'vstreams' ? vstreams(scene, camera, env) : hexfield(scene, camera, env, renderer);
 
   let W = 0, H = 0;
   const resize = () => {
@@ -38,9 +39,67 @@ export async function create(mode, env) {
   }
   raf = requestAnimationFrame(frame);
   return {
-    kind: mode === 'streams' ? 'over' : 'replace', lib: `Three.js r${THREE.REVISION}`,
+    kind: mode === 'hexfield' ? 'replace' : 'over', lib: `Three.js r${THREE.REVISION}`,
     replay() { t0 = performance.now(); fx.replay?.(); },
     destroy() { dead = true; cancelAnimationFrame(raf); io.disconnect(); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); },
+  };
+}
+
+/* ---------- vertical streams: up and down, perspective receding upwards ---------- */
+function vstreams(scene, camera, env) {
+  // camera low and pitched up: vertical rails converge to a vanishing point above the hero, like the rack render
+  const CAM = { y: -5, z: 15, ly: 9 };
+  camera.fov = 46; camera.updateProjectionMatrix();
+  camera.position.set(0, CAM.y, CAM.z); camera.lookAt(0, CAM.ly, 0);
+  const Y0 = -9, Y1 = 30, N = 360, RAILS = 60;
+  const rails = Array.from({ length: RAILS }, () => ({ x: (Math.random() * 2 - 1) * 16, z: -10 + Math.random() * 13, dir: Math.random() < .55 ? 1 : -1 }));
+  const geo = new THREE.PlaneGeometry(1, 1);
+  const mat = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+    uniforms: { uIntro: { value: 0 } },
+    vertexShader: `attribute vec3 aCol; attribute float aDir; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY;
+      void main(){ vUv = uv; vCol = aCol; vDir = aDir; vec4 w = modelMatrix * instanceMatrix * vec4(position,1.); vY = w.y;
+        gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `uniform float uIntro; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY;
+      void main(){ float x = vDir > 0. ? vUv.y : 1. - vUv.y; float tail = pow(x, 2.4); float head = smoothstep(.9, 1., x) * 1.8;
+        float core = pow(1. - abs(vUv.x - .5) * 2., 1.5);
+        float fade = smoothstep(${Y0}. , ${Y0 + 5}., vY) * (1. - smoothstep(${Y1 - 14}., ${Y1}., vY));   // thin out as they recede upwards
+        vec3 c = vCol * (tail + head) * core * fade * uIntro * 1.9; float a = clamp(max(c.r, max(c.g, c.b)), 0., 1.);
+        gl_FragColor = vec4(c, a); }`,
+  });
+  const mesh = new THREE.InstancedMesh(geo, mat, N);
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+  const col = new Float32Array(N * 3), dirA = new Float32Array(N);
+  const palette = [new THREE.Color('#ff7fbf'), new THREE.Color('#ffffff'), new THREE.Color('#8fb0ff'), new THREE.Color('#db1f79'), new THREE.Color('#7fe6ff')];
+  const P = [];
+  for (let i = 0; i < N; i++) {
+    const r = rails[(Math.random() * RAILS) | 0];
+    const c = palette[(Math.random() * palette.length) | 0].clone().multiplyScalar(.3 + Math.random() * .7);
+    col.set([c.r, c.g, c.b], i * 3); dirA[i] = r.dir;
+    P.push({ r, y: Y0 + Math.random() * (Y1 - Y0), sp: 2 + Math.random() * 7, len: 1.2 + Math.random() * 3.8, th: .035 + Math.random() * .06 });
+  }
+  geo.setAttribute('aCol', new THREE.InstancedBufferAttribute(col, 3));
+  geo.setAttribute('aDir', new THREE.InstancedBufferAttribute(dirA, 1));
+  scene.add(mesh);
+  const m4 = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3();
+  let intro = 0;
+  return {
+    replay() { intro = 0; },
+    update({ dt, mx, my, rm, scroll }) {
+      intro = rm ? 1 : Math.min(1, intro + dt / 1.6);
+      mat.uniforms.uIntro.value = intro;
+      camera.position.x = mx * 1.2; camera.position.y = CAM.y + my * .5 - scroll * 2;
+      camera.lookAt(mx * .3, CAM.ly - scroll * 2, 0);
+      const boost = 1 + (1 - intro) * 2.5;
+      for (let i = 0; i < N; i++) {
+        const p = P[i];
+        p.y += p.r.dir * p.sp * dt * boost;
+        if (p.y > Y1) p.y = Y0; if (p.y < Y0) p.y = Y1;
+        v.set(p.r.x, p.y, p.r.z); s.set(p.th, p.len * (1 + (1 - intro) * 1.5), 1);
+        m4.compose(v, q, s); mesh.setMatrixAt(i, m4);
+      }
+      mesh.instanceMatrix.needsUpdate = true;
+    },
   };
 }
 
