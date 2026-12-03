@@ -52,18 +52,23 @@ function vstreams(scene, camera, env) {
   camera.fov = 46; camera.updateProjectionMatrix();
   camera.position.set(0, CAM.y, CAM.z); camera.lookAt(0, CAM.ly, 0);
   const Y0 = -9, Y1 = 30, N = 360, RAILS = 60;
-  const rails = Array.from({ length: RAILS }, () => ({ x: (Math.random() * 2 - 1) * 16, z: -10 + Math.random() * 13, dir: Math.random() < .55 ? 1 : -1 }));
+  // most rails run left and right of the copy; only a few single particles cross the centre
+  const rails = Array.from({ length: RAILS }, (_, i) => {
+    const centre = i < RAILS * .08, side = Math.random() < .5 ? -1 : 1;
+    return { x: centre ? (Math.random() * 2 - 1) * 4 : side * (6.5 + Math.random() * 11), z: -10 + Math.random() * 13, dir: Math.random() < .55 ? 1 : -1, centre };
+  });
   const geo = new THREE.PlaneGeometry(1, 1);
   const mat = new THREE.ShaderMaterial({
     transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
     uniforms: { uIntro: { value: 0 } },
-    vertexShader: `attribute vec3 aCol; attribute float aDir; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY;
+    vertexShader: `attribute vec3 aCol; attribute float aDir; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY; varying float vSx;
       void main(){ vUv = uv; vCol = aCol; vDir = aDir; vec4 w = modelMatrix * instanceMatrix * vec4(position,1.); vY = w.y;
-        gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `uniform float uIntro; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY;
+        gl_Position = projectionMatrix * viewMatrix * w; vSx = gl_Position.x / gl_Position.w; }`,
+    fragmentShader: `uniform float uIntro; varying vec2 vUv; varying vec3 vCol; varying float vDir; varying float vY; varying float vSx;
       void main(){ float x = vDir > 0. ? vUv.y : 1. - vUv.y; float tail = pow(x, 2.4); float head = smoothstep(.9, 1., x) * 1.8;
         float core = pow(1. - abs(vUv.x - .5) * 2., 1.5);
-        float fade = smoothstep(${Y0}. , ${Y0 + 5}., vY) * (1. - smoothstep(${Y1 - 14}., ${Y1}., vY));   // thin out as they recede upwards
+        float side = mix(.3, 1., smoothstep(.42, .7, abs(vSx)));   // screen-space: dimmer behind the copy and buttons (NDC |x| < ~.5)
+        float fade = side * smoothstep(${Y0}. , ${Y0 + 5}., vY) * (1. - smoothstep(${Y1 - 14}., ${Y1}., vY));   // thin out as they recede upwards
         vec3 c = vCol * (tail + head) * core * fade * uIntro * 1.9; float a = clamp(max(c.r, max(c.g, c.b)), 0., 1.);
         gl_FragColor = vec4(c, a); }`,
   });
@@ -73,7 +78,8 @@ function vstreams(scene, camera, env) {
   const palette = [new THREE.Color('#ff7fbf'), new THREE.Color('#ffffff'), new THREE.Color('#8fb0ff'), new THREE.Color('#db1f79'), new THREE.Color('#7fe6ff')];
   const P = [];
   for (let i = 0; i < N; i++) {
-    const r = rails[(Math.random() * RAILS) | 0];
+    let r = rails[(Math.random() * RAILS) | 0];
+    if (r.centre && Math.random() < .7) r = rails[RAILS - 1 - ((Math.random() * RAILS * .5) | 0)];   // keep the centre rails sparse
     const c = palette[(Math.random() * palette.length) | 0].clone().multiplyScalar(.3 + Math.random() * .7);
     col.set([c.r, c.g, c.b], i * 3); dirA[i] = r.dir;
     P.push({ r, y: Y0 + Math.random() * (Y1 - Y0), sp: 2 + Math.random() * 7, len: 1.2 + Math.random() * 3.8, th: .035 + Math.random() * .06 });
