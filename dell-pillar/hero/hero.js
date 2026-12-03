@@ -1,9 +1,9 @@
 // Dell pillar hero, "L2" — the "Основной" set from hero-lab-2, without the panel.
 // Text: Dell logo and title lines rise out of a mask, lead and buttons fade up, 13 → 17 odometer, the second button's
-// border is drawn, magnetic buttons, copy lifts and fades on scroll.
+// border is drawn, copy lifts and fades on scroll.
 // Rack: rises out of the dark, frame pulls into focus, scan line passes the rack (repeats every 14 s), dust behind it,
-// bg and rack parallax (pointer + scroll), depth-of-field zone slides down on scroll, metal glint and WebGL light follow
-// the pointer, 35% darkening, grain. prefers-reduced-motion: static picture, no intro.
+// bg and rack parallax on scroll (the pointer moves only the metal glint and the WebGL light), depth-of-field zone slides
+// down on scroll, dust behind the rack, 35% darkening, grain. prefers-reduced-motion: static picture, no intro.
 const hero = document.querySelector('.l2hero .hero');
 if (hero) init();
 
@@ -72,28 +72,19 @@ function init() {
     const rr = racks[1].getBoundingClientRect();
     hero.style.setProperty('--rx', ((e.clientX - rr.left) / rr.width * 100).toFixed(2) + '%');
     hero.style.setProperty('--ry', ((e.clientY - rr.top) / rr.height * 100).toFixed(2) + '%');
-    if (RM) return;
-    $$('.ctas .nsl-btn').forEach(m => {
-      const b = m.getBoundingClientRect(), dx = e.clientX - (b.left + b.width / 2), dy = e.clientY - (b.top + b.height / 2);
-      const d = Math.hypot(dx / (b.width / 2 + 60), dy / (b.height / 2 + 60));
-      m.style.transform = d < 1 ? `translate(${Math.max(-8, Math.min(8, dx * .14)).toFixed(1)}px,${Math.max(-6, Math.min(6, dy * .2)).toFixed(1)}px)` : '';
-    });
   });
-  hero.addEventListener('pointerleave', () => { ptr.inside = false; wrap.classList.remove('ptr'); $$('.ctas .nsl-btn').forEach(m => m.style.transform = ''); });
+  hero.addEventListener('pointerleave', () => { ptr.inside = false; wrap.classList.remove('ptr'); });
 
-  /* ---- scroll + parallax, only while the hero is on screen ---- */
+  /* ---- scroll parallax (the pointer moves only the light), only while the hero is on screen ---- */
   let visible = true;
   new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) { requestAnimationFrame(loop); if (dustOn) requestAnimationFrame(dustLoop); } }).observe(hero);
-  const lay = { x: 0, y: 0 };
   function loop() {
     if (!visible) return;
     requestAnimationFrame(loop);
     const y = Math.max(0, scrollY), H = hero.offsetHeight;
     if (RM) return;
-    const tx = ptr.inside ? ptr.x * 2 - 1 : 0, ty = ptr.inside ? ptr.y * 2 - 1 : 0;
-    lay.x += (tx - lay.x) * .06; lay.y += (ty - lay.y) * .06;
-    hbg.style.transform = `translate3d(${(lay.x * 10).toFixed(2)}px,${(y * .45 + lay.y * 6).toFixed(2)}px,0)`;
-    const rt = `translate3d(${(-lay.x * 16).toFixed(2)}px,${(y * .14 - lay.y * 8).toFixed(2)}px,0)`;
+    hbg.style.transform = `translate3d(0,${(y * .45).toFixed(2)}px,0)`;
+    const rt = `translate3d(0,${(y * .14).toFixed(2)}px,0)`;
     boxes.forEach(b => b.style.transform = rt);
     center.style.transform = `translate3d(0,${(-y * .28).toFixed(1)}px,0)`;
     center.style.opacity = Math.max(0, 1 - y / (H * .62)).toFixed(3);
