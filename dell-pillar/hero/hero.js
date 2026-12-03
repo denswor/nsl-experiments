@@ -3,7 +3,7 @@
 // border is drawn, copy lifts and fades on scroll.
 // Rack: rises out of the dark, frame pulls into focus, scan line passes the rack (repeats every 14 s), dust behind it,
 // bg and rack parallax on scroll (the pointer moves only the metal glint and the WebGL light), depth-of-field zone slides
-// down on scroll, dust behind the rack, 35% darkening, grain. prefers-reduced-motion: static picture, no intro.
+// down on scroll, dust behind the rack, vertical Three.js streams left and right of the copy, 35% darkening, grain. prefers-reduced-motion: static picture, no intro.
 const hero = document.querySelector('.l2hero .hero');
 if (hero) init();
 
@@ -114,6 +114,14 @@ function init() {
     }
   }
   if (dustOn) requestAnimationFrame(dustLoop);
+
+  /* ---- vertical Three.js streams, left and right of the copy (tablet and up; loaded after the intro, not tied to the pointer) ---- */
+  if (!RM && matchMedia('(min-width: 720px)').matches) {
+    setTimeout(() => {
+      const env = { hero, over: $('.l2-front'), ptr: { inside: false }, slow: () => 1, rm: () => false, scroll: () => Math.max(0, scrollY) };
+      import('./streams.js').then(m => m.create('vstreams', env)).catch(e => console.warn('hero streams off:', e.message));
+    }, 900);
+  }
 
   /* ---- WebGL light from the pointer (desktop only); the <img> stays if WebGL2 is missing ---- */
   if (!RM && FINE) {

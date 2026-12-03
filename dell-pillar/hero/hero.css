@@ -18,6 +18,11 @@
 /* brand veil: the same gradient over everything at ~62% */
 .l2-veil{position:absolute;inset:0;background:var(--l2-grad);opacity:.62;pointer-events:none}
 
+/* vertical Three.js streams in front of the rack, under the depth-of-field blur */
+.l2-front{position:absolute;inset:0;pointer-events:none}
+.l2-front canvas{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s}
+.l2-front canvas.on{opacity:1}
+
 /* effects masked by the metal mask (bezels and grilles only) */
 .l2-mfx{position:absolute;inset:0;display:none;pointer-events:none;mix-blend-mode:screen;
   -webkit-mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat;mask:url(../assets/hero-l2-metal.png) center/100% 100% no-repeat}
