@@ -1245,3 +1245,9 @@ a.nsl-navhead:focus-visible { outline: none; box-shadow: var(--shadow-focus); bo
 .nsl-pcard--glow::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; padding: 1px; opacity: 0; transition: opacity .25s; background: radial-gradient(220px circle at var(--nsl-pcard-mx) var(--nsl-pcard-my), color-mix(in srgb, var(--brand-default) 55%, transparent), transparent 70%); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
 .nsl-pcard--glow:hover::before, .nsl-pcard--glow:hover::after { opacity: 1; }
 @media (prefers-reduced-motion: reduce) { .nsl-pcard--lift, .nsl-pcard--zoom .nsl-pcard__image img { transition: none; transform: none !important; } }
+
+/* ArticleCard: the cover is a link too (duplicate of the title link, so hidden from AT and tab order); zooms on card hover */
+.nsl-article__cover { display: block; }
+.nsl-article .nsl-img img { transition: transform .45s cubic-bezier(.2,0,0,1); }
+.nsl-article:hover .nsl-img img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .nsl-article .nsl-img img { transition: none; } .nsl-article:hover .nsl-img img { transform: none; } }

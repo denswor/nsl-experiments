@@ -825,7 +825,7 @@ function ReviewCard(p) {
     h(StarRating, { value: p.rating }), h('p', { className: 'nsl-review__text' }, p.text), p.href !== false && h('a', { className: 'nsl-review__more', href: p.href || '#' }, 'Read more'));
 }
 function ArticleCard(p) {
-  return h('article', { className: 'nsl-article' }, p.image !== undefined && h(ImageFrame, { ratio: '16:9', src: p.image || undefined }),
+  return h('article', { className: 'nsl-article' }, p.image !== undefined && h('a', { className: 'nsl-article__cover', href: p.href || '#', tabIndex: -1, 'aria-hidden': true }, h(ImageFrame, { ratio: '16:9', src: p.image || undefined })),
     h('div', { className: 'nsl-article__body' }, h('h3', { className: 'nsl-article__title' }, h('a', { href: p.href || '#' }, p.title)), h('time', { className: 'nsl-article__date' }, p.date)));
 }
 
