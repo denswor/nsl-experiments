@@ -184,11 +184,41 @@ button { font: inherit; }
 .sheet-sum .sum__item { padding-left: 16px; border-radius: var(--radius-md); }
 .sheet-sum { margin-inline: -8px; }
 
-/* Help form */
-.help { display: flex; flex-direction: column; gap: 16px; }
+/* Help form: message and attachment first, optional details folded, contacts stacked (emails get long) */
+.help { display: flex; flex-direction: column; gap: 24px; }
 .help-note { font: var(--text-body-xs); color: var(--text-secondary); text-align: center; }
-.help-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-@media (max-width: 419px) { .help-grid { grid-template-columns: 1fr; } }
+.help-block { display: flex; flex-direction: column; gap: 16px; }
+.help-h { margin: 0; font: var(--text-heading-xs); }
+.help-budget { display: flex; flex-direction: column; gap: 12px; }
+.help-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.help-sent { display: flex; flex-direction: column; gap: 16px; padding-top: 32px; }
+/* "Stuck here?" in each section head */
+.sec__ask { flex: none; align-self: center; margin-left: auto; }
+.sec__head .sec__meta { flex: 1 1 auto; }
+
+/* Panel motion (toggle "Panel motion" in the review bar; on by default).
+   In: slide from the edge with one small overshoot. Out: a short slide back, no bounce.
+   A strip of the panel's own background (::after) covers the gap while it overshoots past the edge. */
+.motion #help-drawer { animation: drawer-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motion #help-drawer::after { content: ""; position: absolute; top: 0; bottom: 0; left: 100%; width: 24px; background: var(--bg-default); }
+.motion #help-drawer.is-leaving { animation: drawer-out 220ms cubic-bezier(0.4, 0, 1, 1) both; }
+.motion .nsl-edgetab { transition: right 480ms cubic-bezier(0.22, 1, 0.36, 1), color .15s, background .15s; }
+.motion .nsl-edgetab.is-leaving { transition: right 220ms cubic-bezier(0.4, 0, 1, 1); }
+@keyframes drawer-in { 0% { transform: translateX(100%); } 62% { transform: translateX(-12px); } 82% { transform: translateX(3px); } 100% { transform: translateX(0); } }
+@keyframes drawer-out { from { transform: translateX(0); } to { transform: translateX(100%); } }
+.motion .help-sheet { animation: scrim-in 240ms ease-out both; }
+.motion .help-sheet .nsl-sheet { animation: sheet-in 480ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+.motion .help-sheet .nsl-sheet::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 24px; background: var(--bg-default); }
+.motion .help-sheet.is-leaving { animation: scrim-out 220ms ease-in both; }
+.motion .help-sheet.is-leaving .nsl-sheet { animation: sheet-out 220ms cubic-bezier(0.4, 0, 1, 1) both; }
+@keyframes sheet-in { 0% { transform: translateY(100%); } 62% { transform: translateY(-10px); } 82% { transform: translateY(2px); } 100% { transform: translateY(0); } }
+@keyframes sheet-out { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes scrim-in { from { background-color: transparent; } }
+@keyframes scrim-out { to { background-color: transparent; } }
+@media (prefers-reduced-motion: reduce) {
+  .motion #help-drawer, .motion #help-drawer.is-leaving, .motion .help-sheet, .motion .help-sheet .nsl-sheet, .motion .help-sheet.is-leaving, .motion .help-sheet.is-leaving .nsl-sheet { animation: none; }
+  .motion .nsl-edgetab { transition: none; }
+}
 
 .foot-gap { height: 0; }
 @media (prefers-reduced-motion: reduce) {
@@ -350,11 +380,17 @@ function derive(s) {
 }
 
 /* ---------- small building blocks ---------- */
+var HelpCtx = React.createContext(null);
+/* configurator section -> problem area preselected in the help form */
+var SEC_AREA = { chassis: 'compat', cpu: 'cpu', ram: 'ram', raid: 'storage', cage: 'storage', boss: 'storage', nic: 'net', pci: 'compat', power: 'power', install: 'compat' };
 function Section(p) {
+  var ask = React.useContext(HelpCtx);
+  var area = SEC_AREA[p.id];
   return h('section', { id: 'sec-' + p.id, 'data-sec': p.id, className: 'sec' + (p.flash ? ' is-flash' : '') + (p.off ? ' sec--off' : '') + (p.status === 'error' ? ' sec--error' : ''), 'aria-labelledby': 'h-' + p.id },
     h('div', { className: 'sec__head' },
       h('h2', { className: 'sec__title', id: 'h-' + p.id, tabIndex: -1 }, p.title, p.status && p.status !== 'ok' && h(N.Tag, { size: 'sm', variant: 'subtle', color: p.status === 'error' ? 'error' : 'warning', icon: 'alert-triangle' }, p.status === 'error' ? 'Needs a fix' : 'Check this')),
-      p.meta && h('span', { className: 'sec__meta' }, p.meta)),
+      p.meta && h('span', { className: 'sec__meta' }, p.meta),
+      ask && area && !p.off && h('span', { className: 'sec__ask' }, h(N.Button, { variant: 'text', size: 'sm', iconLeft: 'help-circle', onClick: function () { ask(p.id); } }, 'Stuck here?'))),
     p.children && h('div', { className: 'sec__body' }, p.children));
 }
 function GroupLabel(p) { return h('div', { className: 'ogrp' }, h('span', null, p.children), p.count != null && h(N.CountBadge, { count: p.count, shape: 'pill', tone: 'neutral' })); }
@@ -547,17 +583,62 @@ function SummaryPanel(p) {
 }
 
 /* ---------- help request (Drawer on desktop, BottomSheet on mobile) ---------- */
+var STUCK = [
+  { value: 'cpu', label: 'Processor' }, { value: 'ram', label: 'Memory' }, { value: 'storage', label: 'Storage & RAID' }, { value: 'gpu', label: 'GPU' },
+  { value: 'net', label: 'Network' }, { value: 'power', label: 'Power & cooling' }, { value: 'compat', label: 'Part compatibility' }, { value: 'budget', label: 'Fitting the budget' }
+];
+var BUDG = ['Under $500', '$500–2k', '$2–5k', '$5–10k', '$10–20k', '$20–50k', '$50–100k', '$100–250k', '$250–500k', '$500k+'];
+var TICKS = [{ value: 0, label: '<$500' }, { value: 5, label: '$20k' }, { value: 9, label: '$500k+' }];
+var CHANNELS = [{ value: 'phone', label: 'Phone call' }, { value: 'email', label: 'Email' }, { value: 'whatsapp', label: 'WhatsApp' }];
+var TIMINGS = [{ value: 'today', label: 'Today' }, { value: 'norush', label: 'No rush' }];
+var HELP_INITIAL = { from: null, msg: '', files: [], details: false, stuck: [], budget: 4, noBudget: false, name: '', email: '', phone: '', channel: 'phone', timing: 'today', sent: false };
+
+function sectionTitle(id) { var s = SECTIONS.filter(function (x) { return x.id === id; })[0]; return s ? s.title : id; }
+function areaLabel(v) { var a = STUCK.filter(function (x) { return x.value === v; })[0]; return a ? a.label : v; }
+
 function HelpBody(p) {
-  if (p.sent) return h(N.EmptyState, { tone: 'success', title: 'Request sent' }, 'A NewServerLife specialist will reply within one business hour. Your current build is attached.');
+  var f = p.form, set = p.set, d = p.data, mobile = p.mobile;
+  var missing = SECTIONS.filter(function (x) { return d.st[x.id] && d.st[x.id].empty && ['cage', 'pci', 'boss'].indexOf(x.id) > -1; }).map(function (x) { return x.nav; });
+  var ctxMeta = money(d.total) + ' · ' + d.setCount + ' of ' + IDS.length + ' set' + (missing.length ? ' · not chosen yet: ' + missing.join(', ') : '');
+  if (f.sent) {
+    var via = { phone: 'phone', email: 'email', whatsapp: 'WhatsApp' }[f.channel], when = f.timing === 'today' ? 'today' : 'when convenient';
+    return h('div', { className: 'help-sent' },
+      h(N.EmptyState, { tone: 'success', title: 'Message sent' }, 'A specialist will read your message and contact you by ' + via + ' ' + when + '. Your build' + (f.files.length ? ' and attachment are' : ' is') + ' already with them.'),
+      h(N.ContextCard, { icon: 'server', eyebrow: 'Sent with your message', title: 'PowerEdge R760xd2 ' + d.ch.short, meta: ctxMeta }));
+  }
+  var picked = f.stuck.map(areaLabel);
+  var detailsSub = picked.length ? 'Speeds up the reply · already noted: ' + picked.join(', ') : 'Speeds up the reply · problem area and budget, ~10 seconds';
   return h('div', { className: 'help' },
-    h(N.ContextCard, { icon: 'server', eyebrow: 'Your current build is attached automatically', title: p.data.ch.short + ' · ' + p.data.setCount + ' of ' + IDS.length + ' set', meta: money(p.data.total) + (p.data.issues.length ? ' · ' + p.data.issues.length + ' to check' : '') }),
-    h(N.Textarea, { label: 'Describe what you need', rows: 4, placeholder: 'Workload, capacity, budget, anything you are unsure about' }),
-    h(N.FileAttach, { optional: true, title: 'Attach a spec or RFQ', hint: 'PDF, XLSX or DOCX, up to 10 MB' }),
-    h('div', { className: 'help-grid' }, h(N.Input, { label: 'Name', size: 'md' }), h(N.Input, { label: 'Email', type: 'email', size: 'md' })));
+    h(N.ContextCard, { icon: 'server', eyebrow: 'Your current build is attached automatically', title: 'PowerEdge R760xd2 ' + d.ch.short, meta: ctxMeta }),
+    h(N.Textarea, { label: 'Describe what you need', rows: mobile ? 5 : 6, value: f.msg, onValueChange: function (v) { set({ msg: v }); },
+      placeholder: 'In your own words — what are you building, and where are you stuck?', helper: 'Plain language is perfect — no exact specs needed.' }),
+    h(N.FileAttach, { files: f.files, onChange: function (v) { set({ files: v }); }, readyLabel: 'ready to send',
+      title: mobile ? 'Attach a spec, photo or RFQ' : 'Attach a spec, RFQ or screenshot', hint: mobile ? 'Camera, PDF, Excel, Word · optional' : 'PDF, Excel, Word or images · optional',
+      accept: '.pdf,.xls,.xlsx,.doc,.docx,image/*' }),
+    h(N.Disclosure, { title: 'Add details', description: detailsSub, badge: 'Optional', open: f.details, onToggle: function (v) { set({ details: v }); } },
+      f.from && h(N.Notification, { type: 'info' }, 'Opened from ' + sectionTitle(f.from) + ' — it’s preselected.'),
+      h(N.CheckboxGroup, { variant: 'form', label: 'Where are you stuck?', hint: 'Select all that apply', columns: mobile ? 1 : 2, size: mobile ? 'md' : 'sm',
+        options: STUCK, value: f.stuck, onChange: function (v) { set({ stuck: v || [] }); } }),
+      h('div', { className: 'help-budget' },
+        h(N.Slider, { label: 'Budget', valueText: f.noBudget ? 'No fixed budget' : BUDG[f.budget], min: 0, max: 9, step: 1, stepMarks: true, ticks: TICKS,
+          value: f.budget, disabled: f.noBudget, onChange: function (v) { set({ budget: Number(v) }); } }),
+        h(N.Checkbox, { label: 'No fixed budget', checked: f.noBudget, onChange: function (v) { set({ noBudget: !!v }); } }))),
+    h('div', { className: 'help-block' },
+      h('h3', { className: 'help-h' }, 'How should we reach you?'),
+      h(N.Input, { label: 'Name', size: 'md', autoComplete: 'name', placeholder: 'Jane Smith', value: f.name, onValueChange: function (v) { set({ name: v }); } }),
+      h(N.Input, { label: 'Work email', size: 'md', type: 'email', autoComplete: 'email', placeholder: 'jane@company.com', value: f.email, onValueChange: function (v) { set({ email: v }); } }),
+      h(N.Input, { label: 'Phone', size: 'md', type: 'tel', autoComplete: 'tel', placeholder: '+1 (555) 000-0000', optional: f.channel === 'email', value: f.phone, onValueChange: function (v) { set({ phone: v }); } }),
+      mobile
+        ? h('div', { className: 'help-two' },
+            h(N.RadioGroup, { variant: 'form', label: 'Preferred channel', options: CHANNELS, value: f.channel, onChange: function (v) { set({ channel: v }); } }),
+            h(N.RadioGroup, { variant: 'form', label: 'How soon?', options: TIMINGS, value: f.timing, onChange: function (v) { set({ timing: v }); } }))
+        : h(React.Fragment, null,
+            h(N.RadioGroup, { variant: 'form', size: 'sm', direction: 'row', label: 'Preferred channel', options: CHANNELS, value: f.channel, onChange: function (v) { set({ channel: v }); } }),
+            h(N.RadioGroup, { variant: 'form', size: 'sm', direction: 'row', label: 'How soon?', options: TIMINGS, value: f.timing, onChange: function (v) { set({ timing: v }); } }))));
 }
 function HelpFooter(p) {
-  if (p.sent) return h(N.Button, { variant: 'ghost', fullWidth: true, onClick: p.onClose }, 'Back to configuration');
-  return h(React.Fragment, null, h(N.Button, { variant: 'primary', fullWidth: true, iconLeft: 'send', onClick: p.onSend }, 'Send to a specialist'), h('span', { className: 'help-note' }, 'Goes straight to a specialist, not a bot.'));
+  if (p.sent) return h(React.Fragment, null, h(N.Button, { variant: 'ghost', fullWidth: true, onClick: p.onClose }, 'Back to configuring'), p.desktop && h('span', { className: 'help-note' }, 'You can reopen this panel any time from the tab on the right.'));
+  return h(React.Fragment, null, h(N.Button, { variant: 'primary', fullWidth: true, iconLeft: 'send', size: p.desktop ? 'lg' : 'md', onClick: p.onSend }, 'Send to a specialist'), h('span', { className: 'help-note' }, 'Goes straight to a NewServerLife specialist — a person, not a bot.'));
 }
 
 /* ---------- sections ---------- */
@@ -702,13 +783,28 @@ function App() {
   var data = useMemo(function () { return derive(sel); }, [sel]);
   var spy = useScrollSpy(IDS);
   var hp = useState(false), helpOpen = hp[0], setHelp = hp[1];
-  var sn = useState(false), sent = sn[0];
+  /* panel motion: toggled from the review bar; leaving keeps the panel mounted while it slides out */
+  var mo = useState(true), motion = mo[0];
+  var lv = useState(false), leaving = lv[0];
+  var leaveT = useRef(null);
+  useEffect(function () { document.documentElement.classList.toggle('motion', motion); }, [motion]);
+  function hideHelp(after) {
+    if (!motion || window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setHelp(false); if (after) after(); return; }
+    lv[1](true);
+    clearTimeout(leaveT.current);
+    leaveT.current = setTimeout(function () { lv[1](false); setHelp(false); if (after) after(); }, 220);
+  }
+  var hf = useState(HELP_INITIAL), form = hf[0];
+  function setForm(patch) { hf[1](function (o) { return Object.assign({}, o, patch); }); }
   var sm = useState(false), sumOpen = sm[0];
   var tab = useState('ctl');
   /* configurator theme (primary pink / secondary blue), switched from the review toolbar */
   var th = useState('primary'), theme = th[0];
   useEffect(function () {
-    function on(e) { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) th[1](e.data.nslTheme); }
+    function on(e) {
+      if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) th[1](e.data.nslTheme);
+      if (e.data && typeof e.data.nslMotion === 'boolean') mo[1](e.data.nslMotion);
+    }
     window.addEventListener('message', on);
     try { window.parent.postMessage({ nslReady: true }, '*'); } catch (err) {}
     return function () { window.removeEventListener('message', on); };
@@ -726,11 +822,21 @@ function App() {
     ad[1](true); setTimeout(function () { ad[1](false); }, 2200);
   }
   var tall = useMQ('(min-height: 900px)');
-  function openHelp() { sn[1](false); setHelp(true); }
-  function closeHelp() { setHelp(false); var t = document.querySelector('.nsl-edgetab'); if (t) t.focus(); }
+  function openHelp(fromId) {
+    var area = fromId && SEC_AREA[fromId];
+    hf[1](function (o) {
+      var base = o.sent ? Object.assign({}, HELP_INITIAL, { name: o.name, email: o.email, phone: o.phone, channel: o.channel }) : o;
+      if (!fromId) return Object.assign({}, base, { from: null });
+      return Object.assign({}, base, { from: fromId, details: true, stuck: area && base.stuck.indexOf(area) < 0 ? base.stuck.concat([area]) : base.stuck });
+    });
+    clearTimeout(leaveT.current); lv[1](false);
+    setHelp(true);
+  }
+  function sendHelp() { setForm({ sent: true }); }
+  function closeHelp() { hideHelp(function () { var t = document.querySelector('.nsl-edgetab'); if (t) t.focus(); }); }
   function pickFromSheet(id) { sm[1](false); setTimeout(function () { spy.goTo(id); }, 80); }
 
-  return h(React.Fragment, null,
+  return h(HelpCtx.Provider, { value: openHelp },
     desktop ? h(N.Header, { active: 'Hardware', cartCount: 0 }) : h('div', { className: 'mhead' }, h(N.MobileHeader, { tone: 'light', cartCount: 0 })),
     h('main', null,
       h('div', { className: 'nsl-container' },
@@ -746,21 +852,23 @@ function App() {
             h('div', { className: 'tabs' }, h(N.Tabs, { value: tab[0], onChange: tab[1], items: [{ label: 'Configure-to-order', value: 'ctl' }, { label: 'Features', value: 'f' }, { label: 'Co-location', value: 'c' }, { label: 'Helpful Hints', value: 'h' }] })),
             !desktop && h(ChipNav, { data: data, active: spy.active, onPick: spy.goTo }),
             h(Sections, { sel: sel, data: data, upd: upd, flash: spy.flash, goTo: spy.goTo, mobile: !desktop })),
-          desktop && h(SummaryPanel, { data: data, active: spy.active, onPick: spy.goTo, onHelp: openHelp, changed: changed, onAdd: addToCart, added: added, tall: tall })))),
+          desktop && h(SummaryPanel, { data: data, active: spy.active, onPick: spy.goTo, onHelp: function () { openHelp(null); }, changed: changed, onAdd: addToCart, added: added, tall: tall })))),
     h(N.Footer, { variant: wide ? 'wide' : phone ? 'mobile' : 'desktop' }),
 
     /* help: EdgeTab + Drawer on desktop (tab only where the page margin fits it), BottomSheet on mobile.
        Overlays live in one layer that carries the configurator theme. */
     h('div', { id: 'cfg-layer', 'data-theme': theme },
-    desktop && edge && h(N.EdgeTab, { open: helpOpen, controls: 'help-drawer', top: '42%', onClick: function () { helpOpen ? closeHelp() : openHelp(); }, style: helpOpen ? { right: '440px' } : undefined }),
-    desktop && helpOpen && h(N.Drawer, { id: 'help-drawer', title: 'Ask a specialist', description: 'Write it your way. A real engineer replies, usually within an hour.', onClose: closeHelp,
-      footer: h(HelpFooter, { sent: sent, onSend: function () { sn[1](true); }, onClose: closeHelp }) }, h(HelpBody, { data: data, sent: sent })),
-    !desktop && h(BuyBar, { data: data, onAdd: addToCart, added: added, onHelp: openHelp, onSummary: function () { sm[1](true); } }),
+    /* the help form (tab, Drawer, sheet) always stays in Primary, whatever theme the configurator uses */
+    h('div', { 'data-theme': 'primary', style: { display: 'contents' } },
+    desktop && edge && h(N.EdgeTab, { open: helpOpen && !leaving, className: leaving ? 'is-leaving' : undefined, controls: 'help-drawer', top: '42%', onClick: function () { helpOpen && !leaving ? closeHelp() : openHelp(null); }, style: helpOpen && !leaving ? { right: '440px' } : undefined }),
+    desktop && helpOpen && h(N.Drawer, { id: 'help-drawer', className: leaving ? 'is-leaving' : undefined, title: 'Ask a specialist', description: 'Write it your way — a real engineer will reply.', onClose: closeHelp,
+      footer: h(HelpFooter, { desktop: true, sent: form.sent, onSend: sendHelp, onClose: closeHelp }) }, h(HelpBody, { data: data, form: form, set: setForm }))),
+    !desktop && h(BuyBar, { data: data, onAdd: addToCart, added: added, onHelp: function () { openHelp(null); }, onSummary: function () { sm[1](true); } }),
     !desktop && sumOpen && h(N.BottomSheet, { title: 'Your configuration', description: data.ch.short + ' · ' + data.setCount + ' of ' + IDS.length + ' set', onClose: function () { sm[1](false); },
       footer: h(React.Fragment, null, h('div', { className: 'sheet-total' }, h('span', null, 'Total'), h('b', null, money(data.total))), h('div', { className: 'sum__btns', 'data-theme': 'primary' }, h(N.Button, { variant: 'primary', fullWidth: true, iconLeft: 'shopping-cart', onClick: addToCart }, 'Add to Cart'), h(N.Button, { variant: 'ghost', fullWidth: true }, 'Get my Quote'))) },
       h(SummaryList, { className: 'sheet-sum', data: data, active: spy.active, onPick: pickFromSheet })),
-    !desktop && helpOpen && h(N.BottomSheet, { title: 'Ask a specialist', description: 'Write it your way. A real engineer replies.', onClose: function () { setHelp(false); },
-      footer: h(HelpFooter, { sent: sent, onSend: function () { sn[1](true); }, onClose: function () { setHelp(false); } }) }, h(HelpBody, { data: data, sent: sent }))));
+    !desktop && helpOpen && h('div', { 'data-theme': 'primary', style: { display: 'contents' } }, h(N.BottomSheet, { className: 'help-sheet' + (leaving ? ' is-leaving' : ''), title: 'Ask a specialist', description: 'Write it your way — a real engineer will reply.', onClose: function () { hideHelp(); },
+      footer: h(HelpFooter, { sent: form.sent, onSend: sendHelp, onClose: function () { hideHelp(); } }) }, h(HelpBody, { data: data, form: form, set: setForm, mobile: true })))));
 }
 
 ReactDOM.createRoot(document.getElementById('root')).render(h(App));
