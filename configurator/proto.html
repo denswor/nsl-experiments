@@ -695,6 +695,8 @@ function BuyBar(p) {
 /* ---------- app ---------- */
 function App() {
   var desktop = useMQ('(min-width: 1024px)'), edge = useMQ('(min-width: 1280px)');
+  /* footer follows the page container: wide (1530) from 1680, mobile under 768 */
+  var wide = useMQ('(min-width: 1680px)'), phone = useMQ('(max-width: 767px)');
   var s = useState(INITIAL), sel = s[0];
   var ch = useState(null), changed = ch[0];
   var data = useMemo(function () { return derive(sel); }, [sel]);
@@ -745,7 +747,7 @@ function App() {
             !desktop && h(ChipNav, { data: data, active: spy.active, onPick: spy.goTo }),
             h(Sections, { sel: sel, data: data, upd: upd, flash: spy.flash, goTo: spy.goTo, mobile: !desktop })),
           desktop && h(SummaryPanel, { data: data, active: spy.active, onPick: spy.goTo, onHelp: openHelp, changed: changed, onAdd: addToCart, added: added, tall: tall })))),
-    h(N.Footer, { variant: desktop ? 'desktop' : 'mobile' }),
+    h(N.Footer, { variant: wide ? 'wide' : phone ? 'mobile' : 'desktop' }),
 
     /* help: EdgeTab + Drawer on desktop (tab only where the page margin fits it), BottomSheet on mobile.
        Overlays live in one layer that carries the configurator theme. */
