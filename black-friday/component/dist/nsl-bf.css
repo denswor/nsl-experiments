@@ -125,7 +125,7 @@
   --helper-default: var(--text-secondary);
   --helper-error: var(--status-error);
   --control-border-default: var(--neutral-300);
-  --control-border-hover: var(--neutral-500);
+  --control-border-hover: var(--brand-hover);
   --control-border-focused: var(--primary-500);
   --control-border-error: var(--status-error);
   --control-border-disabled: var(--neutral-200);
@@ -249,7 +249,7 @@
   --helper-default: var(--text-secondary);
   --helper-error: var(--status-error);
   --control-border-default: var(--neutral-300);
-  --control-border-hover: var(--neutral-500);
+  --control-border-hover: var(--brand-hover);
   --control-border-focused: var(--primary-500);
   --control-border-error: var(--status-error);
   --control-border-disabled: var(--neutral-200);
