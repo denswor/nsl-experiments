@@ -66,6 +66,10 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
       <button type="button" data-v="proto.html" aria-pressed="true">Page</button>
       <button type="button" data-v="bay-lab.html" aria-pressed="false">Bay map lab</button>
     </div>
+    <div class="seg" role="group" aria-label="Hero gallery" id="gals" title="How the hero gallery shows the number of photos">
+      <button type="button" data-g="dots" aria-pressed="true">Dots</button>
+      <button type="button" data-g="thumbs" aria-pressed="false">Thumbs</button>
+    </div>
     <div class="seg" role="group" aria-label="Frame width" id="widths">
       <button type="button" data-w="fit" aria-pressed="true">Fit</button>
       <button type="button" data-w="1680" aria-pressed="false">1680</button>
@@ -98,7 +102,8 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
 
       <h2>Плотность первого экрана</h2>
       <ul>
-        <li><span class="k">Галерея в шапке (12-07).</span> Сцена выше (2.35:1) с полями вокруг сервера, три ракурса: спереди с бейзелом, 3/4 и сзади. Ракурсы 3/4 и сзади взяты с живой страницы конфигуратора R760 24SFF. Свайп, стрелки при наведении, миниатюры с подписями, клавиши ←/→. Плашки доверия ушли под блок цены, чтобы ряд корзин оставался в первом экране (на 1440×900 виден заголовок и верх карточек).</li>
+        <li><span class="k">Галерея в шапке (12-07).</span> Сцена выше (2.35:1) с полями вокруг сервера, три ракурса: спереди с бейзелом, 3/4 и сзади (3/4 и сзади с живой страницы конфигуратора R760 24SFF). Свайп, стрелки при наведении, клавиши ←/→. Плашки доверия под блоком цены.</li>
+        <li><span class="k">Сколько фото: два варианта</span> (переключатель Dots / Thumbs сверху). Dots: точки из DS MiniGallery (активная вытянута в brand), внутри нижнего поля сцены, видны всегда. Не занимают высоту, поэтому ряд корзин поднимается на ~60 px. Thumbs: миниатюры DS ProductGallery без подписей, белые вместо bg-subtle. Счётчик 1 / 3 убран в обоих. Рекомендую Dots: ракурсов всего три, а первый экран ценнее.</li>
         <li><span class="k">Выбран Air A.</span> Больше воздуха вокруг фото и между блоками. Карточки корзин прежней компоновки, схема среднего размера (26 px высотой).</li>
         <li>Сетка полосы тянется сама: карточка не уже 200 px, поэтому в ряд поместятся 5–6 типов корзин, если появятся варианты с дисками сзади.</li>
       </ul>
@@ -186,7 +191,17 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
   /* configurator theme: primary (pink) or secondary (blue) brand inside the configurator block */
   var theme = 'primary';
   try { var st = localStorage.getItem('r760-model-theme'); if (st === 'secondary') theme = st; } catch (e) {}
-  function sendTheme() { try { frame.contentWindow.postMessage({ nslTheme: theme }, '*'); } catch (e) {} }
+  var gal = 'dots';
+  try { var sg = localStorage.getItem('r760-model-gal'); if (sg === 'thumbs') gal = sg; } catch (e) {}
+  if (/gal-thumbs/.test(location.hash)) gal = 'thumbs';
+  function sendTheme() { try { frame.contentWindow.postMessage({ nslTheme: theme, nslGal: gal }, '*'); } catch (e) {} }
+  function setGal(g) {
+    gal = g;
+    try { localStorage.setItem('r760-model-gal', g); } catch (e) {}
+    document.querySelectorAll('#gals button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.g === g)); });
+    sendTheme();
+  }
+  document.getElementById('gals').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setGal(b.dataset.g); });
   function setTheme(t) {
     theme = t;
     try { localStorage.setItem('r760-model-theme', t); } catch (e) {}
@@ -197,6 +212,7 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
   window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendTheme(); });
   frame.addEventListener('load', sendTheme);
   setTheme(theme);
+  setGal(gal);
   function setView(v) {
     if (frame.getAttribute('src') !== v) frame.setAttribute('src', v);
     document.querySelectorAll('#views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });

@@ -1,6 +1,7 @@
 <!doctype html>
-<html lang="en">
+<html data-gal="dots" lang="en">
 <head>
+<script>if(/gal-(dots|thumbs)/.test(location.hash))document.documentElement.setAttribute('data-gal',RegExp.$1)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dell PowerEdge R760 | NewServerLife (prototype)</title>
@@ -228,10 +229,11 @@ html{scroll-behavior:smooth}
 .grp{gap:4px;padding:14px 16px}
 .grp svg.bays{width:auto;height:26px;max-width:100%;margin:8px 0 6px;justify-self:start}
 .groups{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
-@media (max-width:1679px){/* Trust row: under the specs; in the wide container it moves under the price box to balance the columns */
+/* Trust row: under the specs on small screens; from 1024 it sits under the price box */
 .trust--r{display:none}
 @media (min-width:1024px){.hero .trust--l{display:none}.hero .trust--r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:4px 20px 0 !important}}
-/* Hero gallery: taller stage with air, swipe/scroll-snap, arrows on hover, thumbnails with labels */
+/* Hero gallery: taller stage with air, swipe/scroll-snap, arrows on hover.
+   Two ways to show how many photos there are (switch in the review shell): thumbs (DS ProductGallery) or dots (DS MiniGallery). */
 .gal{display:flex;flex-direction:column;gap:12px}
 .gal__stage{position:relative}
 .gal__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:var(--radius-md)}
@@ -240,21 +242,27 @@ html{scroll-behavior:smooth}
 .gal__slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;aspect-ratio:2.35;display:flex;padding:6% 8%;box-sizing:border-box}
 .gal__slide img{display:block;width:100%;height:100%;min-width:0;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(16,24,40,.16));transition:transform .5s cubic-bezier(.2,0,0,1);user-select:none}
 .gal__stage:hover .gal__slide img{transform:scale(1.02)}
-.gal__nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;display:grid;place-items:center;border-radius:50%;border:1px solid var(--border-default);background:var(--bg-default);color:var(--text-primary);box-shadow:var(--shadow-sm);cursor:pointer;opacity:0;transition:opacity .2s,border-color .2s,color .2s}
+.gal__nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--bg-default);color:var(--text-primary);box-shadow:var(--shadow-sm);cursor:pointer;opacity:0;transition:opacity .2s,color .12s}
 .gal__nav--prev{left:8px}.gal__nav--next{right:8px}
 .gal__stage:hover .gal__nav,.gal__nav:focus-visible{opacity:1}
-.gal__nav:hover{border-color:var(--control-border-hover,var(--brand-default));color:var(--brand-default)}
-.gal__nav:focus-visible{outline:2px solid var(--brand-default);outline-offset:2px}
-.gal__count{position:absolute;right:12px;bottom:8px;font:var(--text-mono-xs);color:var(--text-secondary)}
+.gal__nav:hover{color:var(--brand-default)}
+.gal__nav:focus-visible,.gal__dot:focus-visible,.gal__thumb:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+/* thumbs: DS ProductGallery thumb, no captions, white instead of bg-subtle (no grey under photos) */
 .gal__thumbs{display:flex;gap:8px;justify-content:center}
-.gal__thumb{display:flex;flex-direction:column;align-items:center;gap:4px;width:96px;padding:6px 6px 4px;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-default);cursor:pointer;color:var(--text-secondary);font:var(--text-body-xs);transition:border-color .2s,color .2s}
-.gal__thumb img{width:100%;height:30px;object-fit:contain}
-.gal__thumb:hover{border-color:var(--control-border-hover,var(--brand-default));color:var(--text-primary)}
-.gal__thumb.is-on{border-color:var(--border-brand,var(--brand-default));color:var(--text-primary);box-shadow:inset 0 0 0 1px var(--border-brand,var(--brand-default))}
-.gal__thumb:focus-visible{outline:2px solid var(--brand-default);outline-offset:2px}
+.gal__thumb{flex:none;width:72px;height:48px;padding:4px;display:grid;place-items:center;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-default);cursor:pointer;transition:border-color .12s}
+.gal__thumb img{width:100%;height:100%;object-fit:contain}
+.gal__thumb:hover{border-color:var(--control-border-hover,var(--brand-default))}
+.gal__thumb.is-on{border:2px solid var(--brand-default);padding:3px}
+/* dots: DS MiniGallery dots (6px, active 16px pill in brand), always visible here, inside the stage's bottom padding */
+.gal__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+.gal__dot{width:6px;height:6px;padding:0;border:0;border-radius:var(--radius-full);background:var(--neutral-300);cursor:pointer;transition:width .15s,background .15s}
+.gal__dot.is-on{width:16px;background:var(--brand-default)}
+.gal__dot:hover:not(.is-on){background:var(--neutral-400)}
+html[data-gal="dots"] .gal__thumbs{display:none}
+html:not([data-gal="dots"]) .gal__dots{display:none}
 @media (hover:none){.gal__nav{display:none}}
-@media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}.gal__thumb{width:84px}}
-@media (prefers-reduced-motion:reduce){.gal__slide img{transition:none}.gal__track{scroll-behavior:auto}}
+@media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}}
+@media (prefers-reduced-motion:reduce){.gal__slide img,.gal__dot{transition:none}}
 /* Chassis image variants */
 .cage__art{position:relative;overflow:hidden}
 .cage__photo{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
@@ -369,10 +377,11 @@ html{scroll-behavior:smooth}
             h('img', { src: s.src, alt: s.alt, loading: k ? 'lazy' : 'eager', draggable: false })))),
         h('button', { type: 'button', className: 'gal__nav gal__nav--prev', 'aria-label': 'Previous photo', onClick: () => go(i - 1) }, h(N.Icon, { name: 'chevron-left', size: 20 })),
         h('button', { type: 'button', className: 'gal__nav gal__nav--next', 'aria-label': 'Next photo', onClick: () => go(i + 1) }, h(N.Icon, { name: 'chevron-right', size: 20 })),
-        h('span', { className: 'gal__count', 'aria-hidden': true }, (i + 1) + ' / ' + SHOTS.length)),
-      h('div', { className: 'gal__thumbs', role: 'tablist', 'aria-label': 'Choose a view' },
-        SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, className: 'gal__thumb' + (k === i ? ' is-on' : ''), onClick: () => go(k) },
-          h('img', { src: s.src, alt: '' }), h('span', null, s.label)))));
+        h('div', { className: 'gal__dots', role: 'tablist', 'aria-label': 'Choose a photo' },
+          SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__dot' + (k === i ? ' is-on' : ''), onClick: () => go(k) })))),
+      h('div', { className: 'gal__thumbs', role: 'tablist', 'aria-label': 'Choose a photo' },
+        SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__thumb' + (k === i ? ' is-on' : ''), onClick: () => go(k) },
+          h('img', { src: s.src, alt: '' })))));
   }
 
   function Hero(p) {
@@ -578,7 +587,7 @@ html{scroll-behavior:smooth}
     const [theme, setTheme] = React.useState('primary');
 
     React.useEffect(() => {
-      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); };
+      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); if (e.data && (e.data.nslGal === 'dots' || e.data.nslGal === 'thumbs')) document.documentElement.setAttribute('data-gal', e.data.nslGal); };
       window.addEventListener('message', onMsg);
       try { parent.postMessage({ nslReady: true }, '*'); } catch (e) {}
       return () => window.removeEventListener('message', onMsg);
