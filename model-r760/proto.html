@@ -120,12 +120,12 @@ html{scroll-behavior:smooth}
 .cage::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;opacity:0;transition:opacity .25s;background:radial-gradient(240px circle at var(--mx) var(--my),color-mix(in srgb,var(--brand-default) 55%,transparent),transparent 70%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .cage:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
 .cage:hover::before,.cage:hover::after{opacity:1}
-.cage:hover .cage__art svg{transform:scale(1.03)}
+
 .cage.is-flash{animation:flash 1.4s ease-out}
 @keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--border-brand),var(--shadow-lg)}100%{box-shadow:var(--shadow-md)}}
 .cage__in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 200px;gap:16px 32px;align-items:center}
 .cage__art{display:flex;flex-direction:column;gap:8px;padding:16px;border-radius:var(--radius-sm);background:var(--bg-subtle)}
-.cage__art svg{width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.cage__art svg.bays{width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
 .cage__legend{display:flex;gap:12px;font:var(--text-mono-xs);color:var(--text-secondary)}
 .cage__legend span{display:inline-flex;align-items:center;gap:6px}
 .cage__legend i{width:10px;height:10px;border-radius:2px;background:var(--bay-sas)}
@@ -226,6 +226,34 @@ html{scroll-behavior:smooth}
 /* Trust row: under the specs; in the wide container it moves under the price box to balance the columns */
 .trust--r{display:none}
 @media (min-width:1680px){.hero .trust--l{display:none}.hero .trust--r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:4px 20px 0 !important}}
+/* Chassis image variants */
+.cage__art{position:relative;overflow:hidden}
+.cage__photo{display:block;width:100%;height:auto;mix-blend-mode:multiply;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.cage:hover .cage__photo{transform:scale(1.04)}
+.cage:hover .cage__art svg{transform:none}
+.art-a{gap:10px}
+.art-a__map{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default)}
+.art-a__map svg.bays{flex:none;width:120px}
+.art-a__map .cage__legend{flex-wrap:wrap;gap:4px 10px}
+.art-b{padding:16px 16px 28px}
+.art-b__vp{overflow:hidden}
+.art-b__track{display:flex;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.art-b__slide{flex:0 0 100%;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.art-b__map{padding:8px 4px}
+.art-b .nsl-mgal__nav{top:calc(50% - 6px)}
+.cage:is(:hover,:focus-within) .art-b :is(.nsl-mgal__nav,.nsl-mgal__dots){opacity:1}
+.art-b .nsl-mgal__dots{opacity:1}
+@media (hover:none){.art-b .nsl-mgal__nav{opacity:1}}
+.art-b .nsl-mgal__dots{position:absolute;left:0;right:0;bottom:8px;display:flex;justify-content:center}
+.art-c__stack{display:grid}
+.art-c__stack>*{grid-area:1 / 1;transition:opacity .3s}
+.art-c__map{display:grid;place-items:center;opacity:0}
+.cage:is(:hover,:focus-within) .art-c .art-c__map,.art-c.is-peek .art-c__map{opacity:1}
+.cage:is(:hover,:focus-within) .art-c .cage__photo,.art-c.is-peek .cage__photo{opacity:0}
+.art-c__chip{position:absolute;right:8px;bottom:8px;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid var(--border-default);border-radius:var(--radius-full);background:var(--bg-default);font:var(--text-mono-xs);color:var(--text-secondary);cursor:pointer}
+.art-c__chip:hover{color:var(--text-primary)}
+@media (hover:hover){.art-c__chip{pointer-events:none}}
+@media (prefers-reduced-motion:reduce){.cage__photo,.art-b__track,.art-c__stack>*{transition:none}.cage:hover .cage__photo{transform:none}}
 /* Grid view: the same chassis card, narrow container switches it to the stacked layout */
 .list.is-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);align-items:stretch}
 .list.is-grid .group-h{grid-column:1 / -1}
@@ -266,6 +294,8 @@ html{scroll-behavior:smooth}
     { id: 'mix', t: 'Mixed SAS + NVMe', bays: '16 or 24 bays, 4–8 NVMe', demo: '24sff-8nvme', note: 'Capacity plus a fast tier' },
     { id: 'lff', t: '3.5" LFF', bays: '12 bays', demo: '12lff', note: 'Most TB per drive, archives and CCTV' }
   ];
+  // Site photo per chassis (front 3/4 view, bezel off); the site reuses one photo per bay layout
+  const PHOTO = { '16sff': '16sff', '24sff': '24sff', '8sff-nvme': '8sff', '8nvme-perc': '8sff', '24nvme': '24sff', '12lff': '12lff', '16sff-8nvme': '16sff', '16nvme': '16sff', '24sff-4nvme': '24sff', '24sff-8nvme': '24sff' };
   GROUPS.forEach((g) => { g.items = CAGES.filter((c) => c.grp === g.id); const p = g.items.filter((c) => !c.req).map((c) => c.price); g.from = p.length ? Math.min.apply(null, p) : null; });
   const MIN = Math.min.apply(null, CAGES.filter((c) => !c.req).map((c) => c.price));
   const IN_STOCK = CAGES.filter((c) => c.badges && c.badges.includes('in-stock')).length;
@@ -363,17 +393,42 @@ html{scroll-behavior:smooth}
   }
 
   // ---------- Chassis list ----------
+  function Legend(p) {
+    const c = p.c, hasN = c.bays && c.bays.some((g) => g[1] === 'n' || g[2]);
+    return h('div', { className: 'cage__legend' },
+      c.lff ? h('span', null, h('i', { className: 'l' }), '3.5" SAS / SATA') : c.bays.some((g) => g[1] === 's' || g[1] === 'u') && h('span', null, h('i'), c.bays.some((g) => g[1] === 'u') ? '2.5" SAS / SATA / NVMe' : '2.5" SAS / SATA'),
+      hasN && h('span', null, h('i', { className: 'n' }), 'NVMe'));
+  }
+  // Chassis image, three variants: a = photo + small bay map under it, b = carousel (photo, bay map), c = photo, bay map on hover / tap
+  function Art(p) {
+    const c = p.c, [i, setI] = React.useState(0), [peek, setPeek] = React.useState(false);
+    const photo = h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' });
+    if (p.mode === 'b') {
+      const go = (d, e) => { e.preventDefault(); e.stopPropagation(); setI((i + d + 2) % 2); };
+      return h('div', { className: 'cage__art art-b' },
+        h('div', { className: 'art-b__vp' }, h('div', { className: 'art-b__track', style: { transform: 'translateX(' + (-i * 100) + '%)' } },
+          h('div', { className: 'art-b__slide', 'aria-hidden': i !== 0 }, photo),
+          h('div', { className: 'art-b__slide art-b__map', 'aria-hidden': i !== 1 }, h(Bays, { cage: c }), h(Legend, { c })))),
+        h('button', { type: 'button', className: 'nsl-mgal__nav nsl-mgal__nav--prev', 'aria-label': 'Previous image', onClick: (e) => go(-1, e) }, h(N.Icon, { name: 'chevron-left', size: 16 })),
+        h('button', { type: 'button', className: 'nsl-mgal__nav nsl-mgal__nav--next', 'aria-label': 'Next image', onClick: (e) => go(1, e) }, h(N.Icon, { name: 'chevron-right', size: 16 })),
+        h('div', { className: 'nsl-mgal__dots', role: 'tablist', 'aria-label': 'Images' }, [0, 1].map((k) => h('button', { key: k, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': k ? 'Bay map' : 'Photo', className: 'nsl-mgal__dot' + (k === i ? ' is-active' : ''), onClick: (e) => { e.preventDefault(); setI(k); } }))));
+    }
+    if (p.mode === 'c') {
+      return h('div', { className: 'cage__art art-c' + (peek ? ' is-peek' : '') },
+        h('div', { className: 'art-c__stack' }, photo, h('div', { className: 'art-c__map' }, h(Bays, { cage: c }))),
+        h('button', { type: 'button', className: 'art-c__chip', 'aria-pressed': peek, onClick: () => setPeek(!peek) }, h(N.Icon, { name: 'grid', size: 14 }), peek ? 'Photo' : 'Bay map'));
+    }
+    return h('div', { className: 'cage__art art-a' }, photo,
+      h('div', { className: 'art-a__map' }, h(Bays, { cage: c }), h(Legend, { c })));
+  }
+
   function Cage(p) {
     const c = p.c, title = 'Dell PowerEdge R760 ' + c.name;
     const glow = (e) => { const el = e.currentTarget, r = el.getBoundingClientRect(); el.style.setProperty('--mx', (e.clientX - r.left) + 'px'); el.style.setProperty('--my', (e.clientY - r.top) + 'px'); };
-    const hasN = c.bays && c.bays.some((g) => g[1] === 'n' || g[2]);
     const badges = c.req ? ['on-request'] : c.badges;
     return h('article', { className: 'cage', id: 'c-' + c.id, onPointerMove: glow },
       h('div', { className: 'cage__in' },
-        h('div', { className: 'cage__art' }, h(Bays, { cage: c }),
-          h('div', { className: 'cage__legend' },
-            c.lff ? h('span', null, h('i', { className: 'l' }), '3.5" SAS / SATA') : c.bays.some((g) => g[1] === 's' || g[1] === 'u') && h('span', null, h('i'), c.bays.some((g) => g[1] === 'u') ? '2.5" SAS / SATA / NVMe' : '2.5" SAS / SATA'),
-            hasN && h('span', null, h('i', { className: 'n' }), 'NVMe'))),
+        h(Art, { c, mode: p.art }),
         h('div', { className: 'cage__body' },
           badges.length > 0 && h('div', { className: 'cage__badges' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
           h('h3', { className: 'cage__t' }, h('a', { href: '#c-' + c.id }, title)),
@@ -420,9 +475,9 @@ html{scroll-behavior:smooth}
         ? h('div', { className: 'list' + (view === 'grid' ? ' is-grid' : '') },
             !list.length && h(N.EmptyState, { icon: 'server', title: 'No chassis in stock for this cage type', description: 'Turn off "In stock only" to see chassis we build on request.' }),
             ready.length > 0 && h('div', { className: 'group-h' }, 'Configure online · ' + ready.length),
-            ready.map((c) => h(Cage, { key: c.id, c })),
+            ready.map((c) => h(Cage, { key: c.id, c, art: p.art })),
             req.length > 0 && h('div', { className: 'group-h' }, 'On request · ' + req.length),
-            req.map((c) => h(Cage, { key: c.id, c })))
+            req.map((c) => h(Cage, { key: c.id, c, art: p.art })))
         : h('div', null,
             h('div', { className: 'cmp' }, h(N.Table, {
               columns: ['Chassis', 'Front bays', 'Interface', 'Status', { label: 'Chassis from', align: 'right' }], rowHeaders: true,
@@ -503,9 +558,10 @@ html{scroll-behavior:smooth}
     const [lnav, setLnav] = React.useState(false);
     const [active, setActive] = React.useState('overview');
     const [theme, setTheme] = React.useState('primary');
+    const [art, setArt] = React.useState(/^#art-[abc]$/.test(location.hash) ? location.hash.slice(5) : 'a');
 
     React.useEffect(() => {
-      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); };
+      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); if (e.data && /^[abc]$/.test(e.data.nslArt || '')) setArt(e.data.nslArt); };
       window.addEventListener('message', onMsg);
       try { parent.postMessage({ nslReady: true }, '*'); } catch (e) {}
       return () => window.removeEventListener('message', onMsg);
@@ -550,7 +606,7 @@ html{scroll-behavior:smooth}
           h(N.Breadcrumbs, { items: [{ label: 'Home', href: '#' }, { label: 'Configure', href: '#' }, { label: 'Dell', href: '#' }, { label: '16th Gen', href: '#' }, { label: 'PowerEdge R760' }] }),
           h(Hero, { go }),
           h(Picker, { pick, filter }),
-          h(Chassis, { filter, setFilter })),
+          h(Chassis, { filter, setFilter, art })),
         h(Specs),
         h(Reviews),
         h('div', { className: 'foot-gap' })),

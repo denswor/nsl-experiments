@@ -72,6 +72,11 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
       <button type="button" data-t="primary" aria-pressed="true"><span class="sw sw--p" aria-hidden="true"></span>Primary</button>
       <button type="button" data-t="secondary" aria-pressed="false"><span class="sw sw--s" aria-hidden="true"></span>Secondary</button>
     </div>
+    <div class="seg" role="group" aria-label="Chassis image" id="arts" title="Chassis image in the list">
+      <button type="button" data-a="a" aria-pressed="true">Photo + map</button>
+      <button type="button" data-a="b" aria-pressed="false">Carousel</button>
+      <button type="button" data-a="c" aria-pressed="false">Hover map</button>
+    </div>
     <button type="button" class="btn" id="notesBtn" aria-pressed="true" aria-controls="notes">Notes</button>
   </header>
   <div class="main">
@@ -99,9 +104,19 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
         <li>После первого экрана появляется липкая локальная навигация (как на pillar): Overview · Chassis 10 · Tech specs · Reviews, справа «Chassis from $7,299». Активный пункт жирный в цвет бренда.</li>
       </ul>
 
+      <h2>Картинка шасси: 3 варианта</h2>
+      <p>Переключатель в панели сверху. Во всех трёх главная картинка — фото шасси с сайта (фронт 3/4, без бейзела), схема отсеков вспомогательная.</p>
+      <ul>
+        <li><span class="k">Photo + map (рекомендую).</span> Под фото тонкая полоска: схема в уменьшенном виде и легенда SAS/SATA · NVMe. Видно сразу, без действий, на любом устройстве. Особенно помогает у смешанных корзин (16SFF + 8 NVMe, 24SFF + 4/8 NVMe): на фото они не отличаются от обычных 16SFF/24SFF, сайт даёт им то же фото.</li>
+        <li><span class="k">Carousel.</span> Фото, второй слайд — схема с легендой. Стрелки по ховеру, точки всегда (как MiniGallery в ModelCard). Минус: схему увидят немногие, а без неё смешанные корзины выглядят одинаково.</li>
+        <li><span class="k">Hover map.</span> По наведению на строку фото плавно сменяется схемой, на тач-экранах — по тапу на чип «Bay map». Чисто, но на мобильном требует действия.</li>
+        <li>В полосе «Pick a drive cage» над списком оставил схемы: там нужно сравнить типы корзин между собой, а не показать конкретное шасси.</li>
+        <li>Фото сняты со страницы сайта (500 px, обрезаны по краям) — для финала нужны оригиналы крупнее.</li>
+      </ul>
+
       <h2>Список шасси</h2>
       <ul>
-        <li><span class="k">Схема фронта</span> вместо фото. На сайте фото у 16SFF, 24SFF и 24NVMe почти одинаковые, по ним не понять разницу. Схема показывает число и тип отсеков: серые — SAS/SATA, голубые — NVMe, тёмные — заглушки. Розовый на схемах не использую: розовым остаётся только CTA.</li>
+        <li><span class="k">Схема отсеков:</span> серые — SAS/SATA, голубые — NVMe, тёмные — заглушки. Розовый на схемах не используется: розовым остаётся только CTA.</li>
         <li><span class="k">Две группы:</span> «Configure online · 5» с ценами и «On request · 5». Фильтр по типу корзины (чипы), In stock only, переключатель Grid / List как на листинге 16G (те же иконки, активный режим в primary) и псевдоссылка «Compare in a table».</li>
         <li>Кнопки в строках — primary-subtle «Configure» и ghost «Request a quote», единственная залитая кнопка на экране остаётся в hero.</li>
         <li>Ховер строки как у карточек на pillar: подъём, свечение за курсором, лёгкий zoom схемы. Стрелка у ссылок сдвигается только при наведении на саму ссылку.</li>
@@ -113,7 +128,7 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
         <li>Всё взято с живой страницы 6 декабря 2026: тексты, характеристики, 10 шасси, цены, бейджи, «Suitable for», отзывы и рейтинг.</li>
         <li><span class="k">Допущения:</span> «Quote within 1 business day» у шасси по запросу; рейтинг 5 звёзд у четырёх отзывов (на странице звёзды не читаются текстом); схемы отсеков 24SFF (4x NVMe) и 24SFF (8x NVMe) — где именно стоят NVMe, проверить у продаж.</li>
         <li><span class="k">Расхождения на сайте:</span> «4rd Generation» в CPU (в макете исправлено на 4th); 12LFF на этой странице «On request», а в листинге 16G «In stock» за $9,499; у шасси по запросу в dataLayer есть цены ($9,499 и $10,999), но на странице их не показывают.</li>
-        <li>Фото шасси с сайта не скачались (сайт закрыт для моего окружения), поэтому в hero общее фото R760 из папки pillar.</li>
+        <li>В hero общее фото R760 (фронт) из папки pillar.</li>
       </ul>
 
       <h2>Что добавить в DS</h2>
@@ -175,6 +190,21 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
   window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendTheme(); });
   frame.addEventListener('load', sendTheme);
   setTheme(theme);
+  /* chassis image variant in the list */
+  var art = 'a';
+  try { var sa = localStorage.getItem('r760-model-art'); if (/^[abc]$/.test(sa || '')) art = sa; } catch (e) {}
+  if (/^#art-[abc]$/.test(location.hash)) art = location.hash.slice(5);
+  function sendArt() { try { frame.contentWindow.postMessage({ nslArt: art }, '*'); } catch (e) {} }
+  function setArt(a) {
+    art = a;
+    try { localStorage.setItem('r760-model-art', a); } catch (e) {}
+    document.querySelectorAll('#arts button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); });
+    sendArt();
+  }
+  document.getElementById('arts').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setArt(b.dataset.a); });
+  window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendArt(); });
+  frame.addEventListener('load', sendArt);
+  setArt(art);
   new ResizeObserver(layout).observe(stage);
   setMode(mode);
 })();
