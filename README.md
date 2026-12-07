@@ -52,6 +52,8 @@ dell-pillar/      Refurbished Dell PowerEdge Servers pillar page, wide 1680 (sta
                   gl.js (raw WebGL2: depth parallax, ASCII, liquid), three-fx.js (Three.js: streams, hex field; vendor/three.module.min.js r187, lazy)
 configure-16g/    /configure/16th-gen-dell listing, variant A (sidebar filters, filter by model, grid / list, comparison band)
                   index.html: React 18 + own copy of the NSL bundle, tokens and fonts in ds/nsl/, React UMD in vendor/
+model-r760/       /server-models/dell-poweredge-r760 model page: index.html review shell (widths, theme, gallery dots / thumbs, notes),
+                  proto.html page (React 18 + own copy of the NSL bundle in ds/nsl/), bay-lab.html (xd second drive row), assets/ site photos
 header-catalog/   Header catalog menu, motion concept A (curtain), full-viewport, wide container from 1680
   index.html      light menu; #black-friday = dark Black Friday menu (React 18, real Header / CatalogMenu from the NSL bundle, motion with WAAPI)
   bf-banner.png   Black Friday banner in the brand row (both themes)
