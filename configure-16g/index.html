@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Configure Dell PowerEdge 16th Gen servers | NewServerLife (prototype)</title>
+<title>Dell List Filter</title>
 <link rel="stylesheet" href="ds/nsl/tokens.css">
 <link rel="stylesheet" href="ds/nsl/components/bundle.css">
 <style>
@@ -17,6 +17,8 @@ body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family
 @media (max-width:719px){.wrap{--cm:var(--grid-margin-mobile)}}
 .hdr{position:sticky;top:-40px;z-index:20}
 .hdr-m{display:none;position:sticky;top:0;z-index:20}
+/* Filter counts one step paler than secondary (neutral-400, same value as text-disabled; no DS token for "tertiary" yet) */
+.side .nsl-filters .nsl-check__aside{color:var(--neutral-400)}
 main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:column;gap:24px}
 .intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px 30px;align-items:center}
 .intro__copy{grid-column:span 8;display:flex;flex-direction:column;gap:12px}
@@ -68,7 +70,47 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .band h2{margin:0;font:var(--text-heading-lg);letter-spacing:-.01em}
 .band p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
 .cmp{display:flex;flex-direction:column;gap:16px}
-.cmp__table{overflow-x:auto}
+.cmp__table{position:relative}
+/* Compare table = Dell Pillar t2 anatomy (same block as the Pillar and the R760 model page) */
+.t2 tbody th{font-weight:400}
+.t2 td,.t2 tbody th{vertical-align:middle}
+.t2 .mname{font:var(--text-heading-xs);font-family:var(--font-mono);white-space:nowrap}
+.t2 .meta{display:block;margin-top:4px;font:var(--text-mono-xs);color:var(--text-secondary);white-space:nowrap}
+.t2 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.t2 .num-r{text-align:right;white-space:nowrap}
+.t2 .pr{display:inline-flex;flex-direction:column;align-items:flex-end}
+.t2 .pr b{font:700 16px/20px var(--font-mono);letter-spacing:-.01em;color:var(--secondary-500)}
+.t2 .pr s{font:400 13px/16px var(--font-mono);color:var(--neutral-400)}
+.t2 .act{text-align:right;white-space:nowrap;width:1%}
+.t2 tbody tr{transition:background .12s}
+.t2 tbody tr:hover{background:var(--bg-subtle)}
+/* on the gray band: row hover goes white, the sticky column takes the band colour */
+.band .t2 tbody tr:hover{background:var(--bg-default)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:16px;font:var(--text-body-xs);color:var(--text-secondary)}
+.legend>span:last-child{margin-left:auto}
+@media (max-width:1279px){
+  .cmp__table{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .t2{min-width:880px}
+  .t2 tbody th[scope="row"],.t2 thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg-subtle);box-shadow:1px 0 0 var(--border-default)}
+  .t2 tbody tr:hover th[scope="row"]{background:var(--bg-default)}
+}
+@media (max-width:719px){
+  .cmp__table{overflow:visible}
+  .t2{min-width:0;display:block}
+  .t2 thead{display:none}
+  .t2 tbody{display:flex;flex-direction:column;gap:16px}
+  .t2 tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:16px;gap:12px;background:var(--bg-default)}
+  .t2 tbody tr:hover{background:var(--bg-default)}
+  .t2 tbody th[scope="row"],.t2 tbody tr:hover th[scope="row"]{position:static;box-shadow:none;padding:0;border:0;background:none}
+  .t2 td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:0;border:0;text-align:left;align-items:center}
+  .t2 td[data-label]::before{content:attr(data-label);font:var(--text-label-sm);color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+  .t2 .pr{flex-direction:row;gap:8px;align-items:baseline}
+  .t2 td.num-r{text-align:left}
+  .t2 td.act{display:block;width:auto}
+  .t2 td.act .nsl-btn{width:100%;justify-content:center}
+  .legend>span:last-child{margin-left:0}
+}
 .seo{margin-top:64px;padding-top:64px;border-top:1px solid var(--border-default);display:flex;flex-direction:column;gap:48px}
 .seo__intro{max-width:calc((100% - 11 * var(--gutter)) / 12 * 8 + 7 * var(--gutter));display:flex;flex-direction:column;gap:16px}
 .seo__block{display:flex;flex-direction:column;gap:20px;min-width:0}
@@ -79,11 +121,15 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
 .seo__adv-t{display:flex;flex-direction:column;gap:4px;min-width:0}
 .seo__adv b{font:var(--text-heading-xs);font-family:var(--font-mono);color:var(--text-primary)}
 .seo__ico{flex:none;width:40px;height:40px;border-radius:var(--radius-md);background:var(--bg-default);box-shadow:var(--shadow-md);display:grid;place-items:center;color:var(--text-primary)}
-.seo__cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.seo__cols{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter)}
+/* one empty grid column between the halves: advantages 6 cols, categories 5 cols from col 8 */
+.seo__cols>.seo__block:first-child{grid-column:1 / span 6}.seo__cols>.seo__block:last-child{grid-column:8 / span 5}
 .seo__cats{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
-.seo__cats li{display:flex;flex-direction:column;gap:2px;padding:12px 0;border-bottom:1px solid var(--border-default);font:var(--text-body-sm);color:var(--text-secondary)}
+.seo__cats li{display:flex;flex-direction:column;gap:4px;padding:16px 0;border-bottom:1px solid var(--border-default);font:var(--text-body-md);color:var(--text-secondary)}
 .seo__cats li:first-child{padding-top:0}
-.seo__cats a{display:inline-flex;align-items:center;gap:8px;font:var(--text-heading-xs);font-family:var(--font-mono);text-decoration:none}
+.seo__cats a{display:inline-flex;align-items:center;gap:8px;font:var(--text-heading-sm);font-family:var(--font-mono);text-decoration:none}
+.seo__cats a .nsl-icon{transition:transform .2s cubic-bezier(.2,0,0,1)}.seo__cats a:hover .nsl-icon{transform:translateX(6px)}
+@media (prefers-reduced-motion:reduce){.seo__cats a .nsl-icon{transition:none}}
 .seo__cats a:hover{color:var(--brand-default)}
 /* Tablet: two cards per row, narrower sidebar */
 /* Narrow half: advantages in one column */
@@ -103,7 +149,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   .intro h1{font:var(--text-heading-lg)}.intro p{font:var(--text-body-sm)}
   .grid{grid-template-columns:minmax(0,1fr)}
   .band .wrap{padding-top:40px;padding-bottom:48px}
-  .seo{margin-top:40px;padding-top:40px;gap:32px}.seo__intro{max-width:none}.seo__cols,.seo__adv{grid-template-columns:minmax(0,1fr)}
+  .seo{margin-top:40px;padding-top:40px;gap:32px}.seo__intro{max-width:none}.seo__cols,.seo__adv{grid-template-columns:minmax(0,1fr)}.seo__cols>.seo__block:is(:first-child,:last-child){grid-column:auto}
 }
 </style>
 </head>
@@ -117,6 +163,8 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   const h = React.createElement, N = NSL;
   const X2 = 'Up to 2x Xeon Scalable', E2 = 'Up to 2x AMD EPYC';
   const spec = (form, cpu, ram, note, bays) => [{ icon: 'form', text: form + ' Rackmount' }, { icon: 'cpu', text: cpu }, { icon: 'ram', text: ram, note: note }, { icon: 'storage', text: bays }];
+  // Photos from the site, one per form factor (16th Gen bezel shots). Placeholder until per-model photos exist.
+  const IMG = { '1U': 'assets/site/R660.webp', '2U': 'assets/site/R760.webp' };
   // Page 1 of newserverlife.com/configure/16th-gen-dell/ (18 of 44), in the site's order
   const ALL = [
     ['R7625 24SFF', ['in-stock'], spec('2U', E2, 'Up to 8192GB', '(24 x DDR5)', '24x SFF 2.5" hot-swap'), 18999],
@@ -137,7 +185,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
     ['R660 10NVMe', [], spec('1U', X2, 'Up to 8192GB', '(32 x DDR5)', '10x SFF NVMe hot-swap'), 13499],
     ['R760xd2 24LFF + 4LFF', [], spec('2U', X2, 'Up to 1536GB', '(16 x DDR5)', '28x LFF 3.5" hot-swap'), 12999],
     ['R7615 16SFF', [], spec('2U', 'AMD EPYC', 'Up to 8192GB', '(32 x DDR5)', '16x SFF 2.5" hot-swap'), 8499]
-  ].map((r, i) => ({ i, name: r[0], model: r[0].split(' ')[0], title: 'Dell PowerEdge ' + r[0], badges: r[1], specs: r[2], price: r[3], old: r[4], type: 'Chassis · ' + r[2][0].text.split(' ')[0] }));
+  ].map((r, i) => ({ i, name: r[0], model: r[0].split(' ')[0], title: 'Dell PowerEdge ' + r[0], badges: r[1], specs: r[2], price: r[3], old: r[4], type: 'Chassis · ' + r[2][0].text.split(' ')[0], image: IMG[r[2][0].text.split(' ')[0]] }));
   const MODELS = ['R360', 'R660', 'R660xs', 'R760', 'R760xs', 'R760xd2', 'R6615', 'R6625', 'R7615', 'R7625'];
   const opt = (l, n) => ({ value: l, label: l, aside: String(n) });
   const GROUPS = [
@@ -149,16 +197,37 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
   ];
   const SORTS = ['Recommended', 'Price: low to high', 'Price: high to low'];
   const VIEWS = [{ label: 'Grid', value: 'grid', icon: 'grid' }, { label: 'List', value: 'list', icon: 'list' }];
+  // Compare table rows: [platform, form, CPU, memory, drive cages ([label, nvme?]), from, old price]
   const ROWS = [
-    ['R360', '1U', '1x Xeon E', '128GB · 4 DIMM', '8 SFF', '$5,999'],
-    ['R660', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', '8 / 10 SFF, 8 / 10 NVMe', '$8,499'],
-    ['R660xs', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', '8 SFF, 4 LFF, 4 LFF + 2 SFF', '$7,299'],
-    ['R760', '2U', '2x Xeon Scalable', '8TB · 32 DIMM', '16 SFF, 12 LFF, 8 NVMe', '$7,299'],
-    ['R760xs', '2U', '2x Xeon Scalable', '2TB · 16 DIMM', '12 LFF', '$8,599'],
-    ['R760xd2', '2U', '2x Xeon Scalable', '1.5TB · 16 DIMM', '24 LFF, 24 LFF + 4 LFF', '$9,999'],
-    ['R7615', '2U', '1x AMD EPYC', '8TB · 32 DIMM', '16 SFF', '$8,499'],
-    ['R7625', '2U', '2x AMD EPYC', '8TB · 24 DIMM', '16 SFF, 24 SFF', '$17,999']
+    ['R360', '1U', '1x Xeon E', '128GB · 4 DIMM', [['8 SFF', 0]], 5999],
+    ['R660', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', [['8 / 10 SFF', 0], ['8 / 10 NVMe', 1]], 8499],
+    ['R660xs', '1U', '2x Xeon Scalable', '8TB · 32 DIMM', [['8 SFF', 0], ['4 LFF', 0], ['4 LFF + 2 SFF', 0]], 7299, 7799],
+    ['R760', '2U', '2x Xeon Scalable', '8TB · 32 DIMM', [['16 SFF', 0], ['12 LFF', 0], ['8 NVMe', 1]], 7299, 7599],
+    ['R760xs', '2U', '2x Xeon Scalable', '2TB · 16 DIMM', [['12 LFF', 0]], 8599],
+    ['R760xd2', '2U', '2x Xeon Scalable', '1.5TB · 16 DIMM', [['24 LFF', 0], ['24 LFF + 4 LFF', 0]], 9999],
+    ['R7615', '2U', '1x AMD EPYC', '8TB · 32 DIMM', [['16 SFF', 0]], 8499],
+    ['R7625', '2U', '2x AMD EPYC', '8TB · 24 DIMM', [['16 SFF', 0], ['24 SFF', 0]], 17999]
   ];
+  const money = (n) => '$' + n.toLocaleString('en-US');
+  // Model pages on newserverlife.com (same /server-models/ pattern as the Dell Pillar page links)
+  const modelUrl = (m) => 'https://newserverlife.com/server-models/dell-poweredge-' + m.toLowerCase() + '/';
+  /* Compare table = Dell Pillar t2 anatomy (Lisa 12-07: one look for all compare tables, only the columns change).
+     Name link + mono meta line, drive cages as tags (NVMe = secondary outline), price, secondary row action, legend. */
+  function CompareTable() {
+    const cols = ['Platform', 'Max memory', 'Drive cages', 'From'];
+    return h('div', null,
+      h('div', { className: 'cmp__table' }, h('table', { className: 'nsl-table t2' },
+        h('thead', null, h('tr', null, cols.map((c, k) => h('th', { key: c, scope: 'col', className: k === 3 ? 'num-r' : null }, c)), h('th', { scope: 'col' }, h('span', { className: 'vh' }, 'Action')))),
+        h('tbody', null, ROWS.map((r) => h('tr', { key: r[0] },
+          h('th', { scope: 'row' },
+            h('span', { className: 'mname' }, h(N.Link, { href: modelUrl(r[0]) }, 'PowerEdge ' + r[0])),
+            h('span', { className: 'meta' }, r[1] + ' · ' + r[2])),
+          h('td', { 'data-label': 'Memory' }, r[3]),
+          h('td', { 'data-label': 'Drive cages' }, h('div', { className: 'chips' }, r[4].map((t) => h(N.Tag, { key: t[0], size: 'sm', variant: 'outline', color: t[1] ? 'secondary' : 'neutral' }, t[0])))),
+          h('td', { 'data-label': 'From', className: 'num-r' }, h('span', { className: 'pr' }, h('b', null, money(r[5])), r[6] && h('s', null, money(r[6])))),
+          h('td', { className: 'act' }, h(N.Button, { variant: 'primary-subtle', size: 'md', href: modelUrl(r[0]) }, 'Configure'))))))),
+      h('div', { className: 'legend' }, h(N.Tag, { size: 'sm', variant: 'outline', color: 'secondary' }, 'NVMe'), h('span', null, 'NVMe-capable bays'), h('span', null, 'Prices are for the base chassis; CPUs, memory and drives are added in the configurator.')));
+  }
   const CRUMBS = [{ label: 'Home', href: '#' }, { label: 'Configure', href: '#' }, { label: 'Dell PowerEdge 16th Gen' }];
   const PAGE = 12;
 
@@ -245,8 +314,8 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
     const cards = !visible.length
       ? null
       : view === 'grid'
-        ? h('div', { className: 'grid' }, visible.map((c) => h(N.ProductCard, { key: c.i, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure', hover: 'lift' })))
-        : h('div', { className: 'list' }, visible.map((c) => h(N.SearchResult, { key: c.i, kind: 'product', typeLabel: c.type, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, ctaType: 'configure' })));
+        ? h('div', { className: 'grid' }, visible.map((c) => h(N.ProductCard, { key: c.i, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, image: c.image, ctaType: 'configure', hover: 'lift' })))
+        : h('div', { className: 'list' }, visible.map((c) => h(N.SearchResult, { key: c.i, kind: 'product', typeLabel: c.type, title: c.title, badges: c.badges, specs: c.specs, maxSpecs: 4, price: c.price, oldPrice: c.old, image: c.image, ctaType: 'configure' })));
 
     return h(React.Fragment, null,
       h('div', { className: 'hdr' }, h(N.Header, { cartCount: 0 })),
@@ -288,7 +357,7 @@ main.wrap{padding-top:24px;padding-bottom:80px;display:flex;flex-direction:colum
         h('section', { className: 'cmp' },
           h(N.SectionHeader, { title: 'Compare 16th Gen platforms', size: 'xl' }),
           h('p', { style: { maxWidth: 860 } }, 'Each platform comes in several drive cages. Start from the platform, then pick the cage that fits your drives.'),
-          h('div', { className: 'cmp__table' }, h(N.Table, { columns: ['Platform', 'Form', 'CPU', 'Max memory', 'Drive cages', { label: 'From', align: 'right' }], rows: ROWS, rowHeaders: true }))),
+          h(CompareTable)),
         h(SeoText))),
 
       h(Footer),

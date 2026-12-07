@@ -1,0 +1,749 @@
+<!doctype html>
+<html data-gal="dots" lang="en">
+<head>
+<script>if(/gal-(dots|thumbs)/.test(location.hash))document.documentElement.setAttribute('data-gal',RegExp.$1)</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dell PowerEdge R760 | NewServerLife (prototype)</title>
+<link rel="stylesheet" href="ds/nsl/tokens.css">
+<link rel="stylesheet" href="ds/nsl/components/bundle.css">
+<style>
+/* Model page R760 on NSL DS. Container = NSL grid: 1170 (margin 35), wide 1530 from 1680, fluid below 1024. */
+body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
+/* Plain links get text-link; no global hover colour, so DS components (header nav, footer, breadcrumbs) keep their own hover from the DS */
+:where(a){color:var(--text-link)}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.wrap{--cm:var(--grid-margin-tablet);box-sizing:border-box;width:100%;max-width:calc(var(--container-desktop) + 2 * var(--cm));margin:0 auto;padding-inline:var(--cm)}
+@media (min-width:1680px){.wrap{--cm:var(--grid-margin-wide);max-width:calc(var(--container-wide) + 2 * var(--cm))}}
+@media (max-width:1023px){.wrap{--cm:var(--grid-margin-tablet-portrait);max-width:none}}
+@media (max-width:719px){.wrap{--cm:var(--grid-margin-mobile)}}
+.hdr{position:sticky;top:-40px;z-index:30}
+.hdr-m{display:none;position:sticky;top:0;z-index:30}
+@media (max-width:1023px){.hdr{display:none}.hdr-m{display:block}}
+
+/* Arrow links: the arrow moves only while the link itself is hovered */
+.alink{display:inline-flex;align-items:center;gap:6px;font:600 14px/20px var(--font-mono);color:var(--text-link);text-decoration:none;cursor:pointer;background:none;border:0;padding:0}
+.alink svg{transition:transform .2s cubic-bezier(.2,0,0,1)}
+.alink:hover{color:var(--brand-default)}.alink:hover svg{transform:translateX(4px)}
+.alink--down:hover svg{transform:translateY(3px)}
+/* Pseudo-link: action on the page, dotted underline */
+.plink{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px;text-decoration-color:var(--text-secondary)}
+.plink:hover{color:var(--brand-default);text-decoration-color:currentColor}
+:is(.alink,.plink,.cage,.grp):focus-visible{outline:2px solid var(--brand-default);outline-offset:2px;border-radius:var(--radius-xs)}
+
+/* ---------- Hero ---------- */
+.top{padding-top:16px}
+.hero{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--gutter);row-gap:24px;padding-top:16px;align-items:start}
+.hero__media{grid-column:1 / span 7;display:flex;flex-direction:column;gap:16px}
+.hero__info{grid-column:8 / span 5;display:flex;flex-direction:column;gap:14px}
+.info-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (min-width:1680px){.hero__media{grid-column:1 / span 7}.hero__info{grid-column:8 / span 5;padding-left:24px}}
+.photo{position:relative;aspect-ratio:3.1;display:grid;place-items:center;overflow:hidden}
+.photo img{width:84%;height:auto;filter:drop-shadow(0 18px 18px rgba(16,24,40,.18));transition:transform .5s cubic-bezier(.2,0,0,1)}
+.photo:hover img{transform:scale(1.02)}
+.photo__badges{position:absolute;left:16px;top:16px;display:flex;gap:8px}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--border-default);border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;margin:0}
+.spec{display:grid;grid-template-columns:20px minmax(0,1fr);gap:2px 10px;padding:12px 14px;background:var(--bg-default);align-content:start}
+.spec svg{grid-row:1 / span 2;margin-top:2px;color:var(--icon-default,var(--text-secondary))}
+.spec dt{font:var(--text-mono-xs);color:var(--text-secondary);text-transform:none}
+.spec dd{margin:0;font:600 15px/20px var(--font-mono);letter-spacing:-.01em}
+.spec dd small{display:block;font:var(--text-body-xs);color:var(--text-secondary);letter-spacing:0;margin-top:2px}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.hero h1{margin:0;font:var(--text-heading-2xl);letter-spacing:-.02em;text-wrap:balance}
+.hero h1 span{display:block;font:500 16px/24px var(--font-mono);color:var(--text-secondary);letter-spacing:0;margin-bottom:4px}
+.lead{margin:0;font:var(--text-body-md);color:var(--text-secondary);max-width:52ch}
+.buy{display:flex;flex-direction:column;gap:12px;padding:20px;border-radius:var(--radius-md);background:var(--bg-default);box-shadow:var(--shadow-md);border-bottom:2px solid var(--border-brand)}
+.buy__row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.buy__label{font:var(--text-body-sm);color:var(--text-secondary)}
+.buy .nsl-price{color:var(--secondary-500)}
+.buy__note{margin:0;font:var(--text-body-xs);color:var(--text-secondary)}
+.buy__cta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px}
+.buy__cta .nsl-btn:first-child{width:100%;justify-content:center}
+.trust{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:10px 16px;padding:0 4px !important;margin:0;padding:0;list-style:none;font:var(--text-body-sm)}
+.trust li{display:flex;align-items:center;gap:8px}
+.trust svg{flex:none;color:var(--brand-default)}
+.rating{display:flex;align-items:center;gap:8px;white-space:nowrap;font:var(--text-body-sm);color:var(--text-secondary)}
+.rating b{font:700 16px/20px var(--font-mono);color:var(--text-primary)}
+
+/* ---------- Cage picker: the bridge between the first screen and the list ---------- */
+.pick{margin-top:32px;display:flex;flex-direction:column;gap:12px}
+.pick__head{display:flex;align-items:baseline;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.pick__head h2{margin:0;font:var(--text-heading-md);letter-spacing:-.01em}
+.pick__head h2 b{color:var(--brand-default)}
+.pick__head p{margin:4px 0 0;font:var(--text-body-sm);color:var(--text-secondary)}
+.groups{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter)}
+.grp{position:relative;isolation:isolate;display:grid;grid-template-rows:auto auto 1fr auto;gap:6px;text-align:left;padding:16px;border:1px solid var(--border-default);border-radius:var(--radius-md);background:var(--bg-default);color:var(--text-primary);font:inherit;cursor:pointer;transition:transform .22s cubic-bezier(0,0,.2,1),box-shadow .22s,border-color .2s}
+.grp:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);border-color:var(--border-brand-subtle)}
+.grp.is-on{border-color:var(--border-brand);box-shadow:inset 0 0 0 1px var(--border-brand)}
+.grp__t{font:600 16px/20px var(--font-mono)}
+.grp__bays{font:var(--text-body-sm);color:var(--text-secondary)}
+.grp svg.bays{width:100%;height:auto;max-height:64px;margin:6px 0 2px}
+.grp__foot{display:flex;align-items:center;justify-content:space-between;gap:8px;font:var(--text-body-xs);color:var(--text-secondary)}
+.grp__foot b{font:700 15px/20px var(--font-mono);color:var(--secondary-500)}
+.grp__foot i{font-style:normal;font:var(--text-mono-xs);color:var(--text-secondary)}
+@media (prefers-reduced-motion:reduce){.grp,.photo img{transition:none}.grp:hover{transform:none}}
+
+/* ---------- Local nav (appears after the hero) ---------- */
+.lnav{position:fixed;left:0;right:0;top:var(--hdr-h,72px);z-index:25;background:color-mix(in srgb,var(--bg-default) 94%,transparent);backdrop-filter:saturate(1.4) blur(12px);-webkit-backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid var(--border-default);box-shadow:0 6px 16px rgba(16,24,40,.06);transform:translateY(-110%);opacity:0;pointer-events:none;transition:transform .28s cubic-bezier(.2,0,0,1),opacity .2s}
+.lnav.is-on{transform:none;opacity:1;pointer-events:auto}
+.lnav__in{display:flex;align-items:center;gap:24px;height:56px}
+.lnav__name{font:700 14px/20px var(--font-mono);white-space:nowrap}
+.lnav__list{display:flex;gap:4px;margin:0;padding:0;list-style:none;overflow-x:auto;scrollbar-width:none;height:100%;flex:1;min-width:0}
+.lnav__list a{position:relative;display:flex;align-items:center;gap:6px;height:100%;padding:0 12px;font:400 14px/20px var(--font-mono);color:var(--text-secondary);text-decoration:none;white-space:nowrap}
+.lnav__list a:hover{color:var(--text-primary)}
+.lnav__list a.is-active{color:var(--brand-default);font-weight:700}
+.lnav__list a.is-active::after{content:"";position:absolute;left:12px;right:12px;bottom:0;height:3px;border-radius:3px 3px 0 0;background:var(--brand-default)}
+.lnav__price{display:flex;align-items:baseline;gap:6px;font:var(--text-body-sm);color:var(--text-secondary);white-space:nowrap}
+.lnav__price b{font:700 16px/20px var(--font-mono);color:var(--secondary-500)}
+@media (prefers-reduced-motion:reduce){.lnav{transition:none}}
+
+/* ---------- Sections ---------- */
+.sec{padding-top:64px;scroll-margin-top:calc(var(--hdr-h,72px) + 72px)}
+.sec h2.t{margin:0;font:var(--text-heading-xl);letter-spacing:-.01em}
+.sec__head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 32px;margin-bottom:24px}
+.sec__head p{margin:8px 0 0;font:var(--text-body-md);color:var(--text-secondary);max-width:62ch}
+.toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 24px;padding:12px 0;border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default);margin-bottom:24px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.count{font:var(--text-body-sm);color:var(--text-secondary)}
+.count b{font:700 14px/20px var(--font-mono);color:var(--text-primary)}
+
+/* Chassis row */
+.list{display:flex;flex-direction:column;gap:16px}
+.group-h{display:flex;align-items:center;gap:12px;margin:24px 0 0;font:700 14px/20px var(--font-mono);color:var(--text-secondary)}
+.group-h::after{content:"";flex:1;height:1px;background:var(--border-default)}
+.group-h:first-child{margin-top:0}
+.cage{container-type:inline-size;position:relative;isolation:isolate;scroll-margin-top:calc(var(--hdr-h,72px) + 80px);padding:20px 24px;border-radius:var(--radius-md);background:var(--bg-default);box-shadow:var(--shadow-md);transition:transform .22s cubic-bezier(0,0,.2,1),box-shadow .22s}
+.cage:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg)}
+
+.cage.is-flash{animation:flash 1.4s ease-out}
+@keyframes flash{0%,30%{box-shadow:0 0 0 3px var(--border-brand),var(--shadow-lg)}100%{box-shadow:var(--shadow-md)}}
+.cage__in{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr) 200px;gap:16px 32px;align-items:center}
+.cage__art{display:flex;flex-direction:column;gap:8px}
+.cage__art svg.bays{width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.cage__legend{display:flex;gap:12px;font:var(--text-mono-xs);color:var(--text-secondary)}
+.cage__legend span{display:inline-flex;align-items:center;gap:6px}
+.cage__legend i{width:10px;height:10px;border-radius:2px;background:var(--bay-sas)}
+.cage__legend i.n{background:var(--bay-nvme)}
+.cage__legend i.l{background:var(--bay-lff)}
+.cage__body{display:flex;flex-direction:column;gap:10px;min-width:0}
+.cage__badges{display:flex;gap:8px;flex-wrap:wrap;min-height:0}
+.cage__t{margin:0;font:600 20px/24px var(--font-mono);letter-spacing:-.01em}
+.cage__t a{color:inherit;text-decoration:none}.cage__t a:hover{color:var(--brand-default)}
+.cage__bays{margin:0;font:var(--text-body-md);color:var(--text-primary)}
+.cage__bays span{display:block}
+.cage__suit{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.cage__suit em{font-style:normal;font:700 12px/16px var(--font-mono);color:var(--text-secondary);margin-right:4px}
+.cage__buy{display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:right}
+.cage__price{display:flex;flex-direction:column;align-items:flex-end;color:var(--secondary-500)}
+.cage__price small{font:var(--text-body-sm);color:var(--text-secondary)}
+.cage__price b{font:700 28px/32px var(--font-mono);letter-spacing:-.02em;white-space:nowrap}
+.cage__price s{font:400 16px/20px var(--font-mono);color:var(--neutral-400)}
+.cage__req{font:var(--text-body-sm);color:var(--text-secondary)}
+.cage__buy .nsl-btn{width:100%;justify-content:center}
+/* Row actions (Configure, Request a quote): primary-subtle at rest, ghost primary when the card or table row is hovered, filled primary on the button itself (as DS ProductCard) */
+.cage:hover .nsl-btn--primary-subtle:not(:hover),.t2 tbody tr:hover .nsl-btn--primary-subtle:not(:hover){border-color:var(--brand-default)}
+@container (max-width:860px){.cage__in{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.cage__art{grid-row:1 / span 2}.cage__buy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.cage__price{align-items:flex-start}}
+@container (max-width:560px){.cage__in{grid-template-columns:minmax(0,1fr)}.cage__art{grid-row:auto}.cage__buy{grid-column:auto;flex-direction:column;align-items:stretch}.cage__price{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){.cage,.cage__art svg{transition:none}.cage:hover{transform:none}.cage.is-flash{animation:none}}
+/* Compare table = Dell Pillar t2 anatomy */
+.cmp{position:relative}
+.t2 tbody th{font-weight:400}
+.t2 td,.t2 tbody th{vertical-align:middle}
+.t2 .mname{font:var(--text-heading-xs);font-family:var(--font-mono);white-space:nowrap}
+.t2 .meta{display:block;margin-top:4px;font:var(--text-mono-xs);color:var(--text-secondary);white-space:nowrap}
+.t2 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.t2 .bayscell{display:flex;align-items:center;gap:12px}
+.t2 .bayscell svg.bays{flex:none;width:auto;height:22px}
+.t2 .dash{color:var(--text-secondary)}
+.t2 .num-r{text-align:right;white-space:nowrap}
+.t2 .pr{display:inline-flex;flex-direction:column;align-items:flex-end}
+.t2 .pr b{font:700 16px/20px var(--font-mono);letter-spacing:-.01em;color:var(--secondary-500)}
+.t2 .pr s{font:400 13px/16px var(--font-mono);color:var(--neutral-400)}
+.t2 .act{text-align:right;white-space:nowrap;width:1%}
+.t2 tbody tr{transition:background .12s}
+.t2 tbody tr:hover{background:var(--bg-subtle)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:16px;font:var(--text-body-xs);color:var(--text-secondary)}
+.legend>span:last-child{margin-left:auto}
+@media (max-width:1279px){
+  .cmp{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .t2{min-width:880px}
+  .t2 tbody th[scope="row"],.t2 thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg-default);box-shadow:1px 0 0 var(--border-default)}
+}
+@media (max-width:719px){
+  .cmp{overflow:visible}
+  .t2{min-width:0;display:block}
+  .t2 thead{display:none}
+  .t2 tbody{display:flex;flex-direction:column;gap:16px}
+  .t2 tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:16px;gap:12px}
+  .t2 tbody tr:hover{background:none}
+  .t2 tbody th[scope="row"]{position:static;box-shadow:none;padding:0;border:0}
+  .t2 td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:0;border:0;text-align:left;align-items:center}
+  .t2 td[data-label]::before{content:attr(data-label);font:var(--text-label-sm);color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+  .t2 .pr{align-items:flex-start;flex-direction:row;gap:8px;align-items:baseline}
+  .t2 .bayscell{flex-wrap:wrap}
+  .t2 td.num-r{text-align:left}
+  .t2 td.act{display:block;width:auto}
+  .t2 td.act .nsl-btn{width:100%;justify-content:center}
+  .legend>span:last-child{margin-left:0}
+}
+
+/* Help block after the list */
+.help{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:center;margin-top:32px;padding:28px 32px;border-radius:var(--radius-md);background:var(--bg-subtle)}
+.help h3{margin:0 0 6px;font:var(--text-heading-md)}
+.help p{margin:0;font:var(--text-body-md);color:var(--text-secondary);max-width:60ch}
+.help__btns{display:flex;gap:12px;flex-wrap:wrap}
+.help__note{grid-column:1 / -1;font:var(--text-body-xs);color:var(--text-secondary);margin-top:-8px}
+
+/* Tech specs */
+.band{background:var(--bg-subtle);margin-top:80px;padding-bottom:80px;border-top:1px solid var(--border-default)}
+.band .sec{padding-top:64px}
+.ts{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px var(--gutter)}
+.ts__about{grid-column:span 4;display:flex;flex-direction:column;gap:16px}
+.ts__about p{margin:0;font:var(--text-body-md);color:var(--text-secondary)}
+.ts__about h3{margin:0;font:var(--text-heading-sm)}
+.ts__dl{grid-column:span 8;padding:8px 24px;border-radius:var(--radius-md);background:var(--bg-default);box-shadow:var(--shadow-sm)}
+.ts__dl .nsl-dl dd{white-space:pre-line}
+/* Reviews */
+.revs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter)}
+.revs .nsl-review{height:100%}
+.revs__score{display:flex;align-items:center;gap:12px}
+.revs__score b{font:700 32px/40px var(--font-mono)}
+.foot-gap{height:80px}
+
+/* ---------- Tablet ---------- */
+@media (max-width:1279px){
+  .revs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ts__about,.ts__dl{grid-column:1 / -1}
+}
+@media (max-width:1023px){
+  .groups{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero{grid-template-columns:minmax(0,1fr);row-gap:16px}
+  .hero__media,.hero__info{display:contents}
+  .info-top{order:1}.hero h1{order:2}.photo{order:3}.lead{order:4}.buy{order:5}.specs{order:6}.trust--l{order:7}
+  .lnav__in{height:48px}
+  .lnav{top:48px}
+  .lnav__name{display:none}
+}
+/* ---------- Mobile ---------- */
+@media (max-width:719px){
+  .hero{row-gap:16px;padding-top:8px}
+  .hero h1{font:var(--text-heading-lg)}
+  .hero h1 span{font:500 14px/20px var(--font-mono)}
+  .lead{font:var(--text-body-sm)}
+  .photo{aspect-ratio:3.4}
+  .specs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec{padding:10px 12px}
+  .spec dd{font-size:14px}
+  .buy{padding:16px}
+  .buy__cta{grid-template-columns:minmax(0,1fr)}
+  .buy__cta .nsl-btn{width:100%;justify-content:center}
+  .trust{font:var(--text-body-xs);grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pick{margin-top:24px}
+  .pick__head h2{font:var(--text-heading-sm)}
+  .groups{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--cm));padding:4px var(--cm) 12px;scrollbar-width:none}
+  .grp{flex:0 0 76%;scroll-snap-align:start}
+  .sec{padding-top:48px}
+  .sec h2.t{font:var(--text-heading-lg)}
+  .toolbar{position:sticky;top:96px;z-index:5;background:var(--bg-default);margin-inline:calc(-1 * var(--cm));padding:10px var(--cm)}
+  .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-4px calc(-1 * var(--cm));padding:4px var(--cm);width:calc(100% + 2 * var(--cm))}
+  .chips>*{flex:none}
+  .tools{width:100%;justify-content:space-between}
+  .cage{padding:16px}
+  .help{grid-template-columns:minmax(0,1fr);padding:20px}
+  .help__btns .nsl-btn{width:100%;justify-content:center}
+  .revs{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 calc(-1 * var(--cm));padding:4px var(--cm) 12px;scrollbar-width:none}
+  .revs>*{flex:0 0 84%;scroll-snap-align:start}
+  .band{margin-top:56px;padding-bottom:48px}
+  .ts__dl{padding:4px 16px}
+}
+/* First screen with more air (Lisa 12-07: variant Air A) */
+.hero{row-gap:32px;padding-top:24px}
+.hero__media{gap:24px}
+.photo{aspect-ratio:2.9}
+.photo img{width:78%}
+.hero__info{gap:18px;padding-top:8px}
+.pick{margin-top:56px;gap:16px}
+/* Cage cards: bay map at a mid size, so the strip can take 5–6 cards when more cage types appear (rear drives) */
+.grp{gap:4px;padding:14px 16px}
+.grp svg.bays{width:auto;height:26px;max-width:100%;margin:8px 0 6px;justify-self:start}
+.groups{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}
+/* Trust row: under the specs on small screens; from 1024 it sits under the price box */
+.trust--r{display:none}
+@media (min-width:1024px){.hero .trust--l{display:none}.hero .trust--r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:4px 20px 0 !important}}
+/* Hero gallery: taller stage with air, swipe/scroll-snap, arrows on hover.
+   Two ways to show how many photos there are (switch in the review shell): thumbs (DS ProductGallery) or dots (DS MiniGallery). */
+.gal{display:flex;flex-direction:column;gap:12px}
+.gal__stage{position:relative}
+.gal__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:var(--radius-md)}
+.gal__track::-webkit-scrollbar{display:none}
+.gal__track:focus-visible{outline:2px solid var(--brand-default);outline-offset:2px}
+.gal__slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;aspect-ratio:2.35;display:flex;padding:6% 8%;box-sizing:border-box}
+.gal__slide img{display:block;width:100%;height:100%;min-width:0;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(16,24,40,.16));transition:transform .5s cubic-bezier(.2,0,0,1);user-select:none}
+.gal__stage:hover .gal__slide img{transform:scale(1.02)}
+.gal__nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--bg-default);color:var(--text-primary);box-shadow:var(--shadow-sm);cursor:pointer;opacity:0;transition:opacity .2s,color .12s}
+.gal__nav--prev{left:8px}.gal__nav--next{right:8px}
+.gal__stage:hover .gal__nav,.gal__nav:focus-visible{opacity:1}
+.gal__nav:hover{color:var(--brand-default)}
+.gal__nav:focus-visible,.gal__dot:focus-visible,.gal__thumb:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+/* thumbs: DS ProductGallery thumb, no captions, white instead of bg-subtle (no grey under photos) */
+.gal__thumbs{display:flex;gap:8px;justify-content:center}
+.gal__thumb{flex:none;width:72px;height:48px;padding:4px;display:grid;place-items:center;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-default);cursor:pointer;transition:border-color .12s}
+.gal__thumb img{width:100%;height:100%;object-fit:contain}
+.gal__thumb:hover{border-color:var(--control-border-hover,var(--brand-default))}
+.gal__thumb.is-on{border:2px solid var(--brand-default);padding:3px}
+/* dots: DS MiniGallery dots (6px, active 16px pill in brand), always visible here, inside the stage's bottom padding */
+.gal__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
+.gal__dot{width:6px;height:6px;padding:0;border:0;border-radius:var(--radius-full);background:var(--neutral-300);cursor:pointer;transition:width .15s,background .15s}
+.gal__dot.is-on{width:16px;background:var(--brand-default)}
+.gal__dot:hover:not(.is-on){background:var(--neutral-400)}
+html[data-gal="dots"] .gal__thumbs{display:none}
+html:not([data-gal="dots"]) .gal__dots{display:none}
+@media (hover:none){.gal__nav{display:none}}
+@media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}}
+@media (prefers-reduced-motion:reduce){.gal__slide img,.gal__dot{transition:none}}
+/* Phones: compact cage cards, two fit with ~1/5 of the third peeking (Lisa 12-07) */
+@media (max-width:719px){
+  .groups{gap:8px}
+  .grp{flex:0 0 calc((100vw - var(--cm) - 16px) / 2.2);padding:12px;gap:2px}
+  .grp__t{font:600 14px/18px var(--font-mono)}
+  .grp__bays{font:var(--text-body-xs)}
+  .grp svg.bays{height:20px;margin:6px 0 4px}
+  .grp__foot{flex-wrap:wrap;gap:0 6px}
+  .grp__foot b{font:700 14px/18px var(--font-mono)}
+}
+/* Chassis image variants */
+.cage__art{position:relative}
+.cage__photo{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
+.cage:hover .cage__photo{transform:scale(1.04)}
+.cage:hover .cage__art svg{transform:none}
+.art-a{gap:10px}
+/* Status badges in the card's top-left corner, above the photo (Lisa 12-07: same place as on the site's product cards) */
+/* List view: badges above the name (Lisa 12-07). Grid view and phones (stacked card): top-left above the photo */
+.art-a__ph{position:relative;display:flex;flex-direction:column;gap:10px}
+.art-a__ph .cage__badges{min-height:24px}
+.art-a__img{overflow:hidden;border-radius:var(--radius-sm)}
+.art-a__img .cage__photo{position:relative}
+.cage__badges--art{display:none !important}
+.list.is-grid .cage__badges--art{display:flex !important}
+.list.is-grid .cage__badges--body{display:none}
+
+/* Grid: "Suitable for" sits at the bottom of the text block, so it starts at the same height in every card of a row */
+.list.is-grid .cage__body{align-self:stretch}
+.list.is-grid .cage__suit{margin-top:auto;min-height:44px;align-content:flex-start}
+@media (max-width:719px){
+  .cage__badges--art{display:flex !important}.cage__badges--body{display:none}
+  .cage__badges--art:empty{display:none !important}
+}
+.art-a__map{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default)}
+.art-a__map svg.bays{flex:none;width:120px}
+.art-a__map .cage__legend{flex-wrap:wrap;gap:4px 10px}
+@media (prefers-reduced-motion:reduce){.cage__photo{transition:none}.cage:hover .cage__photo{transform:none}}
+/* Grid view: the same chassis card, narrow container switches it to the stacked layout */
+.list.is-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);align-items:stretch}
+.list.is-grid .group-h{grid-column:1 / -1}
+.list.is-grid .cage{height:100%;box-sizing:border-box}.list.is-grid .cage__in{height:100%;grid-template-rows:auto 1fr auto;align-items:start}.list.is-grid .cage__buy{align-self:end}
+@media (min-width:1680px){.list.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:1279px){.list.is-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:719px){.list.is-grid{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="vendor/react.production.min.js"></script>
+<script src="vendor/react-dom.production.min.js"></script>
+<script src="ds/nsl/components/bundle.js"></script>
+<script>
+(function () {
+  const h = React.createElement, N = NSL;
+  const money = (v) => '$' + v.toLocaleString('en-US');
+
+  // ---------- Data: newserverlife.com/server-models/dell-poweredge-r760/, read 2026-12-06 ----------
+  // bays: [count, kind] per backplane, kind s = 2.5" SAS/SATA, u = 2.5" universal SAS/SATA/NVMe, n = NVMe, l = 3.5" LFF
+  const SUIT = ['CCTV Storage', 'Database', 'File and Archive', 'VDI and RDP', 'Virtualization'];
+  const CAGES = [
+    { id: '16sff', name: '16SFF', grp: 'sas', bays: [[8, 's'], [8, 's'], [8, 'x']], lines: ['16 × 2.5" SAS / SATA / SSD'], price: 7299, old: 7599, badges: ['in-stock', 'hot'], suit: SUIT },
+    { id: '24sff', name: '24SFF', grp: 'sas', bays: [[8, 's'], [8, 's'], [8, 's']], lines: ['24 × 2.5" SAS / SATA / SSD'], price: 8100, badges: [], suit: ['Database', 'File and Archive', 'GPU', 'VDI and RDP', 'Virtualization'] },
+    { id: '8sff-nvme', name: '8SFF NVMe', grp: 'nvme', bays: [[8, 'u'], [8, 'x'], [8, 'x']], lines: ['8 × 2.5" SAS / SATA / NVMe'], price: 7799, badges: ['in-stock'], suit: SUIT },
+    { id: '8nvme-perc', name: '8NVMe w/PERC', grp: 'nvme', bays: [[8, 'n'], [8, 'x'], [8, 'x']], lines: ['8 × NVMe behind a PERC controller'], price: 7799, badges: ['in-stock'], suit: SUIT },
+    { id: '24nvme', name: '24SFF NVMe', grp: 'nvme', bays: [[8, 'n'], [8, 'n'], [8, 'n']], lines: ['24 × 2.5" NVMe'], price: 8999, badges: [], suit: SUIT },
+    { id: '12lff', name: '12LFF', grp: 'lff', lff: true, lines: ['12 × 3.5" SAS / SATA'], req: true, suit: SUIT },
+    { id: '16sff-8nvme', name: '16SFF (8x NVMe)', grp: 'mix', bays: [[8, 's'], [8, 'n'], [8, 'x']], lines: ['8 × 2.5" SAS / SATA / SSD', '8 × 2.5" NVMe'], req: true, suit: SUIT },
+    { id: '16nvme', name: '16NVMe', grp: 'nvme', bays: [[8, 'n'], [8, 'n'], [8, 'x']], lines: ['16 × 2.5" NVMe'], req: true, suit: SUIT },
+    { id: '24sff-4nvme', name: '24SFF (4x NVMe)', grp: 'mix', bays: [[8, 's'], [8, 's'], [4, 's', 4]], lines: ['20 × 2.5" SAS / SATA / SSD', '4 × 2.5" NVMe'], req: true, suit: SUIT },
+    { id: '24sff-8nvme', name: '24SFF (8x NVMe)', grp: 'mix', bays: [[8, 's'], [8, 's'], [8, 'n']], lines: ['16 × 2.5" SAS / SATA / SSD', '8 × 2.5" NVMe'], req: true, suit: SUIT }
+  ];
+  const GROUPS = [
+    { id: 'sas', t: '2.5" SAS / SATA', bays: '16 or 24 bays', demo: '24sff', note: 'Most drives per U, the usual pick' },
+    { id: 'nvme', t: 'All NVMe', bays: '8, 16 or 24 bays', demo: '24nvme', note: 'Fastest storage, databases and VDI' },
+    { id: 'mix', t: 'Mixed SAS + NVMe', bays: '16 or 24 bays, 4–8 NVMe', demo: '24sff-8nvme', note: 'Capacity plus a fast tier' },
+    { id: 'lff', t: '3.5" LFF', bays: '12 bays', demo: '12lff', note: 'Most TB per drive, archives and CCTV' }
+  ];
+  // Site photo per chassis (front 3/4 view, bezel off); the site reuses one photo per bay layout
+  const PHOTO = { '16sff': '16sff', '24sff': '24sff', '8sff-nvme': '8sff', '8nvme-perc': '8sff', '24nvme': '24sff', '12lff': '12lff', '16sff-8nvme': '16sff', '16nvme': '16sff', '24sff-4nvme': '24sff', '24sff-8nvme': '24sff' };
+  GROUPS.forEach((g) => { g.items = CAGES.filter((c) => c.grp === g.id); const p = g.items.filter((c) => !c.req).map((c) => c.price); g.from = p.length ? Math.min.apply(null, p) : null; });
+  const MIN = Math.min.apply(null, CAGES.filter((c) => !c.req).map((c) => c.price));
+  const IN_STOCK = CAGES.filter((c) => c.badges && c.badges.includes('in-stock')).length;
+
+  // ---------- Front bay drawing (2U face, bays coloured by interface) ----------
+  const BAY = { s: 'var(--bay-sas)', u: 'var(--bay-sas)', n: 'var(--bay-nvme)', l: 'var(--bay-lff)', x: 'var(--bay-blank)' };
+  function Bays(p) {
+    const c = p.cage, W = 320, H = 64, ear = 22, x0 = ear + 4, w = W - 2 * x0;
+    const parts = [h('rect', { key: 'b', x: 0.5, y: 0.5, width: W - 1, height: H - 1, rx: 4, fill: 'var(--bay-face)', stroke: 'var(--bay-edge)' }),
+      h('rect', { key: 'el', x: 3, y: 4, width: ear - 6, height: H - 8, rx: 2, fill: 'var(--bay-ear)' }),
+      h('rect', { key: 'er', x: W - ear + 3, y: 4, width: ear - 6, height: H - 8, rx: 2, fill: 'var(--bay-ear)' }),
+      h('circle', { key: 'pw', cx: W - ear / 2, cy: 14, r: 3, fill: 'var(--bay-led)' })];
+    if (c.lff) {
+      const cw = (w - 3 * 3) / 4, rh = (H - 8 - 2 * 2) / 3;
+      for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) parts.push(h('rect', { key: 'l' + r + k, x: x0 + k * (cw + 3), y: 4 + r * (rh + 2), width: cw, height: rh, rx: 1.5, fill: BAY.l }));
+    } else {
+      const gw = (w - 2 * 4) / 3, sw = (gw - 7 * 1.5) / 8;
+      c.bays.forEach((g, gi) => {
+        for (let k = 0; k < 8; k++) {
+          const kind = g[2] !== undefined ? (k < g[2] ? 'n' : g[1]) : g[1];
+          parts.push(h('rect', { key: gi + '-' + k, x: x0 + gi * (gw + 4) + k * (sw + 1.5), y: 4, width: sw, height: H - 8, rx: 1, fill: BAY[kind] }));
+        }
+      });
+    }
+    return h('svg', { className: 'bays', viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': 'Front view: ' + c.lines.join(', ') }, parts);
+  }
+  const bayCss = document.createElement('style');
+  bayCss.textContent = ':root{--bay-face:#2b3240;--bay-edge:#1a1f29;--bay-ear:#3a4252;--bay-sas:#8e98aa;--bay-nvme:#4f9be8;--bay-lff:#a6aebd;--bay-blank:#454d5c;--bay-led:#4ade80}';
+  document.head.appendChild(bayCss);
+
+  // ---------- Hero ----------
+  const SPECS = [
+    ['ph-cpu', 'Processors', '2× Intel Xeon', '4th / 5th Gen, up to 64 cores'],
+    ['ph-memory', 'Memory', 'Up to 8 TB DDR5', '32 DIMM, 5600 MHz'],
+    ['ph-drives', 'Drive bays', 'Up to 24 × 2.5"', 'or 12 × 3.5", NVMe options'],
+    ['ph-db', 'RAID', 'PERC H965i / H755', 'H355, HBA355i, HBA465i'],
+    ['layers', 'Expansion', '8 PCIe slots', 'PCIe Gen5'],
+    ['activity', 'Management', 'iDRAC9', 'Lifecycle Controller']
+  ];
+  const TRUST = [['shield', 'Warranty, fully tested'], ['truck', 'Free shipping US & CA'], ['message-square', 'Expert support'], ['settings', 'Custom builds']];
+
+  const Trust = (p) => h('ul', { className: 'trust trust--' + p.side }, TRUST.map((t) => h('li', { key: t[1] }, h(N.Icon, { name: t[0], size: 18 }), t[1])));
+  /* Hero gallery (Lisa 12-07: more air around the photo + look at the model from different sides).
+     Photos: front from the model page, 3/4 and rear from the R760 24SFF configurator page on newserverlife.com. */
+  const SHOTS = [
+    { src: 'assets/r760-front.webp', label: 'Front', alt: 'Dell PowerEdge R760, front view with bezel' },
+    { src: 'assets/r760-angle.webp', label: '3/4 view', alt: 'Dell PowerEdge R760 24 SFF, three-quarter front view without bezel' },
+    { src: 'assets/r760-rear.webp', label: 'Rear', alt: 'Dell PowerEdge R760, rear view: PCIe risers, network ports, iDRAC, two PSUs' }
+  ];
+  function Gallery() {
+    const [i, setI] = React.useState(0);
+    const track = React.useRef(null);
+    const go = (n) => { const k = (n + SHOTS.length) % SHOTS.length; setI(k); const t = track.current; if (t) t.scrollTo({ left: k * t.clientWidth, behavior: 'smooth' }); };
+    const onScroll = (e) => { const t = e.currentTarget; const k = Math.round(t.scrollLeft / t.clientWidth); if (k !== i) setI(k); };
+    const onKey = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } };
+    return h('div', { className: 'gal', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Photos of the Dell PowerEdge R760', onKeyDown: onKey },
+      h('div', { className: 'gal__stage' },
+        h('div', { className: 'gal__track', ref: track, onScroll, tabIndex: 0 },
+          SHOTS.map((s, k) => h('figure', { key: s.src, className: 'gal__slide', 'aria-roledescription': 'slide', 'aria-label': (k + 1) + ' of ' + SHOTS.length + ': ' + s.label, 'aria-hidden': k !== i },
+            h('img', { src: s.src, alt: s.alt, loading: k ? 'lazy' : 'eager', draggable: false })))),
+        h('button', { type: 'button', className: 'gal__nav gal__nav--prev', 'aria-label': 'Previous photo', onClick: () => go(i - 1) }, h(N.Icon, { name: 'chevron-left', size: 20 })),
+        h('button', { type: 'button', className: 'gal__nav gal__nav--next', 'aria-label': 'Next photo', onClick: () => go(i + 1) }, h(N.Icon, { name: 'chevron-right', size: 20 })),
+        h('div', { className: 'gal__dots', role: 'tablist', 'aria-label': 'Choose a photo' },
+          SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__dot' + (k === i ? ' is-on' : ''), onClick: () => go(k) })))),
+      h('div', { className: 'gal__thumbs', role: 'tablist', 'aria-label': 'Choose a photo' },
+        SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__thumb' + (k === i ? ' is-on' : ''), onClick: () => go(k) },
+          h('img', { src: s.src, alt: '' })))));
+  }
+
+  function Hero(p) {
+    return h('section', { className: 'hero', id: 'overview', 'aria-labelledby': 'h1' },
+      h('div', { className: 'hero__media' },
+        h(Gallery, null),
+        h('dl', { className: 'specs' }, SPECS.map((s) => h('div', { key: s[1], className: 'spec' },
+          h(N.Icon, { name: s[0], size: 20 }), h('dt', null, s[1]), h('dd', null, s[2], h('small', null, s[3]))))),
+        h(Trust, { side: 'l' })),
+      h('div', { className: 'hero__info' },
+        h('div', { className: 'info-top' },
+          h('div', { className: 'tags' },
+            h(N.Tag, { size: 'sm', color: 'neutral' }, 'Refurbished'),
+            h(N.Tag, { size: 'sm', color: 'neutral' }, '16th Gen'),
+            h(N.Tag, { size: 'sm', color: 'neutral' }, '2U rack')),
+          h('div', { className: 'rating' }, h('b', null, '4.9'), h(N.StarRating, { value: 5, size: 14 }),
+            h('a', { className: 'alink', href: '#reviews', onClick: (e) => { e.preventDefault(); p.go('reviews'); } }, 'Google reviews', h(N.Icon, { name: 'arrow-right', size: 16 })))),
+        h('h1', { id: 'h1' }, 'Dell PowerEdge R760'),
+        h('p', { className: 'lead' }, 'Dual-socket 2U server for virtualization, databases and AI. Pick one of 10 drive cages, then add CPUs, memory and drives in the configurator.'),
+        h('div', { className: 'buy' },
+          h('div', { className: 'buy__row' },
+            h('div', null,
+              h('div', { className: 'buy__label' }, 'Chassis from'),
+              h(N.Price, { size: 'xl', value: MIN, oldValue: 7599, prefix: '' })),
+            h(N.ProductBadge, { type: 'in-stock' }, IN_STOCK + ' IN STOCK')),
+          h('p', { className: 'buy__note' }, 'Price of the chassis only. CPU, memory and drives are added in the configurator. ',
+            h(N.Tooltip, { content: 'Every R760 is built to order: you start from a chassis with its drive cage, then choose CPUs, RAM, drives, RAID and power supplies. The total updates as you go.' },
+              h('button', { type: 'button', className: 'plink' }, 'How pricing works'))),
+          h('div', { className: 'buy__cta' },
+            h(N.Button, { variant: 'primary', size: 'lg', iconRight: 'chevron-down', onClick: () => p.go('chassis') }, 'Choose from ' + CAGES.length + ' chassis'),
+            h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'message-square' }, 'Chat'))),
+        h(Trust, { side: 'r' })));
+  }
+
+  function Picker(p) {
+    return h('section', { className: 'pick', 'aria-labelledby': 'pick-h' },
+      h('div', { className: 'pick__head' },
+        h('div', null,
+          h('h2', { id: 'pick-h' }, 'Pick a drive cage · ', h('b', null, CAGES.length + ' chassis'), ' below'),
+          h('p', null, 'The cage sets how many drives fit and which interface they use. Everything else is the same R760.')),
+        h('button', { type: 'button', className: 'alink alink--down', onClick: () => p.pick('all') }, 'See all ' + CAGES.length, h(N.Icon, { name: 'chevron-down', size: 16 }))),
+      h('div', { className: 'groups' }, GROUPS.map((g) => {
+        const demo = CAGES.find((c) => c.id === g.demo);
+        return h('button', { key: g.id, type: 'button', className: 'grp' + (p.filter === g.id ? ' is-on' : ''), onClick: () => p.pick(g.id) },
+          h('span', { className: 'grp__t' }, g.t),
+          h('span', { className: 'grp__bays' }, g.bays),
+          h(Bays, { cage: demo }),
+          h('span', { className: 'grp__foot' },
+            g.from ? h('span', null, 'from ', h('b', null, money(g.from))) : h('span', null, 'On request'),
+            h('i', null, g.items.length + (g.items.length === 1 ? ' chassis' : ' chassis'))));
+      })));
+  }
+
+  // ---------- Chassis list ----------
+  function Legend(p) {
+    const c = p.c, hasN = c.bays && c.bays.some((g) => g[1] === 'n' || g[2]);
+    return h('div', { className: 'cage__legend' },
+      c.lff ? h('span', null, h('i', { className: 'l' }), '3.5" SAS / SATA') : c.bays.some((g) => g[1] === 's' || g[1] === 'u') && h('span', null, h('i'), c.bays.some((g) => g[1] === 'u') ? '2.5" SAS / SATA / NVMe' : '2.5" SAS / SATA'),
+      hasN && h('span', null, h('i', { className: 'n' }), 'NVMe'));
+  }
+  // Chassis image: site photo, a small bay map with legend under it
+  function Art(p) {
+    const c = p.c;
+    const badges = c.req ? ['on-request'] : c.badges;
+    return h('div', { className: 'cage__art art-a' },
+      h('div', { className: 'art-a__ph' },
+        h('div', { className: 'cage__badges cage__badges--art' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
+        h('div', { className: 'art-a__img' }, h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' }))),
+      h('div', { className: 'art-a__map' }, h(Bays, { cage: c }), h(Legend, { c })));
+  }
+
+  function Cage(p) {
+    const c = p.c, title = 'Dell PowerEdge R760 ' + c.name;
+    return h('article', { className: 'cage', id: 'c-' + c.id },
+      h('div', { className: 'cage__in' },
+        h(Art, { c }),
+        h('div', { className: 'cage__body' },
+          (c.req || c.badges.length > 0) && h('div', { className: 'cage__badges cage__badges--body' }, (c.req ? ['on-request'] : c.badges).map((b) => h(N.ProductBadge, { key: b, type: b }))),
+          h('h3', { className: 'cage__t' }, h('a', { href: '#c-' + c.id }, title)),
+          h('p', { className: 'cage__bays' }, c.lines.map((l) => h('span', { key: l }, l + ', front'))),
+          h('div', { className: 'cage__suit' }, h('em', null, 'Suitable for'), c.suit.map((s) => h(N.Tag, { key: s, size: 'sm', color: 'neutral' }, s)))),
+        h('div', { className: 'cage__buy' },
+          c.req
+            ? h('div', { className: 'cage__price' }, h('small', null, 'Built on request'), h('span', { className: 'cage__req' }, 'Quote within 1 business day'))
+            : h('div', { className: 'cage__price' }, h('small', null, 'Chassis from'), h('b', null, money(c.price)), c.old && h('s', null, money(c.old))),
+          c.req
+            ? h(N.Button, { variant: 'primary-subtle', size: 'lg', iconLeft: 'mail' }, 'Request a quote')
+            : h(N.Button, { variant: 'primary-subtle', size: 'lg', iconLeft: 'nsl-gear' }, 'Configure'))));
+  }
+
+  /* Compare table: same anatomy as the Compare table on the Dell Pillar page (Lisa 12-07: one look for all compare tables).
+     Name link + mono meta line, differences as tags (NVMe = secondary outline), status badge, price, secondary row action. */
+  const cageTags = (c) => {
+    if (c.lff) return [['12 × 3.5" SAS / SATA', 0]];
+    const t = { s: 0, u: 0, n: 0 };
+    c.bays.forEach((g) => { if (g[1] !== 'x') { t[g[1]] += g[0]; if (g[2]) t.n += g[2]; } });
+    return [t.s && [t.s + ' × SAS / SATA', 0], t.u && [t.u + ' × SAS / SATA / NVMe', 1], t.n && [t.n + ' × NVMe', 1]].filter(Boolean);
+  };
+  // Chassis pages on newserverlife.com (links read from the live model page 2026-12-07)
+  const URL_SLUG = { '16sff': '16sff', '24sff': '24sff', '8sff-nvme': '8nvme', '8nvme-perc': '8nvme-w-perc', '24nvme': '24sff-nvme', '12lff': '12lff', '16sff-8nvme': '16sff-8x-nvme', '16nvme': '16nvme', '24sff-4nvme': '24sff-4x-nvme', '24sff-8nvme': '24sff-8x-nvme' };
+  const cageUrl = (c) => 'https://newserverlife.com/configure/dell-poweredge-r760-' + URL_SLUG[c.id] + '/';
+  function CompareTable(p) {
+    const cols = ['Chassis', 'Drive bays', 'Status', 'Chassis from'];
+    return h('div', null,
+      h('div', { className: 'cmp' }, h('table', { className: 'nsl-table t2' },
+        h('thead', null, h('tr', null, cols.map((c, k) => h('th', { key: c, scope: 'col', className: k === 3 ? 'num-r' : null }, c)), h('th', { scope: 'col' }, h('span', { className: 'vh' }, 'Action')))),
+        h('tbody', null, p.list.map((c) => {
+          const n = bayCount(c), badges = c.req ? ['on-request'] : c.badges;
+          return h('tr', { key: c.id },
+            h('th', { scope: 'row' },
+              h('span', { className: 'mname' }, h(N.Link, { href: cageUrl(c) }, 'R760 ' + c.name)),
+              h('span', { className: 'meta' }, (c.lff ? '3.5" LFF' : '2.5" SFF') + ' · ' + n + ' front bays')),
+            h('td', { 'data-label': 'Drive bays' },
+              h('div', { className: 'bayscell' },
+                h(Bays, { cage: c }),
+                h('div', { className: 'chips' }, cageTags(c).map((t) => h(N.Tag, { key: t[0], size: 'sm', variant: 'outline', color: t[1] ? 'secondary' : 'neutral' }, t[0]))))),
+            h('td', { 'data-label': 'Status' }, badges.length ? h('div', { className: 'chips' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))) : h('span', { className: 'dash' }, 'Configure online')),
+            h('td', { 'data-label': 'From', className: 'num-r' }, c.req ? h('span', { className: 'dash' }, 'Quote') : h('span', { className: 'pr' }, h('b', null, money(c.price)), c.old && h('s', null, money(c.old)))),
+            h('td', { className: 'act' }, c.req
+              ? h(N.Button, { variant: 'primary-subtle', size: 'md' }, 'Request a quote')
+              : h(N.Button, { variant: 'primary-subtle', size: 'md', href: cageUrl(c) }, 'Configure')));
+        })))),
+      h('div', { className: 'legend' }, h(N.Tag, { size: 'sm', variant: 'outline', color: 'secondary' }, 'NVMe'), h('span', null, 'NVMe-capable bays'), h('span', null, 'Prices are for the bare chassis; CPUs, memory and drives are added in the configurator.')));
+  }
+
+  const FILTERS = [{ id: 'all', t: 'All' }].concat(GROUPS.map((g) => ({ id: g.id, t: g.t })));
+  const SORTS = ['Recommended', 'Price: low to high', 'Most drive bays'];
+  const VIEWS = [{ label: 'Grid', value: 'grid', icon: 'grid' }, { label: 'List', value: 'list', icon: 'list' }];
+  const bayCount = (c) => c.lff ? 12 : c.bays.reduce((s, g) => s + (g[1] === 'x' ? 0 : 8), 0);
+
+  function Chassis(p) {
+    const [stock, setStock] = React.useState(false);
+    const [sort, setSort] = React.useState('Recommended');
+    const [view0, setView] = React.useState('list');
+    const [narrow, setNarrow] = React.useState(() => window.matchMedia('(max-width:719px)').matches);
+    React.useEffect(() => { const m = window.matchMedia('(max-width:719px)'); const f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+    /* Phones: cards only. The table turns into the same cards there, and grid = list in one column (Lisa 12-07) */
+    const view = narrow ? 'list' : view0;
+    let list = CAGES.filter((c) => (p.filter === 'all' || c.grp === p.filter) && (!stock || (c.badges && c.badges.includes('in-stock'))));
+    if (sort === 'Price: low to high') list = list.slice().sort((a, b) => (a.price || 1e9) - (b.price || 1e9));
+    if (sort === 'Most drive bays') list = list.slice().sort((a, b) => bayCount(b) - bayCount(a));
+    const ready = list.filter((c) => !c.req), req = list.filter((c) => c.req);
+    const n = (id) => id === 'all' ? CAGES.length : CAGES.filter((c) => c.grp === id).length;
+    return h('section', { className: 'sec', id: 'chassis', 'aria-labelledby': 'ch-h' },
+      h('div', { className: 'sec__head' },
+        h('div', null,
+          h('h2', { className: 't', id: 'ch-h' }, 'Choose your R760 chassis'),
+          h('p', null, 'All chassis share the same board, CPUs and memory. They differ in the front drive cage. Prices are for the bare chassis; the configurator adds the rest.'))),
+      h('div', { className: 'toolbar' },
+        h('div', { className: 'chips', role: 'group', 'aria-label': 'Drive cage type' }, FILTERS.map((f) => {
+          const on = p.filter === f.id;
+          return h(N.Tag, { key: f.id, size: 'lg', variant: 'subtle', color: 'neutral', selected: on, pressed: on, onClick: () => p.setFilter(f.id) }, f.t + ' · ' + n(f.id));
+        })),
+        h('div', { className: 'tools' },
+          h(N.Toggle, { size: 'sm', label: 'In stock only', checked: stock, onChange: setStock }),
+          !narrow && h('button', { type: 'button', className: 'plink count', onClick: () => setView(view === 'table' ? 'list' : 'table') }, view === 'table' ? 'Back to cards' : 'Compare in a table'),
+          !narrow && h(N.ButtonGroup, { size: 'sm', items: VIEWS, value: view, onChange: setView }))),
+      view !== 'table'
+        ? h('div', { className: 'list' + (view === 'grid' ? ' is-grid' : '') },
+            !list.length && h(N.EmptyState, { icon: 'server', title: 'No chassis in stock for this cage type', description: 'Turn off "In stock only" to see chassis we build on request.' }),
+            ready.length > 0 && h('div', { className: 'group-h' }, 'Configure online · ' + ready.length),
+            ready.map((c) => h(Cage, { key: c.id, c})),
+            req.length > 0 && h('div', { className: 'group-h' }, 'On request · ' + req.length),
+            req.map((c) => h(Cage, { key: c.id, c})))
+        : h(CompareTable, { list }),
+      h('div', { className: 'help' },
+        h('div', null,
+          h('h3', null, 'Not sure which cage fits your workload?'),
+          h('p', null, 'Tell us the drives, capacity and workload. An engineer suggests a chassis and sends a full build with a quote.')),
+        h('div', { className: 'help__btns' },
+          h(N.Button, { variant: 'secondary', size: 'lg', iconLeft: 'message-square' }, 'Ask a specialist'),
+          h(N.Button, { variant: 'secondary-subtle', size: 'lg', iconLeft: 'phone', href: 'tel:+17867558181' }, '+1 (786) 755-8181')),
+        h('span', { className: 'help__note' }, 'Mon–Fri, 8 am – 6 pm ET')));
+  }
+
+  // ---------- Tech specs ----------
+  const TS = [
+    ['Brand', 'Dell'], ['Product line', 'PowerEdge'], ['Product type', 'Rackmount server'], ['Form factor', '2U rack'],
+    ['Socket', 'LGA 4677'], ['Processor', 'Up to 2× 4th Gen Intel Xeon Scalable or Intel Xeon Max\nUp to 2× 5th Gen Intel Xeon Scalable'],
+    ['Chipset', 'Intel C741'], ['Memory', 'Up to 8 TB RDIMM 5600 MHz DDR5'], ['RAM slots', '32 DIMM slots'],
+    ['Embedded RAID', 'PERC H965i, PERC H755, PERC H755N, PERC H355, HBA355e, HBA355i, HBA465i\nExternal: H965e\nSoftware: S160'],
+    ['Remote management', 'iDRAC9 with Lifecycle Controller, Quick Sync 2 wireless module'],
+    ['IO slots', 'Up to 8 × PCIe slots'],
+    ['Ports', 'Front: 1 × iDRAC Direct (Micro-AB USB), 1 × USB 2.0, 1 × VGA\nRear: 1 × dedicated iDRAC Ethernet, 1 × USB 2.0, 1 × USB 3.0, 1 × VGA, 1 × Serial (optional)'],
+    ['Power supplies', 'Platinum: 800 W, 1400 W, 2400 W\nTitanium: 700 W, 1100 W, 1400 W, 1800 W, 2800 W, 3200 W'],
+    ['Fans', 'Up to 6 hot-plug fans'], ['Bezel', 'Optional LCD bezel or security bezel']
+  ];
+  function Specs() {
+    return h('div', { className: 'band' }, h('div', { className: 'wrap' },
+      h('section', { className: 'sec', id: 'specs', 'aria-labelledby': 'ts-h' },
+        h('div', { className: 'sec__head' }, h('h2', { className: 't', id: 'ts-h' }, 'Tech specs')),
+        h('div', { className: 'ts' },
+          h('div', { className: 'ts__about' },
+            h('h3', null, 'About the R760'),
+            h('p', null, 'The Dell PowerEdge R760 takes up to two Intel Xeon Scalable processors and 32 DDR5 DIMM slots. It is built for virtualization, databases and AI workloads, with scalable storage, PCIe Gen5 expansion and iDRAC9 management.'),
+            h('p', null, 'Every unit is refurbished and fully tested by NewServerLife, so you get enterprise reliability at a fraction of the original cost.')),
+          h('div', { className: 'ts__dl' }, h(N.DescriptionList, { divided: true, termWidth: 180, items: TS.map((r) => ({ term: r[0], description: r[1] })) }))))));
+  }
+
+  // ---------- Reviews (real, from the live page) ----------
+  const REVIEWS = [
+    ['Miles Morrison', '08/12/2026', 'Great communication with the seller. I had my server in about 5 days, and everything checked out fine. They did a full test on the server before shipping. And they packed it right, no issues with anything.'],
+    ['Caylon Travis', '07/25/2026', 'Super happy customer here — best website for custom config options and price details. Purchase arrived in excellent condition, stellar customer service, 10/10 would recommend.'],
+    ['Adam Gilman', '07/21/2026', 'Easy to configure a system from the website. My configuration didn’t work out after purchase, but they contacted me and upgraded me to a better system that worked. Shipping was prompt and great communication.'],
+    ['Walter Bernd', '08/10/2026', 'The items were better than described and I expected. These guys also shipped quickly!']
+  ];
+  function Reviews() {
+    return h('div', { className: 'wrap' }, h('section', { className: 'sec', id: 'reviews', 'aria-labelledby': 'rv-h' },
+      h('div', { className: 'sec__head' },
+        h('div', null, h('h2', { className: 't', id: 'rv-h' }, 'What our customers say'),
+          h('div', { className: 'revs__score', style: { marginTop: 8 } }, h('b', null, '4.9'), h(N.StarRating, { value: 5, size: 20 }), h('span', { className: 'count' }, 'Google rating'))),
+        h('a', { className: 'alink', href: '#' }, 'See all reviews', h(N.Icon, { name: 'arrow-right', size: 16 }))),
+      h('div', { className: 'revs' }, REVIEWS.map((r) => h(N.ReviewCard, { key: r[0], name: r[0], date: r[1], rating: 5, text: r[2] })))));
+  }
+
+  // ---------- Local nav with scroll-spy ----------
+  const NAV = [['overview', 'Overview'], ['chassis', 'Chassis', CAGES.length], ['specs', 'Tech specs'], ['reviews', 'Reviews']];
+  function LocalNav(p) {
+    return h('nav', { className: 'lnav' + (p.on ? ' is-on' : ''), 'aria-label': 'On this page' }, h('div', { className: 'wrap lnav__in' },
+      h('span', { className: 'lnav__name' }, 'PowerEdge R760'),
+      h('ul', { className: 'lnav__list' }, NAV.map((n) => h('li', { key: n[0] },
+        h('a', { href: '#' + n[0], className: p.active === n[0] ? 'is-active' : '', onClick: (e) => { e.preventDefault(); p.go(n[0]); } }, n[1], n[2] && h(N.CountBadge, { count: n[2], shape: 'pill' }))))),
+      h('span', { className: 'lnav__price' }, 'Chassis from ', h('b', null, money(MIN)))));
+  }
+
+  function Footer() {
+    const q = (w) => window.matchMedia('(min-width: ' + w + 'px)').matches;
+    const pick = () => (q(1680) ? 'wide' : q(1024) ? 'desktop' : 'mobile');
+    const [v, setV] = React.useState(pick());
+    React.useEffect(() => { const f = () => setV(pick()); window.addEventListener('resize', f); return () => window.removeEventListener('resize', f); }, []);
+    return h(N.Footer, { variant: v });
+  }
+
+  function App() {
+    const [filter, setFilter] = React.useState('all');
+    const [lnav, setLnav] = React.useState(false);
+    const [active, setActive] = React.useState('overview');
+    const [theme, setTheme] = React.useState('primary');
+
+    React.useEffect(() => {
+      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); if (e.data && (e.data.nslGal === 'dots' || e.data.nslGal === 'thumbs')) document.documentElement.setAttribute('data-gal', e.data.nslGal); };
+      window.addEventListener('message', onMsg);
+      try { parent.postMessage({ nslReady: true }, '*'); } catch (e) {}
+      return () => window.removeEventListener('message', onMsg);
+    }, []);
+    React.useEffect(() => { document.documentElement.setAttribute('data-theme', theme); }, [theme]);
+
+    React.useEffect(() => {
+      let raf = 0;
+      const tick = () => {
+        raf = 0;
+        const hd = document.querySelector(window.innerWidth < 1024 ? '.hdr-m' : '.hdr');
+        const H = hd ? Math.max(0, hd.getBoundingClientRect().bottom) : 0;
+        document.documentElement.style.setProperty('--hdr-h', H + 'px');
+        const pick = document.querySelector('.pick');
+        setLnav(pick ? pick.getBoundingClientRect().top < H + 40 : false);
+        const line = H + 56 + Math.min(200, window.innerHeight * 0.25);
+        let cur = 'overview';
+        NAV.forEach((n) => { const el = document.getElementById(n[0]); if (el && el.getBoundingClientRect().top <= line) cur = n[0]; });
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) cur = 'reviews';
+        setActive(cur);
+      };
+      const on = () => { if (!raf) raf = requestAnimationFrame(tick); };
+      window.addEventListener('scroll', on, { passive: true }); window.addEventListener('resize', on); tick();
+      return () => { window.removeEventListener('scroll', on); window.removeEventListener('resize', on); };
+    }, []);
+
+    const go = (id) => { const el = document.getElementById(id); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); };
+    const pick = (g) => {
+      setFilter(g);
+      requestAnimationFrame(() => {
+        go('chassis');
+        if (g !== 'all') { const first = CAGES.find((c) => c.grp === g); const el = first && document.getElementById('c-' + first.id); if (el) { el.classList.remove('is-flash'); void el.offsetWidth; el.classList.add('is-flash'); } }
+      });
+    };
+
+    return h(React.Fragment, null,
+      h('div', { className: 'hdr' }, h(N.Header, { cartCount: 0 })),
+      h('div', { className: 'hdr-m' }, h(N.MobileHeader, { cartCount: 0 })),
+      h(LocalNav, { on: lnav, active, go }),
+      h('main', null,
+        h('div', { className: 'wrap top' },
+          h(N.Breadcrumbs, { items: [{ label: 'Home', href: '#' }, { label: 'Configure', href: '#' }, { label: 'Dell', href: '#' }, { label: '16th Gen', href: '#' }, { label: 'PowerEdge R760' }] }),
+          h(Hero, { go }),
+          h(Picker, { pick, filter }),
+          h(Chassis, { filter, setFilter })),
+        h(Specs),
+        h(Reviews),
+        h('div', { className: 'foot-gap' })),
+      h(Footer));
+  }
+
+  ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+})();
+</script>
+</body>
+</html>
