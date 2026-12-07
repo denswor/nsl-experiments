@@ -310,6 +310,11 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
 .cage:hover .cage__photo{transform:scale(1.04)}
 .cage:hover .cage__art svg{transform:none}
 .art-a{gap:10px}
+/* Status badges in the card's top-left corner, above the photo (Lisa 12-07: same place as on the site's product cards) */
+.art-a__ph{position:relative;padding-top:34px;overflow:hidden}
+.art-a__ph .cage__badges{position:absolute;top:0;left:0;z-index:1}
+.art-a__ph .cage__photo{position:relative}
+@media (max-width:719px){.art-a__ph:not(:has(.cage__badges)){padding-top:0}}
 .art-a__map{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default)}
 .art-a__map svg.bays{flex:none;width:120px}
 .art-a__map .cage__legend{flex-wrap:wrap;gap:4px 10px}
@@ -486,19 +491,20 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
   // Chassis image: site photo, a small bay map with legend under it
   function Art(p) {
     const c = p.c;
+    const badges = c.req ? ['on-request'] : c.badges;
     return h('div', { className: 'cage__art art-a' },
-      h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' }),
+      h('div', { className: 'art-a__ph' },
+        badges.length > 0 && h('div', { className: 'cage__badges' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
+        h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' })),
       h('div', { className: 'art-a__map' }, h(Bays, { cage: c }), h(Legend, { c })));
   }
 
   function Cage(p) {
     const c = p.c, title = 'Dell PowerEdge R760 ' + c.name;
-    const badges = c.req ? ['on-request'] : c.badges;
     return h('article', { className: 'cage', id: 'c-' + c.id },
       h('div', { className: 'cage__in' },
         h(Art, { c }),
         h('div', { className: 'cage__body' },
-          badges.length > 0 && h('div', { className: 'cage__badges' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
           h('h3', { className: 'cage__t' }, h('a', { href: '#c-' + c.id }, title)),
           h('p', { className: 'cage__bays' }, c.lines.map((l) => h('span', { key: l }, l + ', front'))),
           h('div', { className: 'cage__suit' }, h('em', null, 'Suitable for'), c.suit.map((s) => h(N.Tag, { key: s, size: 'sm', color: 'neutral' }, s)))),
@@ -554,7 +560,11 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
   function Chassis(p) {
     const [stock, setStock] = React.useState(false);
     const [sort, setSort] = React.useState('Recommended');
-    const [view, setView] = React.useState('list');
+    const [view0, setView] = React.useState('list');
+    const [narrow, setNarrow] = React.useState(() => window.matchMedia('(max-width:719px)').matches);
+    React.useEffect(() => { const m = window.matchMedia('(max-width:719px)'); const f = () => setNarrow(m.matches); m.addEventListener('change', f); return () => m.removeEventListener('change', f); }, []);
+    /* Phones: cards only. The table turns into the same cards there, and grid = list in one column (Lisa 12-07) */
+    const view = narrow ? 'list' : view0;
     let list = CAGES.filter((c) => (p.filter === 'all' || c.grp === p.filter) && (!stock || (c.badges && c.badges.includes('in-stock'))));
     if (sort === 'Price: low to high') list = list.slice().sort((a, b) => (a.price || 1e9) - (b.price || 1e9));
     if (sort === 'Most drive bays') list = list.slice().sort((a, b) => bayCount(b) - bayCount(a));
@@ -572,8 +582,8 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
         })),
         h('div', { className: 'tools' },
           h(N.Toggle, { size: 'sm', label: 'In stock only', checked: stock, onChange: setStock }),
-          h('button', { type: 'button', className: 'plink count', onClick: () => setView(view === 'table' ? 'list' : 'table') }, view === 'table' ? 'Back to cards' : 'Compare in a table'),
-          h(N.ButtonGroup, { size: 'sm', items: VIEWS, value: view, onChange: setView }))),
+          !narrow && h('button', { type: 'button', className: 'plink count', onClick: () => setView(view === 'table' ? 'list' : 'table') }, view === 'table' ? 'Back to cards' : 'Compare in a table'),
+          !narrow && h(N.ButtonGroup, { size: 'sm', items: VIEWS, value: view, onChange: setView }))),
       view !== 'table'
         ? h('div', { className: 'list' + (view === 'grid' ? ' is-grid' : '') },
             !list.length && h(N.EmptyState, { icon: 'server', title: 'No chassis in stock for this cage type', description: 'Turn off "In stock only" to see chassis we build on request.' }),
