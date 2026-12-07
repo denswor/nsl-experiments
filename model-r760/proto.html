@@ -217,6 +217,26 @@ html{scroll-behavior:smooth}
   .band{margin-top:56px;padding-bottom:48px}
   .ts__dl{padding:4px 16px}
 }
+/* ---------- First-screen density variants (review): data-fs on <html>; none = v1 ---------- */
+/* Shared by A and B: more air around the hero photo and before the cage strip */
+:root:is([data-fs=a],[data-fs=b]) .hero{row-gap:32px;padding-top:24px}
+:root:is([data-fs=a],[data-fs=b]) .hero__media{gap:24px}
+:root:is([data-fs=a],[data-fs=b]) .photo{aspect-ratio:2.9}
+:root:is([data-fs=a],[data-fs=b]) .photo img{width:78%}
+:root:is([data-fs=a],[data-fs=b]) .hero__info{gap:18px;padding-top:8px}
+:root:is([data-fs=a],[data-fs=b]) .pick{margin-top:56px;gap:16px}
+/* A: same cards, the bay map shrinks to the card's scale */
+:root[data-fs=a] .grp{gap:4px;padding:14px 16px}
+:root[data-fs=a] .grp svg.bays{width:auto;height:34px;max-width:100%;margin:10px 0 8px;justify-self:start}
+/* B: compact row cards, small map on the left, text on the right */
+:root[data-fs=b] .grp{grid-template-columns:112px minmax(0,1fr);grid-template-rows:auto auto auto;column-gap:14px;row-gap:2px;padding:12px 14px;align-items:center}
+:root[data-fs=b] .grp svg.bays{grid-column:1;grid-row:1 / span 3;width:112px;height:auto;margin:0}
+:root[data-fs=b] .grp__t,:root[data-fs=b] .grp__bays,:root[data-fs=b] .grp__foot{grid-column:2}
+:root[data-fs=b] .grp__t{font-size:15px}
+:root[data-fs=b] .grp__bays{font:var(--text-body-xs)}
+:root[data-fs=b] .grp__foot{margin-top:4px;justify-content:flex-start;white-space:nowrap}
+:root[data-fs=b] .grp__foot i{display:none}
+@media (max-width:1679px){:root[data-fs=b] .grp{grid-template-columns:84px minmax(0,1fr);column-gap:12px;padding:12px}:root[data-fs=b] .grp svg.bays{width:84px}:root[data-fs=b] .grp__t{font-size:14px;line-height:18px;letter-spacing:-.02em}}
 /* Trust row: under the specs; in the wide container it moves under the price box to balance the columns */
 .trust--r{display:none}
 @media (min-width:1680px){.hero .trust--l{display:none}.hero .trust--r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:4px 20px 0 !important}}
@@ -517,9 +537,11 @@ html{scroll-behavior:smooth}
     const [lnav, setLnav] = React.useState(false);
     const [active, setActive] = React.useState('overview');
     const [theme, setTheme] = React.useState('primary');
+    const [fs, setFs] = React.useState(/^#fs-(a|b|v1)$/.test(location.hash) ? location.hash.slice(4) : 'b');
+    React.useEffect(() => { if (fs === 'v1') document.documentElement.removeAttribute('data-fs'); else document.documentElement.setAttribute('data-fs', fs); }, [fs]);
 
     React.useEffect(() => {
-      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); };
+      const onMsg = (e) => { if (e.data && (e.data.nslTheme === 'primary' || e.data.nslTheme === 'secondary')) setTheme(e.data.nslTheme); if (e.data && /^(a|b|v1)$/.test(e.data.nslFs || '')) setFs(e.data.nslFs); };
       window.addEventListener('message', onMsg);
       try { parent.postMessage({ nslReady: true }, '*'); } catch (e) {}
       return () => window.removeEventListener('message', onMsg);

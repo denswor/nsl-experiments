@@ -66,6 +66,11 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
       <button type="button" data-v="proto.html" aria-pressed="true">Page</button>
       <button type="button" data-v="bay-lab.html" aria-pressed="false">Bay map lab</button>
     </div>
+    <div class="seg" role="group" aria-label="First screen" id="fss" title="First screen density">
+      <button type="button" data-f="v1" aria-pressed="false">v1</button>
+      <button type="button" data-f="a" aria-pressed="false">Air A</button>
+      <button type="button" data-f="b" aria-pressed="true">Air B</button>
+    </div>
     <div class="seg" role="group" aria-label="Frame width" id="widths">
       <button type="button" data-w="fit" aria-pressed="true">Fit</button>
       <button type="button" data-w="1680" aria-pressed="false">1680</button>
@@ -94,6 +99,14 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
         <li><span class="k">Блок цены.</span> «Chassis from $7,299» и счётчик «3 in stock». Пояснение «price of the chassis only» осталось, детали спрятаны в псевдоссылку «How pricing works» (тултип).</li>
         <li><span class="k">Одна залитая кнопка</span> «Choose from 10 chassis» со стрелкой вниз. Она прокручивает к списку. Chat — ghost.</li>
         <li><span class="k">Доверие</span> (гарантия, доставка, поддержка, сборки) одной строкой под характеристиками; на 1680 переезжает под цену, чтобы колонки кончались вровень.</li>
+      </ul>
+
+      <h2>Плотность первого экрана: v1 / Air A / Air B</h2>
+      <ul>
+        <li><span class="k">Общее для A и B:</span> больше воздуха вокруг фото (фото меньше в своей области, отступы до характеристик и до полосы выбора корзины больше), чуть свободнее правая колонка.</li>
+        <li><span class="k">Air A.</span> Карточки корзин прежние, схема уменьшена до масштаба карточки (34 px высотой). Полоса на 1440×900 уходит под сгиб примерно на половину.</li>
+        <li><span class="k">Air B (рекомендую).</span> Карточки корзин в одну строку: маленькая схема слева, название, число отсеков и цена справа. Карточки ниже вдвое, поэтому даже с воздухом полоса видна целиком на 1440×900 и 1680×1000.</li>
+        <li><span class="k">v1</span> — как было, для сравнения.</li>
       </ul>
 
       <h2>Сигнал «ниже есть ещё»</h2>
@@ -190,6 +203,19 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
   window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendTheme(); });
   frame.addEventListener('load', sendTheme);
   setTheme(theme);
+  var fs = 'b';
+  try { var sf = localStorage.getItem('r760-model-fs'); if (/^(a|b|v1)$/.test(sf || '')) fs = sf; } catch (e) {}
+  function sendFs() { try { frame.contentWindow.postMessage({ nslFs: fs }, '*'); } catch (e) {} }
+  function setFs(f) {
+    fs = f;
+    try { localStorage.setItem('r760-model-fs', f); } catch (e) {}
+    document.querySelectorAll('#fss button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.f === f)); });
+    sendFs();
+  }
+  document.getElementById('fss').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setFs(b.dataset.f); });
+  window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendFs(); });
+  frame.addEventListener('load', sendFs);
+  setFs(fs);
   function setView(v) {
     if (frame.getAttribute('src') !== v) frame.setAttribute('src', v);
     document.querySelectorAll('#views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
