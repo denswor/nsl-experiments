@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>R760 model page</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: review shell — toolbar on top, the live page in a scaled frame, notes in a side panel (overlay below 1100px). */
+:root {
+  --bg: #eef0f4; --surface: #ffffff; --fg: #18304c; --muted: #5d6676; --line: #dde1e8;
+  --accent: #b91f69; --accent-soft: #fce7f1; --seg: #18304c; --seg-fg: #ffffff;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace; --sans: "IBM Plex Sans", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0f1520; --surface: #172131; --fg: #e8edf5; --muted: #9aa6b8; --line: #2a3648; --accent: #f77fb8; --accent-soft: #3a1729; --seg: #e8edf5; --seg-fg: #0f1520; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0f1520; --surface: #172131; --fg: #e8edf5; --muted: #9aa6b8; --line: #2a3648; --accent: #f77fb8; --accent-soft: #3a1729; --seg: #e8edf5; --seg-fg: #0f1520; color-scheme: dark; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 14px/20px var(--sans); }
+.app { height: 100%; display: flex; flex-direction: column; }
+.bar { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: var(--surface); border-bottom: 1px solid var(--line); }
+.bar__name { display: flex; flex-direction: column; min-width: 0; margin-right: auto; }
+.bar__name b { font: 600 15px/20px var(--mono); }
+.bar__name span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.seg button { border: 0; border-right: 1px solid var(--line); background: transparent; color: var(--fg); padding: 6px 12px; font: 500 12px/16px var(--mono); cursor: pointer; font-variant-numeric: tabular-nums; }
+.seg button:last-child { border-right: 0; }
+.seg button[aria-pressed="true"] { background: var(--seg); color: var(--seg-fg); }
+.sw { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+.sw--p { background: #b91f69; }
+.sw--s { background: #1d6cbe; }
+.btn { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--fg); padding: 6px 12px; font: 500 13px/16px var(--sans); cursor: pointer; text-decoration: none; }
+.btn[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.seg button:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.main { flex: 1; min-height: 0; display: flex; position: relative; }
+.stage { flex: 1; min-width: 0; position: relative; overflow: hidden; display: grid; place-items: start center; padding: 16px; }
+.stage.is-fit { padding: 0; }
+.frame-box { position: relative; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.06), 0 12px 32px rgba(15,21,32,.12); border-radius: 6px; overflow: hidden; }
+.stage.is-fit .frame-box { border-radius: 0; box-shadow: none; }
+.frame-box.is-phone { border-radius: 28px; outline: 8px solid #111827; outline-offset: 0; margin-top: 8px; }
+iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
+.scale { position: absolute; right: 10px; bottom: 8px; padding: 2px 6px; border-radius: 4px; background: rgba(17,24,39,.72); color: #fff; font: 500 11px/16px var(--mono); pointer-events: none; }
+.notes { flex: none; width: 400px; overflow-y: auto; background: var(--surface); border-left: 1px solid var(--line); padding: 20px 22px 32px; }
+.notes[hidden] { display: none !important; }
+@media (max-width: 1099px) { .notes { position: absolute; inset: 0 0 0 auto; width: min(420px, 100%); z-index: 5; box-shadow: -12px 0 32px rgba(15,21,32,.18); padding-left: max(22px, env(safe-area-inset-left, 0px)); padding-right: max(22px, env(safe-area-inset-right, 0px)); } }
+.notes h2 { margin: 24px 0 8px; font: 600 15px/20px var(--mono); text-wrap: balance; }
+.notes h2:first-child { margin-top: 0; }
+.notes p, .notes li { margin: 0 0 8px; color: var(--fg); }
+.notes ul { margin: 0 0 8px; padding-left: 18px; }
+.notes .k { font: 600 12px/16px var(--mono); color: var(--accent); }
+.notes .muted { color: var(--muted); }
+.notes code { font: 500 12px/16px var(--mono); background: var(--bg); padding: 1px 4px; border-radius: 4px; }
+.try { margin-top: 8px; padding: 12px 14px; border-radius: 8px; background: var(--bg); }
+.try li { margin-bottom: 6px; }
+@media (max-width: 719px) { .bar__name span { display: none; } }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="bar">
+    <div class="bar__name"><b>Dell PowerEdge R760 · model page</b><span>Redesign on NSL Design System · first screen + chassis list</span></div>
+    <div class="seg" role="group" aria-label="Frame width" id="widths">
+      <button type="button" data-w="fit" aria-pressed="true">Fit</button>
+      <button type="button" data-w="1680" aria-pressed="false">1680</button>
+      <button type="button" data-w="1440" aria-pressed="false">1440</button>
+      <button type="button" data-w="1024" aria-pressed="false">1024</button>
+      <button type="button" data-w="390" aria-pressed="false">390</button>
+    </div>
+    <div class="seg" role="group" aria-label="Theme" id="themes">
+      <button type="button" data-t="primary" aria-pressed="true"><span class="sw sw--p" aria-hidden="true"></span>Primary</button>
+      <button type="button" data-t="secondary" aria-pressed="false"><span class="sw sw--s" aria-hidden="true"></span>Secondary</button>
+    </div>
+    <button type="button" class="btn" id="notesBtn" aria-pressed="true" aria-controls="notes">Notes</button>
+  </header>
+  <div class="main">
+    <div class="stage is-fit" id="stage">
+      <div class="frame-box" id="box"><iframe id="frame" src="proto.html" title="R760 model page prototype"></iframe><span class="scale" id="scale" hidden></span></div>
+    </div>
+    <aside class="notes" id="notes" aria-label="Notes">
+      <h2>Задача</h2>
+      <p>Страница модели <a href="https://newserverlife.com/server-models/dell-poweredge-r760/">server-models/dell-poweredge-r760</a>. На первом экране вся главная информация о модели и явный сигнал, что ниже список из 10 шасси, из которого выбирают под свою задачу.</p>
+
+      <h2>Первый экран</h2>
+      <ul>
+        <li><span class="k">Слева</span> фото и 6 ключевых характеристик: CPU, память, отсеки, RAID, PCIe, iDRAC. На живой странице это длинная таблица справа, она целиком переехала в Tech specs.</li>
+        <li><span class="k">Справа</span> теги (Refurbished, 16th Gen, 2U), рейтинг Google 4.9 со ссылкой на отзывы, H1, одна фраза о модели, блок цены.</li>
+        <li><span class="k">Блок цены.</span> «Chassis from $7,299» и счётчик «3 in stock». Пояснение «price of the chassis only» осталось, детали спрятаны в псевдоссылку «How pricing works» (тултип).</li>
+        <li><span class="k">Одна залитая кнопка</span> «Choose from 10 chassis» со стрелкой вниз. Она прокручивает к списку. Chat — ghost.</li>
+        <li><span class="k">Доверие</span> (гарантия, доставка, поддержка, сборки) одной строкой под характеристиками; на 1680 переезжает под цену, чтобы колонки кончались вровень.</li>
+      </ul>
+
+      <h2>Сигнал «ниже есть ещё»</h2>
+      <ul>
+        <li><span class="k">Pick a drive cage.</span> Мост между первым экраном и списком: 10 шасси сгруппированы в 4 типа корзины (2.5" SAS/SATA, All NVMe, Mixed, 3.5" LFF). У каждой карточки схема фронта, число вариантов и цена «from». На 1440×900 и 1680×1000 карточки видны целиком без прокрутки.</li>
+        <li>Клик по группе ставит фильтр в списке, прокручивает к нему и коротко подсвечивает первое подходящее шасси.</li>
+        <li>На мобильном группы — горизонтальная лента со снапом, следующая карточка торчит справа.</li>
+        <li>После первого экрана появляется липкая локальная навигация (как на pillar): Overview · Chassis 10 · Tech specs · Reviews, справа «Chassis from $7,299». Активный пункт жирный в цвет бренда.</li>
+      </ul>
+
+      <h2>Список шасси</h2>
+      <ul>
+        <li><span class="k">Схема фронта</span> вместо фото. На сайте фото у 16SFF, 24SFF и 24NVMe почти одинаковые, по ним не понять разницу. Схема показывает число и тип отсеков: серые — SAS/SATA, голубые — NVMe, тёмные — заглушки. Розовый на схемах не использую: розовым остаётся только CTA.</li>
+        <li><span class="k">Две группы:</span> «Configure online · 5» с ценами и «On request · 5». Фильтр по типу корзины (чипы), In stock only, переключатель Grid / List как на листинге 16G (те же иконки, активный режим в primary) и псевдоссылка «Compare in a table».</li>
+        <li>Кнопки в строках — primary-subtle «Configure» и ghost «Request a quote», единственная залитая кнопка на экране остаётся в hero.</li>
+        <li>Ховер строки как у карточек на pillar: подъём, свечение за курсором, лёгкий zoom схемы. Стрелка у ссылок сдвигается только при наведении на саму ссылку.</li>
+        <li>Под списком блок «Not sure which cage fits?» с Ask a specialist и телефоном, как в конце листинга 16G.</li>
+      </ul>
+
+      <h2>Данные</h2>
+      <ul>
+        <li>Всё взято с живой страницы 6 декабря 2026: тексты, характеристики, 10 шасси, цены, бейджи, «Suitable for», отзывы и рейтинг.</li>
+        <li><span class="k">Допущения:</span> «Quote within 1 business day» у шасси по запросу; рейтинг 5 звёзд у четырёх отзывов (на странице звёзды не читаются текстом); схемы отсеков 24SFF (4x NVMe) и 24SFF (8x NVMe) — где именно стоят NVMe, проверить у продаж.</li>
+        <li><span class="k">Расхождения на сайте:</span> «4rd Generation» в CPU (в макете исправлено на 4th); 12LFF на этой странице «On request», а в листинге 16G «In stock» за $9,499; у шасси по запросу в dataLayer есть цены ($9,499 и $10,999), но на странице их не показывают.</li>
+        <li>Фото шасси с сайта не скачались (сайт закрыт для моего окружения), поэтому в hero общее фото R760 из папки pillar.</li>
+      </ul>
+
+      <h2>Что добавить в DS</h2>
+      <ul>
+        <li><b>ModelCard</b>: проп <code>ctaVariant</code> (сейчас Configure всегда primary) и слот <code>media</code> для схемы вместо галереи. В прототипе строка собрана из DS-частей вручную.</li>
+        <li><b>BayDiagram</b>: схема фронта по описанию корзины.</li>
+        <li><b>KeySpecs</b>: сетка 3×2 с иконкой, значением и подписью.</li>
+      </ul>
+
+      <h2>Попробуй</h2>
+      <ul class="try">
+        <li>Кликни «All NVMe» в Pick a drive cage: список отфильтруется, первое NVMe-шасси мигнёт.</li>
+        <li>Включи In stock only, потом выбери 3.5" LFF: пустое состояние.</li>
+        <li>Переключи List на Grid, потом открой «Compare in a table».</li>
+        <li>Ширина 390: порядок блоков, лента групп, липкие фильтры.</li>
+      </ul>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function () {
+  var stage = document.getElementById('stage'), box = document.getElementById('box'), frame = document.getElementById('frame'), scaleTag = document.getElementById('scale');
+  var notes = document.getElementById('notes'), notesBtn = document.getElementById('notesBtn');
+  var mode = 'fit';
+  try { var saved = localStorage.getItem('r760-model-w'); if (saved) mode = saved; } catch (e) {}
+  if (window.innerWidth < 1100) { notes.hidden = true; notesBtn.setAttribute('aria-pressed', 'false'); }
+  function layout() {
+    var sw = stage.clientWidth, sh = stage.clientHeight;
+    stage.classList.toggle('is-fit', mode === 'fit');
+    box.classList.toggle('is-phone', mode === '390');
+    if (mode === 'fit') { frame.style.width = sw + 'px'; frame.style.height = sh + 'px'; frame.style.transform = ''; box.style.width = sw + 'px'; box.style.height = sh + 'px'; scaleTag.hidden = true; return; }
+    var w = +mode, availW = sw - 32, availH = sh - 32 - (mode === '390' ? 16 : 0);
+    var k = Math.min(1, availW / w);
+    var hgt = mode === '390' ? Math.min(844, availH / k) : availH / k;
+    frame.style.width = w + 'px'; frame.style.height = Math.round(hgt) + 'px'; frame.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    box.style.width = Math.round(w * k) + 'px'; box.style.height = Math.round(hgt * k) + 'px';
+    scaleTag.hidden = k >= 1; scaleTag.textContent = w + ' px · ' + Math.round(k * 100) + '%';
+  }
+  function setMode(m) {
+    mode = m;
+    try { localStorage.setItem('r760-model-w', m); } catch (e) {}
+    document.querySelectorAll('#widths button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.w === m)); });
+    layout();
+  }
+  document.getElementById('widths').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setMode(b.dataset.w); });
+  notesBtn.addEventListener('click', function () { notes.hidden = !notes.hidden; notesBtn.setAttribute('aria-pressed', String(!notes.hidden)); layout(); });
+  /* configurator theme: primary (pink) or secondary (blue) brand inside the configurator block */
+  var theme = 'primary';
+  try { var st = localStorage.getItem('r760-model-theme'); if (st === 'secondary') theme = st; } catch (e) {}
+  function sendTheme() { try { frame.contentWindow.postMessage({ nslTheme: theme }, '*'); } catch (e) {} }
+  function setTheme(t) {
+    theme = t;
+    try { localStorage.setItem('r760-model-theme', t); } catch (e) {}
+    document.querySelectorAll('#themes button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.t === t)); });
+    sendTheme();
+  }
+  document.getElementById('themes').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setTheme(b.dataset.t); });
+  window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendTheme(); });
+  frame.addEventListener('load', sendTheme);
+  setTheme(theme);
+  new ResizeObserver(layout).observe(stage);
+  setMode(mode);
+})();
+</script>
+</body>
+</html>
