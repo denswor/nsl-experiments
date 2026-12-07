@@ -311,10 +311,21 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
 .cage:hover .cage__art svg{transform:none}
 .art-a{gap:10px}
 /* Status badges in the card's top-left corner, above the photo (Lisa 12-07: same place as on the site's product cards) */
-.art-a__ph{position:relative;padding-top:34px;overflow:hidden}
+/* List view: badges above the name (Lisa 12-07). Grid view and phones (stacked card): top-left above the photo */
+.art-a__ph{position:relative;overflow:hidden}
 .art-a__ph .cage__badges{position:absolute;top:0;left:0;z-index:1}
 .art-a__ph .cage__photo{position:relative}
-@media (max-width:719px){.art-a__ph:not(:has(.cage__badges)){padding-top:0}}
+.cage__badges--art{display:none !important}
+.list.is-grid .cage__badges--art{display:flex !important}
+.list.is-grid .cage__badges--body{display:none}
+.list.is-grid .art-a__ph{padding-top:34px}
+/* Grid: "Suitable for" sits at the bottom of the text block, so it starts at the same height in every card of a row */
+.list.is-grid .cage__body{align-self:stretch}
+.list.is-grid .cage__suit{margin-top:auto;min-height:44px;align-content:flex-start}
+@media (max-width:719px){
+  .cage__badges--art{display:flex !important}.cage__badges--body{display:none}
+  .art-a__ph:has(.cage__badges){padding-top:34px}
+}
 .art-a__map{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default)}
 .art-a__map svg.bays{flex:none;width:120px}
 .art-a__map .cage__legend{flex-wrap:wrap;gap:4px 10px}
@@ -494,7 +505,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
     const badges = c.req ? ['on-request'] : c.badges;
     return h('div', { className: 'cage__art art-a' },
       h('div', { className: 'art-a__ph' },
-        badges.length > 0 && h('div', { className: 'cage__badges' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
+        badges.length > 0 && h('div', { className: 'cage__badges cage__badges--art' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
         h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' })),
       h('div', { className: 'art-a__map' }, h(Bays, { cage: c }), h(Legend, { c })));
   }
@@ -505,6 +516,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
       h('div', { className: 'cage__in' },
         h(Art, { c }),
         h('div', { className: 'cage__body' },
+          (c.req || c.badges.length > 0) && h('div', { className: 'cage__badges cage__badges--body' }, (c.req ? ['on-request'] : c.badges).map((b) => h(N.ProductBadge, { key: b, type: b }))),
           h('h3', { className: 'cage__t' }, h('a', { href: '#c-' + c.id }, title)),
           h('p', { className: 'cage__bays' }, c.lines.map((l) => h('span', { key: l }, l + ', front'))),
           h('div', { className: 'cage__suit' }, h('em', null, 'Suitable for'), c.suit.map((s) => h(N.Tag, { key: s, size: 'sm', color: 'neutral' }, s)))),
