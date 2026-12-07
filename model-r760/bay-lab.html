@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bay map: second drive row</title>
+<link rel="stylesheet" href="ds/nsl/tokens.css">
+<style>
+/* Bay map lab: how to draw chassis with a second drive row behind the front one (xd models) */
+:root{--bay-face:#2b3240;--bay-edge:#1a1f29;--bay-ear:#3a4252;--bay-sas:#8e98aa;--bay-nvme:#4f9be8;--bay-lff:#a6aebd;--bay-blank:#454d5c;--bay-led:#4ade80;--bay-back:#5b6577}
+body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
+main{max-width:1170px;margin:0 auto;padding:40px 24px 80px}
+h1{margin:0 0 8px;font:var(--text-heading-xl)}
+.intro{margin:0 0 32px;font:var(--text-body-md);color:var(--text-secondary);max-width:70ch}
+.v{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px 40px;padding:32px 0;border-top:1px solid var(--border-default)}
+.v h2{margin:0 0 8px;font:var(--text-heading-sm)}
+.v p{margin:0 0 8px;font:var(--text-body-sm);color:var(--text-secondary)}
+.v .tag{display:inline-block;margin-top:4px;padding:2px 8px;border-radius:999px;background:var(--bg-subtle);font:var(--text-mono-xs)}
+.v .tag.rec{background:var(--brand-subtle,#fce7f1);color:var(--brand-default)}
+.ex{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px}
+.ex figure{margin:0;display:flex;flex-direction:column;gap:12px}
+.ex figcaption{font:600 14px/20px var(--font-mono)}
+.ex figcaption span{display:block;font:var(--text-body-xs);color:var(--text-secondary);font-family:var(--font-sans);font-weight:400}
+.big svg{width:100%;height:auto;display:block}
+.small{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default);font:var(--text-mono-xs);color:var(--text-secondary)}
+.small svg{flex:none;width:120px;height:auto}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font:var(--text-mono-xs);color:var(--text-secondary)}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.note{margin-top:32px;padding:16px 20px;border-radius:var(--radius-md);background:var(--bg-subtle);font:var(--text-body-sm);color:var(--text-secondary)}
+@media (max-width:860px){.v{grid-template-columns:minmax(0,1fr)}.ex{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Bay map: a second drive row</h1>
+  <p class="intro">Three ways to show xd chassis where drives also sit behind the front row (mid bay) or at the back. Each is shown large and at the card size under the photo (120 px). The example layouts are illustrations; real bay counts for each xd model must be checked.</p>
+  <div id="out"></div>
+  <div class="note">Legend colours as on the R760 page: grey 2.5" SAS/SATA, light grey 3.5", blue NVMe, dark slots are blanks. Pink is not used in maps, it stays for the CTA only.</div>
+</main>
+<script>
+{
+  const C = { s: 'var(--bay-sas)', n: 'var(--bay-nvme)', l: 'var(--bay-lff)', x: 'var(--bay-blank)' };
+  // Example layouts (illustrative): rows = [label, kind, count, layout]
+  const EX = [
+    { name: 'R760xd2 24LFF + 4LFF', note: '12 front + 12 in a second row behind them + 4 at the rear (guess, check)', rows: [['Front', 'l', 12], ['Behind front', 'l', 12], ['Rear', 'l', 4]] },
+    { name: 'xd 24SFF + 4SFF rear', note: '24 × 2.5" front + 4 × 2.5" NVMe at the rear (example)', rows: [['Front', 's', 24], ['Rear', 'n', 4]] }
+  ];
+
+  // One 2U face. kind l: 3 rows × 4; s/n: up to 24 slim slots; count < capacity fills from the left, rest blank
+  function face(x, y, W, H, kind, count, op) {
+    const ear = W * 0.07, x0 = x + ear + 3, w = W - 2 * ear - 6;
+    let o = `<g opacity="${op || 1}"><rect x="${x + .5}" y="${y + .5}" width="${W - 1}" height="${H - 1}" rx="4" fill="var(--bay-face)" stroke="var(--bay-edge)"/>` +
+      `<rect x="${x + 3}" y="${y + 4}" width="${ear - 6}" height="${H - 8}" rx="2" fill="var(--bay-ear)"/><rect x="${x + W - ear + 3}" y="${y + 4}" width="${ear - 6}" height="${H - 8}" rx="2" fill="var(--bay-ear)"/>`;
+    if (kind === 'l') {
+      const cw = (w - 9) / 4, rh = (H - 12) / 3;
+      for (let i = 0; i < 12; i++) { const r = Math.floor(i / 4), k = i % 4; o += `<rect x="${x0 + k * (cw + 3)}" y="${y + 4 + r * (rh + 2)}" width="${cw}" height="${rh}" rx="1.5" fill="${i < count ? C.l : C.x}"/>`; }
+    } else {
+      const sw = (w - 23 * 1.5 - 8) / 24;
+      for (let i = 0; i < 24; i++) { const g = Math.floor(i / 8); o += `<rect x="${x0 + i * (sw + 1.5) + g * 4}" y="${y + 4}" width="${sw}" height="${H - 8}" rx="1" fill="${i < count ? C[kind] : C.x}"/>`; }
+    }
+    return o + '</g>';
+  }
+  // Rear face: smaller strip of bays only (count drives)
+  function rear(x, y, W, H, kind, count) {
+    let o = `<rect x="${x + .5}" y="${y + .5}" width="${W - 1}" height="${H - 1}" rx="3" fill="var(--bay-face)" stroke="var(--bay-edge)"/>`;
+    const n = count, gw = (W - 8 - (n - 1) * 3) / n;
+    for (let i = 0; i < n; i++) o += `<rect x="${x + 4 + i * (gw + 3)}" y="${y + 3}" width="${gw}" height="${H - 6}" rx="1.5" fill="${C[kind]}"/>`;
+    return o;
+  }
+  const txt = (x, y, t, a) => `<text x="${x}" y="${y}" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--text-secondary)" text-anchor="${a || 'start'}">${t}</text>`;
+
+  // A. Depth stack: the second row peeks out above and to the right of the front face
+  function vA(e, labels) {
+    const W = 320, H = 64, dx = 14, dy = 12, f = e.rows[0], b = e.rows[1], r = e.rows[2] || (e.rows[1][0] === 'Rear' ? e.rows[1] : null), mid = e.rows[1][0] !== 'Rear' ? b : null;
+    let o = '', top = labels ? 14 : 2;
+    if (mid) o += face(dx, top, W, H, mid[1], mid[2], .55);
+    o += face(0, top + (mid ? dy : 0), W, H, f[1], f[2]);
+    let h = top + (mid ? dy : 0) + H;
+    if (labels) { if (mid) o += txt(W + dx, 10, mid[0] + ' · ' + mid[2], 'end'); o += txt(0, 10, f[0] + ' · ' + f[2]); }
+    if (r) { o += rear(W - 120 + dx, h + 8, 120, 18, r[1], r[2]); if (labels) o += txt(W - 128 + dx, h + 21, r[0] + ' · ' + r[2], 'end'); h += 26; }
+    return `<svg viewBox="0 0 ${W + dx + 2} ${h + 2}" role="img" aria-label="${e.name}">${o}</svg>`;
+  }
+  // B. Rows: one strip per position, front full size, the others slimmer, label on the left
+  function vB(e, labels) {
+    const W = 320, lw = labels ? 92 : 0; let y = 0, o = '';
+    e.rows.forEach((r, i) => {
+      const H = i === 0 ? 64 : 40;
+      if (labels) o += txt(0, y + H / 2 + 4, r[0]) + txt(0, y + H / 2 + 16, r[2] + ' drives');
+      o += r[0] === 'Rear' ? rear(lw, y + 8, W * 0.5, 24, r[1], r[2]) : face(lw, y, W, H, r[1], r[2], i ? .8 : 1);
+      y += (r[0] === 'Rear' ? 40 : H) + 8;
+    });
+    return `<svg viewBox="0 0 ${lw + W + 2} ${y}" role="img" aria-label="${e.name}">${o}</svg>`;
+  }
+  // C. Top view: chassis from above, front edge at the bottom, rows of drives by position
+  function vC(e, labels) {
+    const W = 320, D = 170, x = labels ? 96 : 0; let o = `<rect x="${x + .5}" y=".5" width="${W - 1}" height="${D - 1}" rx="6" fill="var(--bg-subtle)" stroke="var(--border-strong)"/>`;
+    o += `<rect x="${x + 40}" y="54" width="${W - 80}" height="56" rx="4" fill="none" stroke="var(--border-default)" stroke-dasharray="4 3"/>` + txt(x + W / 2, 86, 'CPU · memory', 'middle');
+    const row = (yy, r, depth) => {
+      const n = r[1] === 'l' ? (r[0] === 'Rear' ? r[2] : 4) : (r[0] === 'Rear' ? r[2] : 24), gw = (W - 24 - (n - 1) * 2) / n, w0 = r[0] === 'Rear' ? 12 : 12;
+      for (let i = 0; i < n; i++) o += `<rect x="${x + w0 + i * (gw + 2)}" y="${yy}" width="${gw}" height="${depth}" rx="1.5" fill="${C[r[1]]}"/>`;
+      if (labels) o += txt(x - 8, yy + depth / 2 + 4, r[0], 'end');
+    };
+    e.rows.forEach((r) => {
+      if (r[0] === 'Front') row(D - 34, r, 28);
+      else if (r[0] === 'Rear') row(6, r, 18);
+      else row(D - 66, r, 28);
+    });
+    if (labels) o += txt(x + W / 2, D + 14, 'front of the server', 'middle');
+    return `<svg viewBox="0 0 ${x + W + 2} ${D + (labels ? 18 : 2)}" role="img" aria-label="${e.name}, top view">${o}</svg>`;
+  }
+
+  const legend = (e) => {
+    const k = new Set(e.rows.map((r) => r[1]));
+    return '<div class="lg">' + (k.has('l') ? '<span><i style="background:var(--bay-lff)"></i>3.5" SAS / SATA</span>' : '') + (k.has('s') ? '<span><i style="background:var(--bay-sas)"></i>2.5" SAS / SATA</span>' : '') + (k.has('n') ? '<span><i style="background:var(--bay-nvme)"></i>NVMe</span>' : '') + '</div>';
+  };
+  const sum = (e) => e.rows.map((r) => r[2]).join(' + ');
+  const V = [
+    ['A. Depth stack', 'The second row peeks out behind the front face, slightly faded; rear bays are a small strip under it. Reads as “there is more behind” at a glance and stays compact under the photo.', vA, 'recommended'],
+    ['B. Rows by position', 'Front, behind-front and rear as separate labelled strips. The clearest counts, but the tallest: under the photo it needs labels or a count line.', vB, ''],
+    ['C. Top view', 'The chassis from above with drives where they physically sit. Best for explaining the layout (for example in a popover or the configurator), too abstract for the small map.', vC, '']
+  ];
+  document.getElementById('out').innerHTML = V.map((v) => `<section class="v"><div><h2>${v[0]}</h2><p>${v[1]}</p>${v[3] ? '<span class="tag rec">' + v[3] + '</span>' : ''}</div>
+    <div class="ex">${EX.map((e) => `<figure><figcaption>${e.name}<span>${e.note}</span></figcaption><div class="big">${v[2](e, true)}</div>${legend(e)}
+    <div class="small">${v[2](e, false)}<span>${sum(e)} bays</span></div></figure>`).join('')}</div></section>`).join('');
+}
+</script>
+</body>
+</html>

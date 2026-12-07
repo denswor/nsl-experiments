@@ -53,6 +53,7 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
 .notes code { font: 500 12px/16px var(--mono); background: var(--bg); padding: 1px 4px; border-radius: 4px; }
 .try { margin-top: 8px; padding: 12px 14px; border-radius: 8px; background: var(--bg); }
 .try li { margin-bottom: 6px; }
+.notes .lab-link { padding: 2px 8px; font-size: 12px; vertical-align: 1px; }
 @media (max-width: 719px) { .bar__name span { display: none; } }
 </style>
 </head>
@@ -61,6 +62,10 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
 <div class="app">
   <header class="bar">
     <div class="bar__name"><b>Dell PowerEdge R760 · model page</b><span>Redesign on NSL Design System · first screen + chassis list</span></div>
+    <div class="seg" role="group" aria-label="View" id="views">
+      <button type="button" data-v="proto.html" aria-pressed="true">Page</button>
+      <button type="button" data-v="bay-lab.html" aria-pressed="false">Bay map lab</button>
+    </div>
     <div class="seg" role="group" aria-label="Frame width" id="widths">
       <button type="button" data-w="fit" aria-pressed="true">Fit</button>
       <button type="button" data-w="1680" aria-pressed="false">1680</button>
@@ -71,11 +76,6 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
     <div class="seg" role="group" aria-label="Theme" id="themes">
       <button type="button" data-t="primary" aria-pressed="true"><span class="sw sw--p" aria-hidden="true"></span>Primary</button>
       <button type="button" data-t="secondary" aria-pressed="false"><span class="sw sw--s" aria-hidden="true"></span>Secondary</button>
-    </div>
-    <div class="seg" role="group" aria-label="Chassis image" id="arts" title="Chassis image in the list">
-      <button type="button" data-a="a" aria-pressed="true">Photo + map</button>
-      <button type="button" data-a="b" aria-pressed="false">Carousel</button>
-      <button type="button" data-a="c" aria-pressed="false">Hover map</button>
     </div>
     <button type="button" class="btn" id="notesBtn" aria-pressed="true" aria-controls="notes">Notes</button>
   </header>
@@ -104,13 +104,12 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
         <li>После первого экрана появляется липкая локальная навигация (как на pillar): Overview · Chassis 10 · Tech specs · Reviews, справа «Chassis from $7,299». Активный пункт жирный в цвет бренда.</li>
       </ul>
 
-      <h2>Картинка шасси: 3 варианта</h2>
-      <p>Переключатель в панели сверху. Во всех трёх главная картинка — фото шасси с сайта (фронт 3/4, без бейзела), схема отсеков вспомогательная.</p>
+      <h2>Картинка шасси</h2>
       <ul>
-        <li><span class="k">Photo + map (рекомендую).</span> Под фото тонкая полоска: схема в уменьшенном виде и легенда SAS/SATA · NVMe. Видно сразу, без действий, на любом устройстве. Особенно помогает у смешанных корзин (16SFF + 8 NVMe, 24SFF + 4/8 NVMe): на фото они не отличаются от обычных 16SFF/24SFF, сайт даёт им то же фото.</li>
-        <li><span class="k">Carousel.</span> Фото, второй слайд — схема с легендой. Стрелки по ховеру, точки всегда (как MiniGallery в ModelCard). Минус: схему увидят немногие, а без неё смешанные корзины выглядят одинаково.</li>
-        <li><span class="k">Hover map.</span> По наведению на строку фото плавно сменяется схемой, на тач-экранах — по тапу на чип «Bay map». Чисто, но на мобильном требует действия.</li>
-        <li>В полосе «Pick a drive cage» над списком оставил схемы: там нужно сравнить типы корзин между собой, а не показать конкретное шасси.</li>
+        <li><span class="k">Выбран вариант Photo + map.</span> Главная картинка — фото шасси с сайта (фронт 3/4, без бейзела), без серой подложки. Под ним тонкая полоска: схема отсеков в уменьшенном виде и легенда SAS/SATA · NVMe. Схема нужна смешанным корзинам (16SFF + 8 NVMe, 24SFF + 4/8 NVMe): сайт даёт им то же фото, что и обычным 16SFF/24SFF.</li>
+        <li>В hero фото тоже без подложки и без подписи.</li>
+        <li>В полосе «Pick a drive cage» над списком остаются схемы: там сравниваются типы корзин, а не конкретное шасси.</li>
+        <li><span class="k">Второй ряд дисков у xd:</span> 3 способа нарисовать в <button type="button" class="btn lab-link">Bay map lab</button>. Рекомендую A, «глубину»: второй ряд выглядывает из-за фронта.</li>
         <li>Фото сняты со страницы сайта (500 px, обрезаны по краям) — для финала нужны оригиналы крупнее.</li>
       </ul>
 
@@ -143,6 +142,7 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
         <li>Кликни «All NVMe» в Pick a drive cage: список отфильтруется, первое NVMe-шасси мигнёт.</li>
         <li>Включи In stock only, потом выбери 3.5" LFF: пустое состояние.</li>
         <li>Переключи List на Grid, потом открой «Compare in a table».</li>
+        <li>Открой <button type="button" class="btn lab-link">Bay map lab</button>: варианты схемы для xd.</li>
         <li>Ширина 390: порядок блоков, лента групп, липкие фильтры.</li>
       </ul>
     </aside>
@@ -190,21 +190,14 @@ iframe { display: block; border: 0; transform-origin: 0 0; background: #fff; }
   window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendTheme(); });
   frame.addEventListener('load', sendTheme);
   setTheme(theme);
-  /* chassis image variant in the list */
-  var art = 'a';
-  try { var sa = localStorage.getItem('r760-model-art'); if (/^[abc]$/.test(sa || '')) art = sa; } catch (e) {}
-  if (/^#art-[abc]$/.test(location.hash)) art = location.hash.slice(5);
-  function sendArt() { try { frame.contentWindow.postMessage({ nslArt: art }, '*'); } catch (e) {} }
-  function setArt(a) {
-    art = a;
-    try { localStorage.setItem('r760-model-art', a); } catch (e) {}
-    document.querySelectorAll('#arts button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); });
-    sendArt();
+  function setView(v) {
+    if (frame.getAttribute('src') !== v) frame.setAttribute('src', v);
+    document.querySelectorAll('#views button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.v === v)); });
   }
-  document.getElementById('arts').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setArt(b.dataset.a); });
-  window.addEventListener('message', function (e) { if (e.source === frame.contentWindow && e.data && e.data.nslReady) sendArt(); });
-  frame.addEventListener('load', sendArt);
-  setArt(art);
+  document.getElementById('views').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  document.querySelectorAll('.lab-link').forEach(function (b) { b.addEventListener('click', function () { setView('bay-lab.html'); }); });
+  if (location.hash === '#bay-lab') setView('bay-lab.html');
+
   new ResizeObserver(layout).observe(stage);
   setMode(mode);
 })();
