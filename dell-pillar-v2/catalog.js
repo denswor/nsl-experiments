@@ -188,7 +188,7 @@
   /* ---------- Filter variants (Lisa 12-07: the single tag band reads as one mush). Switch: #f-a / #f-b / #f-c or the review panel. ---------- */
   const FV = ['a', 'b', 'c'];
   const FV_NAME = { a: 'A · Группы колонками', b: 'B · Дропдауны', c: 'C · Справа от заголовка' };
-  const readFV = () => { const m = /^#f-([abc])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-f'); if (FV.includes(v)) return v; } catch (e) {} return 'b'; };
+  const readFV = () => 'b';   // GitHub build: filters fixed to variant B (dropdowns), no variant switch
 
   // shared: tag list for one group (A and C)
   function TagSet(p) {
@@ -264,7 +264,6 @@
     const [shown, setShown] = React.useState(PAGE);
     const [fv, setFvS] = React.useState(readFV);
     const setFv = (v) => { setFvS(v); try { localStorage.setItem('nsl-v2-f', v); } catch (e) {} history.replaceState(null, '', '#f-' + v); };
-    React.useEffect(() => { const f = () => { const m = /^#f-([abc])$/.exec(location.hash); if (m) setFvS(m[1]); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
     React.useEffect(() => { document.querySelector('section.cat').dataset.f = fv; }, [fv]);
     const any = GROUPS.some((g) => sel[g.k].length);
     const toggle = (k, v) => { setSel((s0) => { const a = s0[k]; return Object.assign({}, s0, { [k]: a.includes(v) ? a.filter((x) => x !== v) : a.concat([v]) }); }); setShown(PAGE); };
@@ -293,7 +292,7 @@
       rest > 0 && h('div', { className: 'cat-more' },
         h('span', null, 'Showing ' + visible.length + ' of ' + list.length),
         h(N.Button, { variant: 'primary-subtle', size: 'md', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more')),
-      ReactDOM.createPortal(h(FvPanel, { fv, setFv }), document.body));
+      null);
   }
 
   const root = document.getElementById('catalog');
