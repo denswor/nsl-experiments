@@ -145,9 +145,48 @@ html{scroll-behavior:smooth}
 @container (max-width:860px){.cage__in{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.cage__art{grid-row:1 / span 2}.cage__buy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.cage__price{align-items:flex-start}}
 @container (max-width:560px){.cage__in{grid-template-columns:minmax(0,1fr)}.cage__art{grid-row:auto}.cage__buy{grid-column:auto;flex-direction:column;align-items:stretch}.cage__price{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.cage,.cage__art svg{transition:none}.cage:hover{transform:none}.cage.is-flash{animation:none}}
-.cmp{overflow-x:auto}
-.cmp .nsl-table td:last-child,.cmp .nsl-table th:last-child{white-space:nowrap}
-.cmp-note{margin:12px 0 0;font:var(--text-body-xs);color:var(--text-secondary)}
+/* Compare table = Dell Pillar t2 anatomy */
+.cmp{position:relative}
+.t2 tbody th{font-weight:400}
+.t2 td,.t2 tbody th{vertical-align:middle}
+.t2 .mname{font:var(--text-heading-xs);font-family:var(--font-mono);white-space:nowrap}
+.t2 .meta{display:block;margin-top:4px;font:var(--text-mono-xs);color:var(--text-secondary);white-space:nowrap}
+.t2 .chips{display:flex;flex-wrap:wrap;gap:4px}
+.t2 .bayscell{display:flex;align-items:center;gap:12px}
+.t2 .bayscell svg.bays{flex:none;width:auto;height:22px}
+.t2 .dash{color:var(--text-secondary)}
+.t2 .num-r{text-align:right;white-space:nowrap}
+.t2 .pr{display:inline-flex;flex-direction:column;align-items:flex-end}
+.t2 .pr b{font:700 16px/20px var(--font-mono);letter-spacing:-.01em;color:var(--secondary-500)}
+.t2 .pr s{font:400 13px/16px var(--font-mono);color:var(--neutral-400)}
+.t2 .act{text-align:right;white-space:nowrap;width:1%}
+.t2 tbody tr{transition:background .12s}
+.t2 tbody tr:hover{background:var(--bg-subtle)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.legend{display:flex;gap:8px 16px;flex-wrap:wrap;align-items:center;margin-top:16px;font:var(--text-body-xs);color:var(--text-secondary)}
+.legend>span:last-child{margin-left:auto}
+@media (max-width:1279px){
+  .cmp{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .t2{min-width:880px}
+  .t2 tbody th[scope="row"],.t2 thead th:first-child{position:sticky;left:0;z-index:1;background:var(--bg-default);box-shadow:1px 0 0 var(--border-default)}
+}
+@media (max-width:719px){
+  .cmp{overflow:visible}
+  .t2{min-width:0;display:block}
+  .t2 thead{display:none}
+  .t2 tbody{display:flex;flex-direction:column;gap:16px}
+  .t2 tr{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--border-default);border-radius:var(--radius-md);padding:16px;gap:12px}
+  .t2 tbody tr:hover{background:none}
+  .t2 tbody th[scope="row"]{position:static;box-shadow:none;padding:0;border:0}
+  .t2 td{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;padding:0;border:0;text-align:left;align-items:center}
+  .t2 td[data-label]::before{content:attr(data-label);font:var(--text-label-sm);color:var(--text-secondary);text-transform:uppercase;letter-spacing:.04em}
+  .t2 .pr{align-items:flex-start;flex-direction:row;gap:8px;align-items:baseline}
+  .t2 .bayscell{flex-wrap:wrap}
+  .t2 td.num-r{text-align:left}
+  .t2 td.act{display:block;width:auto}
+  .t2 td.act .nsl-btn{width:100%;justify-content:center}
+  .legend>span:last-child{margin-left:0}
+}
 
 /* Help block after the list */
 .help{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 40px;align-items:center;margin-top:32px;padding:28px 32px;border-radius:var(--radius-md);background:var(--bg-subtle)}
@@ -470,6 +509,41 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
             : h(N.Button, { variant: 'primary-subtle', size: 'lg', iconLeft: 'nsl-gear' }, 'Configure'))));
   }
 
+  /* Compare table: same anatomy as the Compare table on the Dell Pillar page (Lisa 12-07: one look for all compare tables).
+     Name link + mono meta line, differences as tags (NVMe = secondary outline), status badge, price, secondary row action. */
+  const cageTags = (c) => {
+    if (c.lff) return [['12 × 3.5" SAS / SATA', 0]];
+    const t = { s: 0, u: 0, n: 0 };
+    c.bays.forEach((g) => { if (g[1] !== 'x') { t[g[1]] += g[0]; if (g[2]) t.n += g[2]; } });
+    return [t.s && [t.s + ' × SAS / SATA', 0], t.u && [t.u + ' × SAS / SATA / NVMe', 1], t.n && [t.n + ' × NVMe', 1]].filter(Boolean);
+  };
+  // Chassis pages on newserverlife.com (links read from the live model page 2026-12-07)
+  const URL_SLUG = { '16sff': '16sff', '24sff': '24sff', '8sff-nvme': '8nvme', '8nvme-perc': '8nvme-w-perc', '24nvme': '24sff-nvme', '12lff': '12lff', '16sff-8nvme': '16sff-8x-nvme', '16nvme': '16nvme', '24sff-4nvme': '24sff-4x-nvme', '24sff-8nvme': '24sff-8x-nvme' };
+  const cageUrl = (c) => 'https://newserverlife.com/configure/dell-poweredge-r760-' + URL_SLUG[c.id] + '/';
+  function CompareTable(p) {
+    const cols = ['Chassis', 'Drive bays', 'Status', 'Chassis from'];
+    return h('div', null,
+      h('div', { className: 'cmp' }, h('table', { className: 'nsl-table t2' },
+        h('thead', null, h('tr', null, cols.map((c, k) => h('th', { key: c, scope: 'col', className: k === 3 ? 'num-r' : null }, c)), h('th', { scope: 'col' }, h('span', { className: 'vh' }, 'Action')))),
+        h('tbody', null, p.list.map((c) => {
+          const n = bayCount(c), badges = c.req ? ['on-request'] : c.badges;
+          return h('tr', { key: c.id },
+            h('th', { scope: 'row' },
+              h('span', { className: 'mname' }, h(N.Link, { href: cageUrl(c) }, 'R760 ' + c.name)),
+              h('span', { className: 'meta' }, (c.lff ? '3.5" LFF' : '2.5" SFF') + ' · ' + n + ' front bays')),
+            h('td', { 'data-label': 'Drive bays' },
+              h('div', { className: 'bayscell' },
+                h(Bays, { cage: c }),
+                h('div', { className: 'chips' }, cageTags(c).map((t) => h(N.Tag, { key: t[0], size: 'sm', variant: 'outline', color: t[1] ? 'secondary' : 'neutral' }, t[0]))))),
+            h('td', { 'data-label': 'Status' }, badges.length ? h('div', { className: 'chips' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))) : h('span', { className: 'dash' }, 'Configure online')),
+            h('td', { 'data-label': 'From', className: 'num-r' }, c.req ? h('span', { className: 'dash' }, 'Quote') : h('span', { className: 'pr' }, h('b', null, money(c.price)), c.old && h('s', null, money(c.old)))),
+            h('td', { className: 'act' }, c.req
+              ? h(N.Button, { variant: 'ghost', size: 'md' }, 'Request a quote')
+              : h(N.Button, { variant: 'primary-subtle', size: 'md', href: cageUrl(c) }, 'Configure')));
+        })))),
+      h('div', { className: 'legend' }, h(N.Tag, { size: 'sm', variant: 'outline', color: 'secondary' }, 'NVMe'), h('span', null, 'NVMe-capable bays'), h('span', null, 'Prices are for the bare chassis; CPUs, memory and drives are added in the configurator.')));
+  }
+
   const FILTERS = [{ id: 'all', t: 'All' }].concat(GROUPS.map((g) => ({ id: g.id, t: g.t })));
   const SORTS = ['Recommended', 'Price: low to high', 'Most drive bays'];
   const VIEWS = [{ label: 'Grid', value: 'grid', icon: 'grid' }, { label: 'List', value: 'list', icon: 'list' }];
@@ -505,13 +579,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
             ready.map((c) => h(Cage, { key: c.id, c})),
             req.length > 0 && h('div', { className: 'group-h' }, 'On request · ' + req.length),
             req.map((c) => h(Cage, { key: c.id, c})))
-        : h('div', null,
-            h('div', { className: 'cmp' }, h(N.Table, {
-              columns: ['Chassis', 'Front bays', 'Interface', 'Status', { label: 'Chassis from', align: 'right' }], rowHeaders: true,
-              rows: list.map((c) => ['R760 ' + c.name, c.lines.join(' + '), c.lff ? 'SAS / SATA' : (c.bays.some((g) => g[1] === 'n' || g[2]) ? (c.grp === 'mix' ? 'SAS / SATA + NVMe' : 'NVMe') : 'SAS / SATA'),
-                c.req ? 'On request' : (c.badges.includes('in-stock') ? 'In stock' : 'Configure online'), c.req ? 'Quote' : money(c.price)])
-            })),
-            h('p', { className: 'cmp-note' }, 'Prices are for the bare chassis. Switch back to cards to configure a chassis.')),
+        : h(CompareTable, { list }),
       h('div', { className: 'help' },
         h('div', null,
           h('h3', null, 'Not sure which cage fits your workload?'),
