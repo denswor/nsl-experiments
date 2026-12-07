@@ -305,26 +305,27 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
 @media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}}
 @media (prefers-reduced-motion:reduce){.gal__slide img,.gal__dot{transition:none}}
 /* Chassis image variants */
-.cage__art{position:relative;overflow:hidden}
+.cage__art{position:relative}
 .cage__photo{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
 .cage:hover .cage__photo{transform:scale(1.04)}
 .cage:hover .cage__art svg{transform:none}
 .art-a{gap:10px}
 /* Status badges in the card's top-left corner, above the photo (Lisa 12-07: same place as on the site's product cards) */
 /* List view: badges above the name (Lisa 12-07). Grid view and phones (stacked card): top-left above the photo */
-.art-a__ph{position:relative;overflow:hidden}
-.art-a__ph .cage__badges{position:absolute;top:0;left:0;z-index:1}
-.art-a__ph .cage__photo{position:relative}
+.art-a__ph{position:relative;display:flex;flex-direction:column;gap:10px}
+.art-a__ph .cage__badges{min-height:24px}
+.art-a__img{overflow:hidden;border-radius:var(--radius-sm)}
+.art-a__img .cage__photo{position:relative}
 .cage__badges--art{display:none !important}
 .list.is-grid .cage__badges--art{display:flex !important}
 .list.is-grid .cage__badges--body{display:none}
-.list.is-grid .art-a__ph{padding-top:34px}
+
 /* Grid: "Suitable for" sits at the bottom of the text block, so it starts at the same height in every card of a row */
 .list.is-grid .cage__body{align-self:stretch}
 .list.is-grid .cage__suit{margin-top:auto;min-height:44px;align-content:flex-start}
 @media (max-width:719px){
   .cage__badges--art{display:flex !important}.cage__badges--body{display:none}
-  .art-a__ph:has(.cage__badges){padding-top:34px}
+  .cage__badges--art:empty{display:none !important}
 }
 .art-a__map{display:flex;align-items:center;gap:10px;padding-top:10px;border-top:1px solid var(--border-default)}
 .art-a__map svg.bays{flex:none;width:120px}
@@ -335,7 +336,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
 .list.is-grid .group-h{grid-column:1 / -1}
 .list.is-grid .cage{height:100%;box-sizing:border-box}.list.is-grid .cage__in{height:100%;grid-template-rows:auto 1fr auto;align-items:start}.list.is-grid .cage__buy{align-self:end}
 @media (min-width:1680px){.list.is-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media (max-width:1023px){.list.is-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:1279px){.list.is-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:719px){.list.is-grid{grid-template-columns:minmax(0,1fr)}}
 </style>
 </head>
@@ -505,8 +506,8 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
     const badges = c.req ? ['on-request'] : c.badges;
     return h('div', { className: 'cage__art art-a' },
       h('div', { className: 'art-a__ph' },
-        badges.length > 0 && h('div', { className: 'cage__badges cage__badges--art' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
-        h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' })),
+        h('div', { className: 'cage__badges cage__badges--art' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))),
+        h('div', { className: 'art-a__img' }, h('img', { className: 'cage__photo', src: 'assets/r760-' + PHOTO[c.id] + '.webp', alt: 'Dell PowerEdge R760 ' + c.name + ', front, bezel off', loading: 'lazy' }))),
       h('div', { className: 'art-a__map' }, h(Bays, { cage: c }), h(Legend, { c })));
   }
 
