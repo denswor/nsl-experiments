@@ -50,6 +50,8 @@ dell-pillar/      Refurbished Dell PowerEdge Servers pillar page, wide 1680 (sta
   hero-lab/       hero animation lab: every text / background / WebGL effect behind a switch, presets, slow-mo, reduced motion, #hash link
                   src.html → build.py → index.html (inlines the A2 edge SVG and logo); lab.js (controls, intros, CSS layers),
                   gl.js (raw WebGL2: depth parallax, ASCII, liquid), three-fx.js (Three.js: streams, hex field; vendor/three.module.min.js r187, lazy)
+dell-pillar-v2/   Dell Pillar v2: pillar header/hero + model catalog (catalog.js: data, filters A/B/C, Grid / List / Compare on NSL components)
+                  + Pillar sections; model.html = the model-r760 page (R760 data for every model); own ds/, vendor/, hero/, assets/
 configure-16g/    /configure/16th-gen-dell listing, variant A (sidebar filters, filter by model, grid / list, comparison band)
                   index.html: React 18 + own copy of the NSL bundle, tokens and fonts in ds/nsl/, React UMD in vendor/
 model-r760/       /server-models/dell-poweredge-r760 model page: index.html review shell (widths, theme, gallery dots / thumbs, notes),
