@@ -142,6 +142,8 @@ html{scroll-behavior:smooth}
 .cage__price s{font:400 16px/20px var(--font-mono);color:var(--neutral-400)}
 .cage__req{font:var(--text-body-sm);color:var(--text-secondary)}
 .cage__buy .nsl-btn{width:100%;justify-content:center}
+/* Row actions (Configure, Request a quote): primary-subtle at rest, ghost primary when the card or table row is hovered, filled primary on the button itself (as DS ProductCard) */
+.cage:hover .nsl-btn--primary-subtle:not(:hover),.t2 tbody tr:hover .nsl-btn--primary-subtle:not(:hover){border-color:var(--brand-default)}
 @container (max-width:860px){.cage__in{grid-template-columns:minmax(0,240px) minmax(0,1fr)}.cage__art{grid-row:1 / span 2}.cage__buy{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.cage__price{align-items:flex-start}}
 @container (max-width:560px){.cage__in{grid-template-columns:minmax(0,1fr)}.cage__art{grid-row:auto}.cage__buy{grid-column:auto;flex-direction:column;align-items:stretch}.cage__price{flex-direction:row;align-items:baseline;gap:8px;flex-wrap:wrap}}
 @media (prefers-reduced-motion:reduce){.cage,.cage__art svg{transition:none}.cage:hover{transform:none}.cage.is-flash{animation:none}}
@@ -505,7 +507,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
             ? h('div', { className: 'cage__price' }, h('small', null, 'Built on request'), h('span', { className: 'cage__req' }, 'Quote within 1 business day'))
             : h('div', { className: 'cage__price' }, h('small', null, 'Chassis from'), h('b', null, money(c.price)), c.old && h('s', null, money(c.old))),
           c.req
-            ? h(N.Button, { variant: 'ghost', size: 'lg', iconLeft: 'mail' }, 'Request a quote')
+            ? h(N.Button, { variant: 'primary-subtle', size: 'lg', iconLeft: 'mail' }, 'Request a quote')
             : h(N.Button, { variant: 'primary-subtle', size: 'lg', iconLeft: 'nsl-gear' }, 'Configure'))));
   }
 
@@ -538,7 +540,7 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
             h('td', { 'data-label': 'Status' }, badges.length ? h('div', { className: 'chips' }, badges.map((b) => h(N.ProductBadge, { key: b, type: b }))) : h('span', { className: 'dash' }, 'Configure online')),
             h('td', { 'data-label': 'From', className: 'num-r' }, c.req ? h('span', { className: 'dash' }, 'Quote') : h('span', { className: 'pr' }, h('b', null, money(c.price)), c.old && h('s', null, money(c.old)))),
             h('td', { className: 'act' }, c.req
-              ? h(N.Button, { variant: 'ghost', size: 'md' }, 'Request a quote')
+              ? h(N.Button, { variant: 'primary-subtle', size: 'md' }, 'Request a quote')
               : h(N.Button, { variant: 'primary-subtle', size: 'md', href: cageUrl(c) }, 'Configure')));
         })))),
       h('div', { className: 'legend' }, h(N.Tag, { size: 'sm', variant: 'outline', color: 'secondary' }, 'NVMe'), h('span', null, 'NVMe-capable bays'), h('span', null, 'Prices are for the bare chassis; CPUs, memory and drives are added in the configurator.')));
