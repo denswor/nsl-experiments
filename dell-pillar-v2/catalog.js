@@ -124,7 +124,8 @@
   const specs = (m) => [
     { icon: 'layers', text: m.gen + 'th Gen' },
     { icon: 'form', text: m.form },
-    { icon: 'cpu', text: m.cpuText }
+    { icon: 'cpu', text: m.cpuText },
+    { icon: 'storage', text: m.bays.map((b) => b[0]).join(', ') }
   ];
   const listSpecs = (m) => specs(m).concat([{ icon: 'ram', text: 'Up to ' + m.ram }, { icon: 'storage', text: m.bays.map((b) => b[0]).join(', ') }]);
   const priceOf = (m) => (m.price ? money(m.price) : 'Price on request');
@@ -142,7 +143,6 @@
   const rowSpecs = (m) => [
     { icon: 'cpu', text: m.cpuText },
     { icon: 'ram', text: 'Up to ' + m.ram + (m.gen >= 16 ? ' DDR5' : ' DDR4') },
-    { icon: 'storage', text: m.bays.map((b) => b[0]).join(', ') },
     { icon: 'form', text: m.form }
   ].concat(m.gpu ? [{ icon: 'layers', text: 'GPU: ' + m.gpu }] : []);
   function List(p) {
