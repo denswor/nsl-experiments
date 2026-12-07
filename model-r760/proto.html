@@ -304,6 +304,16 @@ html:not([data-gal="dots"]) .gal__dots{display:none}
 @media (hover:none){.gal__nav{display:none}}
 @media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}}
 @media (prefers-reduced-motion:reduce){.gal__slide img,.gal__dot{transition:none}}
+/* Phones: compact cage cards, two fit with ~1/5 of the third peeking (Lisa 12-07) */
+@media (max-width:719px){
+  .groups{gap:8px}
+  .grp{flex:0 0 calc((100vw - var(--cm) - 16px) / 2.2);padding:12px;gap:2px}
+  .grp__t{font:600 14px/18px var(--font-mono)}
+  .grp__bays{font:var(--text-body-xs)}
+  .grp svg.bays{height:20px;margin:6px 0 4px}
+  .grp__foot{flex-wrap:wrap;gap:0 6px}
+  .grp__foot b{font:700 14px/18px var(--font-mono)}
+}
 /* Chassis image variants */
 .cage__art{position:relative}
 .cage__photo{display:block;width:100%;height:auto;transition:transform .35s cubic-bezier(.2,0,0,1)}
