@@ -9,7 +9,8 @@
 <style>
 /* Model page R760 on NSL DS. Container = NSL grid: 1170 (margin 35), wide 1530 from 1680, fluid below 1024. */
 body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
-:where(a){color:var(--text-link)}:where(a):hover{color:var(--secondary-hover)}
+/* Plain links get text-link; no global hover colour, so DS components (header nav, footer, breadcrumbs) keep their own hover from the DS */
+:where(a){color:var(--text-link)}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .wrap{--cm:var(--grid-margin-tablet);box-sizing:border-box;width:100%;max-width:calc(var(--container-desktop) + 2 * var(--cm));margin:0 auto;padding-inline:var(--cm)}
