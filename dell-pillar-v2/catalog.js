@@ -255,7 +255,8 @@
         h('div', { className: 'ctb__r' },
           h('p', { className: 'catbar__n', 'aria-live': 'polite' }, h('b', null, p.n), p.n === 1 ? ' model' : ' models'),
           p.views)),
-      p.mode === 'f' && p.any && h('p', { className: 'ctb__sum' }, h('span', null, sum.join(' · ')), h('button', { type: 'button', className: 'catbar__clear', onClick: p.clear }, 'Clear all')));
+      /* F: the summary line keeps its height even when nothing is picked, so applying a filter doesn't push the list down (Lisa 12-08) */
+      p.mode === 'f' && h('p', { className: 'ctb__sum', 'aria-live': 'polite' }, p.any && h('span', null, sum.join(' · ')), p.any && h('button', { type: 'button', className: 'catbar__clear', onClick: p.clear }, 'Clear all')));
   }
 
   function FvPanel(p) {

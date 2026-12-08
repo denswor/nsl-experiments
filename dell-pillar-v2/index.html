@@ -893,7 +893,14 @@ body{overflow-x:clip}
 /* 12-08: site photos are wide (1U ~3:1, 2U ~2:1); 4:3 frame left big empty bands -> 2:1, top-aligned */
 .crow__media .nsl-img{aspect-ratio:2/1!important}
 /* 12-08: row padding shifted the 12 columns off the page grid -> list box moves out by the padding, so row content = container width */
-@media (min-width:1280px){.cat[data-l=b] .cat-list{margin-inline:calc(-1 * var(--space-24) - 1px)}}
+/* 12-08 (Lisa): framed list inside the container; row columns = page grid. The frame is drawn on top (::after) so it takes no width,
+   and the left padding comes out of the photo column only; price + button stay left-aligned in their 2 columns */
+@media (min-width:1280px){
+.cat[data-l=b] .cat-list{position:relative;border:0}
+.cat[data-l=b] .cat-list::after{content:"";position:absolute;inset:0;border:1px solid var(--border-default);border-radius:inherit;pointer-events:none;z-index:1}
+.cat[data-l=b] .crow{padding:var(--space-16) 0}
+.cat[data-l=b] .crow__media{padding-left:var(--space-24)}
+}
 /* 12-08: sticky thead + generation rows. Only >=1280: below that the table scrolls sideways, and a scroll box can't stick to the page. */
 @media (min-width:1280px){
 .cat .nsl-table-wrap:has(.cat-t){overflow:visible}
@@ -910,7 +917,7 @@ body{overflow-x:clip}
 .fdd--sm .fdd__btn{min-width:0;max-width:240px;gap:6px;padding-right:6px}
 .fdd--sm .fdd__lbl{font-weight:600;gap:4px}
 .fdd--sm .nsl-count{transform:scale(.9)}
-.ctb__sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--space-12);margin:var(--space-12) 0 0;font:var(--text-body-sm);color:var(--text-secondary)}
+.ctb__sum{display:flex;flex-wrap:wrap;align-items:center;gap:4px var(--space-12);margin:var(--space-12) 0 0;font:var(--text-body-sm);color:var(--text-secondary);min-height:20px}
 .ctb__sum .catbar__clear{margin-left:0;font-size:13px}
 .catf--t+.cat-grid,.catf--t+.cat-list,.catf--t+div{margin-top:0}
 @media (max-width:719px){.fdd--sm .fdd__btn{max-width:none}.ctb__r{width:100%;justify-content:space-between}}
