@@ -544,10 +544,12 @@ function MiniCard(p){
       p.price ? h('div', { className: 'mpc__foot' },
         h('span', { className: 'mpc__price' }, c.old ? h('s', null, money(c.old)) : null, h('span', null, 'from'), h('b', null, money(c.price)))) : null));
 }
+/* prices (and Sale/discount badges) in Cards + links are hidden for now (Lisa 12-08); true brings them back */
+var MPX_PRICES = false;
 function MiniCards(p){ return h('div', { className: 'mpc' + (p.rows ? ' mpc--r' + p.rows : '') }, MP_CARDS.map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
 function navItem(x){ return Object.assign({ name: x[0], tag: x[1] }, x[2] || {}); }
 function CardsLinks(p){
-  return h('div', { className: 'mpx' }, h(MiniCards, { price: true }),
+  return h('div', { className: 'mpx' }, h(MiniCards, { price: MPX_PRICES }),
     h('div', { className: 'mpx__links' }, MP_SIDE.map(function(col, i){
       return h('div', { key: i, className: 'nsl-catmenu__col' }, col.map(function(blk){
         return h('div', { key: blk.title, className: 'nsl-catmenu__block' }, h(N.NavHeading, { title: blk.title, tag: blk.tag }),
