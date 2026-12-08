@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Header · Catalog menu</title>
-<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Most popular tab plus brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Most popular has four switchable layouts: text links across vendors, small server cards, cards with starting prices, and cards beside text links, with a switch for the number of cards. Light and Black Friday dark versions. Built on the NSL design system.">
+<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Best Offers tab plus brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Best Offers has two layouts: rows of small server cards without prices, or cards with starting prices beside two columns of text links; the grid adapts to 1170 and 1530 containers. Light and Black Friday dark versions. Built on the NSL design system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="tokens.css">
@@ -121,17 +121,29 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .nsl-catmenu__brand .nsl-catmenu__bname{white-space:nowrap}
 .cx-bf-banner{height:52px}
 @media (max-width:1240px){.cx-bf-banner{display:none}}
-.mpc{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 30px}
+/* Best Offers. Desktop 1170: cards 3 of 12 cols (4 per row); layout 2 = 2x2 cards in 6 cols + 2 link columns in 6.
+   Wide 1530 (from 1680): cards 2 of 12 cols (6 per row); layout 2 = 3x2 cards + 2 link columns. */
+.mpc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 30px}
+.mpc--r1 .mpc__card:nth-child(n+5),.mpc--r2 .mpc__card:nth-child(n+9){display:none}
 .mpx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 30px;align-items:start}
-.mpx .mpc{grid-column:span 4;grid-template-columns:repeat(2,minmax(0,1fr))}
-.mpx__links{grid-column:span 8;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 30px}
+.mpx .mpc{grid-column:span 6;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mpx .mpc__card:nth-child(n+5){display:none}
+.mpx__links{grid-column:span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 30px}
+@media (min-width:1680px){
+  .mpc{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mpc--r1 .mpc__card:nth-child(n+5),.mpc--r2 .mpc__card:nth-child(n+9){display:flex}
+  .mpc--r1 .mpc__card:nth-child(n+7),.mpc--r2 .mpc__card:nth-child(n+13){display:none}
+  .mpx .mpc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mpx .mpc__card:nth-child(n+5){display:flex}
+  .mpx .mpc__card:nth-child(n+7){display:none}
+}
 .mpx__links .nsl-catmenu__block ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
 .mpx__links .nsl-catmenu__col{display:flex;flex-direction:column;gap:24px;min-width:0}
 .mpc__card{display:flex;flex-direction:column;border:1px solid var(--border-default);border-radius:var(--radius-md,8px);overflow:hidden;background:var(--bg-default);color:inherit;text-decoration:none;transition:border-color .16s,box-shadow .16s,transform .16s}
 .mpc__card:hover{border-color:var(--brand-default);box-shadow:0 8px 20px -10px var(--black-alpha-20,rgba(0,0,0,.2));transform:translateY(-2px)}
 .mpc__card:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
 .mpc__img{position:relative;height:88px;display:flex;align-items:center;justify-content:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border-default);color:var(--icon-default)}
-.mpc__img img{max-width:78%;max-height:56px;object-fit:contain;transition:transform .24s}
+.mpc__img img{max-width:min(78%,160px);max-height:56px;object-fit:contain;transition:transform .24s}
 .mpc__card:hover .mpc__img img{transform:scale(1.04)}
 .mpc__img--none{background:var(--bg-subtle)}
 .mpc__badges{position:absolute;left:8px;top:8px;display:flex;gap:4px}
@@ -153,7 +165,7 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .bf .mpc__img{background:#fff;border-bottom-color:transparent}
 .bf .mpc__img--none{background:#2a1a42}
 .bf .mpc__card:hover{border-color:#ff8fc8;box-shadow:0 0 0 1px rgba(203,28,104,.4),0 12px 28px -12px rgba(203,28,104,.45)}
-@media (max-width:1100px){.mpc{grid-template-columns:repeat(4,minmax(0,1fr))}.mpx .mpc{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px}.mpx__links{grid-column:1/-1}}
+@media (max-width:1100px){.mpx .mpc{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px}.mpx__links{grid-column:1/-1}}
 .thm--mp{bottom:64px}
 .thm--n{bottom:112px}
 
@@ -507,11 +519,11 @@ var MP_CARDS = [
   { name: 'HPE ProLiant DL360 Gen10', specs: [['ph-size', '1U · Gen10'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1180 },
   { name: 'Lenovo ThinkSystem SR650', specs: [['ph-size', '2U · Lenovo'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1450 }
 ];
-var MP_CARDS_BRAND = { title: 'Most popular', logo: 'mp', categories: [{ title: 'Most popular', all: { label: 'All popular servers' }, columns: [] }] };
-var MP_OPTS = [[1, '1 · Ссылки'], [2, '2 · Карточки'], [3, '3 · Карточки + цена'], [4, '4 · Карточки + ссылки']];
-var MP_NS = [4, 6, 8, 12];
+var MP_CARDS_BRAND = { title: 'Best Offers', logo: 'mp', categories: [{ title: 'Best Offers', all: { label: 'All best offers' }, columns: [] }] };
+var MP_OPTS = [[1, '1 · Карточки'], [2, '2 · Карточки + ссылки']];
+var MP_NS = [[1, '1 ряд'], [2, '2 ряда']];
 /* links beside the cards in layout 4: the rackmount columns of variant 1, merged into three */
-var MP_SIDE = (function(){ var c = MP_LINKS.categories[0].columns; return [c[0], c[1], c[2].concat(c[3])]; })();
+var MP_SIDE = (function(){ var c = MP_LINKS.categories[0].columns; return [[c[1][0], c[0][0]], c[2].concat(c[3])]; })();
 function money(v){ return '$' + v.toLocaleString('en-US'); }
 function MiniCard(p){
   var c = p.c;
@@ -525,10 +537,10 @@ function MiniCard(p){
       p.price ? h('div', { className: 'mpc__foot' },
         h('span', { className: 'mpc__price' }, c.old ? h('s', null, money(c.old)) : null, h('span', null, 'from'), h('b', null, money(c.price)))) : null));
 }
-function MiniCards(p){ return h('div', { className: 'mpc' }, MP_CARDS.slice(0, p.n).map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
+function MiniCards(p){ return h('div', { className: 'mpc' + (p.rows ? ' mpc--r' + p.rows : '') }, MP_CARDS.map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
 function navItem(x){ return Object.assign({ name: x[0], tag: x[1] }, x[2] || {}); }
 function CardsLinks(p){
-  return h('div', { className: 'mpx' }, h(MiniCards, { n: p.n, price: true }),
+  return h('div', { className: 'mpx' }, h(MiniCards, { price: true }),
     h('div', { className: 'mpx__links' }, MP_SIDE.map(function(col, i){
       return h('div', { key: i, className: 'nsl-catmenu__col' }, col.map(function(blk){
         return h('div', { key: blk.title, className: 'nsl-catmenu__block' }, h(N.NavHeading, { title: blk.title, tag: blk.tag }),
@@ -550,17 +562,18 @@ function App(){
     function hashTheme(){ return location.hash === '#black-friday' ? 'bf' : 'light'; }
   var st = useState({ concept: 'a', theme: hashTheme(), slow: 1, rm: false }), cfg = st[0], setCfg = st[1];
   var o = useState(null), open = o[0], setOpenRaw = o[1];
-  var mpS = useState(function(){ try { return +localStorage.getItem('nsl-hdr-mp') || 1; } catch (e) { return 1; } }), mp = mpS[0], setMpRaw = mpS[1];
-  function setMp(v){ try { localStorage.setItem('nsl-hdr-mp', v); } catch (e) {} setMpRaw(v); }
-  var nS = useState(function(){ try { return +localStorage.getItem('nsl-hdr-mpn') || 6; } catch (e) { return 6; } }), mpn = nS[0], setNRaw = nS[1];
-  function setN(v){ try { localStorage.setItem('nsl-hdr-mpn', v); } catch (e) {} setNRaw(v); }
+  var mpS = useState(function(){ try { return +localStorage.getItem('nsl-hdr-bo') || 1; } catch (e) { return 1; } }), mp = mpS[0], setMpRaw = mpS[1];
+  function setMp(v){ try { localStorage.setItem('nsl-hdr-bo', v); } catch (e) {} setMpRaw(v); }
+  var nS = useState(function(){ try { return +localStorage.getItem('nsl-hdr-bon') || 1; } catch (e) { return 1; } }), mpn = nS[0], setNRaw = nS[1];
+  function setN(v){ try { localStorage.setItem('nsl-hdr-bon', v); } catch (e) {} setNRaw(v); }
   var hostS = useState(null), host = hostS[0], setHost = hostS[1];
   useEffect(function(){
     var mo = new MutationObserver(function(){ var x = mpScan(); setHost(function(cur){ return cur === x ? cur : x; }); });
     mo.observe(document.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     return function(){ mo.disconnect(); };
   }, []);
-  var catalog = [mp === 1 ? MP_LINKS : MP_CARDS_BRAND].concat(BASE_CATALOG);
+  if (mp !== 1 && mp !== 2) mp = 1;
+  var catalog = [MP_CARDS_BRAND].concat(BASE_CATALOG);
   var openRef = useRef(null), busy = useRef(false);
   S.concept = cfg.concept; S.theme = cfg.theme; S.slow = cfg.slow; S.rm = cfg.rm;
   document.documentElement.style.setProperty('--slow', cfg.slow);
@@ -612,11 +625,11 @@ function App(){
         })))
     ),
     h('div', { className: 'scrim' }),
-    mp !== 1 && host ? ReactDOM.createPortal(mp === 4 ? h(CardsLinks, { n: mpn }) : h(MiniCards, { n: mpn, price: mp === 3 }), host) : null,
-    mp !== 1 ? h('div', { className: 'thm thm--n', role: 'group', 'aria-label': 'Number of cards', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_NS.map(function(n){
-      return h('button', { key: n, className: mpn === n ? 'on' : '', 'aria-pressed': mpn === n, onClick: function(){ setN(n); } }, n + ' карт.');
+    host ? ReactDOM.createPortal(mp === 2 ? h(CardsLinks) : h(MiniCards, { rows: mpn === 2 ? 2 : 1, price: false }), host) : null,
+    mp === 1 ? h('div', { className: 'thm thm--n', role: 'group', 'aria-label': 'Number of cards', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_NS.map(function(n){
+      return h('button', { key: n[0], className: mpn === n[0] ? 'on' : '', 'aria-pressed': mpn === n[0], onClick: function(){ setN(n[0]); } }, n[1]);
     })) : null,
-    h('div', { className: 'thm thm--mp', role: 'group', 'aria-label': 'Most popular variant', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_OPTS.map(function(o){
+    h('div', { className: 'thm thm--mp', role: 'group', 'aria-label': 'Best Offers layout', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_OPTS.map(function(o){
       return h('button', { key: o[0], className: mp === o[0] ? 'on' : '', 'aria-pressed': mp === o[0], onClick: function(){ setMp(o[0]); } }, o[1]);
     })),
     h('div', { className: 'thm', role: 'group', 'aria-label': 'Theme', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [['light', 'Обычная'], ['bf', 'Black Friday']].map(function(o){
