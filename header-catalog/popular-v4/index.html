@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Header · Catalog menu · Popular</title>
+<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a first Popular tab with an animated glass star icon and five tab styles (star + BEST SELLERS wordmark, TOP PICKS or Bestsellers logo with a Popular Servers label, with or without the star), text links to popular models of all vendors grouped by form factor, brand tabs, light and dark theme.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="bundle.css">
+<style>
+html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);color:var(--text-primary)}
+*{box-sizing:border-box}
+
+/* ---------- theme toggle (prototype only) ---------- */
+.thm{position:fixed;right:16px;bottom:16px;z-index:70;display:inline-flex;padding:3px;border-radius:999px;background:#1b1724;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.thm button{border:0;background:transparent;color:rgba(255,255,255,.75);padding:6px 12px;border-radius:999px;font:500 12px/16px var(--font-mono);cursor:pointer}
+.thm button:hover{color:#fff}
+.thm button.on{background:#fff;color:#1b1724}
+.thm button:focus-visible{outline:2px solid #f77fb8;outline-offset:1px}
+
+/* ---------- page ---------- */
+.site{position:relative;min-height:100vh;background:var(--bg-default)}
+.hwrap{position:sticky;top:0;z-index:40}
+.page{transform-origin:50% 0;padding-bottom:120px}
+.hero{max-width:1170px;margin:0 auto;padding:72px 0 56px;display:grid;grid-template-columns:7fr 5fr;gap:30px;align-items:center}
+.hero h1{margin:0 0 16px;font:var(--text-heading-display);color:var(--text-primary)}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#2e67b1,#92278e 60%,#cb1c68);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;font:var(--text-body-lg);color:var(--text-secondary)}
+.hero__img{aspect-ratio:4/3;border-radius:8px;background:var(--bg-subtle);display:flex;align-items:center;justify-content:center;color:var(--icon-default)}
+.cards{max-width:1170px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:30px}
+.sec-t{max-width:1170px;margin:0 auto 24px;font:var(--text-heading-xl)}
+
+.scrim{position:fixed;left:0;right:0;bottom:0;z-index:30;pointer-events:none;opacity:0;background:rgba(17,12,28,.38)}
+.scrim.is-blur{backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+
+/* brand tab labels: mono bold like DS tab labels (heading-xs). In the bundle they share .nsl-catmenu__bname with bestseller names and pick up sans 14/16 */
+.nsl-catmenu__brand .nsl-catmenu__bname{font:var(--text-heading-xs);letter-spacing:0;color:inherit;transition:color calc(160ms*var(--slow))}
+/* current brand = primary (the bestseller-name color on the shared class used to override it) */
+.nsl-catmenu__brand.is-active .nsl-catmenu__bname,.nsl-catmenu__brand:hover .nsl-catmenu__bname{color:var(--brand-default)}
+.dk .nsl-catmenu__brand.is-active .nsl-catmenu__bname,.dk .nsl-catmenu__brand:hover .nsl-catmenu__bname{color:#f77fb8}
+
+/* wide container from 1680: page and catalog panel content go 1530 */
+@media (min-width:1680px){
+  .nsl-catmenu__in{max-width:var(--container-wide)}
+  .hero,.cards,.sec-t{max-width:var(--container-wide)}
+}
+
+/* shared motion polish */
+.nsl-catmenu__cat{transition:background-color calc(160ms*var(--slow)),color calc(160ms*var(--slow)),border-color calc(160ms*var(--slow))}
+.nsl-catmenu__brand{transition:color calc(160ms*var(--slow)),border-color calc(160ms*var(--slow))}
+.cx-clone{position:fixed!important;left:0!important;top:0!important;right:auto!important;width:0;height:0;overflow:visible;z-index:41;pointer-events:none;background:transparent!important;box-shadow:none!important}
+.cx-clone>*{position:fixed!important;margin:0!important;box-sizing:border-box}
+.cx-ghost{position:fixed;z-index:39;pointer-events:none;will-change:left,top,width,height}
+
+/* concept B: travelling indicators */
+.cx-b .nsl-catmenu__brands,.cx-b .nsl-catmenu__cats{position:relative}
+.cx-b .nsl-catmenu__brand.is-active{border-bottom-color:transparent!important}
+.cx-b .nsl-catmenu__cat{position:relative;z-index:1}
+.cx-b .nsl-catmenu__cat.is-active{background:transparent!important}
+.cx-ind{position:absolute;left:0;pointer-events:none}
+.cx-ind--bar{bottom:-1px;height:2px;background:var(--brand-default);z-index:2}
+.cx-ind--pill{top:0;height:32px;border-radius:var(--radius-sm);background:var(--brand-default);z-index:0}
+.cx-a .cx-ind,.cx-c .cx-ind{display:none}
+
+/* ---------- Dark theme: only the catalog panel goes dark and fills the viewport ---------- */
+.dk{--dk-panel:#140b22;--dk-raise:#1e1231;--dk-line:rgba(255,255,255,.12);--dk-glow:146,39,142}
+.dk .nsl-catmenu,.dk .cx-clone,.dk .cx-darktok{
+  --bg-default:var(--dk-panel);--bg-subtle:var(--dk-raise);--bg-muted:#2a1a42;
+  --text-primary:#f3eefb;--text-secondary:rgba(243,238,251,.62);--icon-default:rgba(243,238,251,.62);
+  --border-default:var(--dk-line);--border-secondary-subtle:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.4);
+  --secondary-default:#ff8fc8;--text-link:#ff8fc8;--neutral-400:rgba(243,238,251,.4);
+  color-scheme:dark}
+/* full-viewport panel in both themes; page scroll is not locked (no scrollbar jump), wheel over the panel is contained in JS */
+.nsl-catmenu{height:calc(100vh - var(--hb,112px));height:calc(100dvh - var(--hb,112px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.nsl-catmenu__in{min-height:calc(100% - 16px)}
+.nsl-catmenu__all{margin-bottom:24px}
+.nsl-catmenu__foot{margin-top:auto}
+.dk .nsl-catmenu{background:
+   radial-gradient(520px 320px at var(--mx,30%) var(--my,0%),rgba(var(--dk-glow),.30),transparent 70%),
+   radial-gradient(900px 260px at 50% 0,rgba(203,28,104,.10),transparent 70%),
+   var(--dk-panel);background-attachment:local;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;box-shadow:none}
+.dk .nsl-catmenu__logo svg{filter:brightness(0) invert(1);opacity:.7;transition:opacity .2s}
+.dk .nsl-catmenu__brand.is-active .nsl-catmenu__logo svg,.dk .nsl-catmenu__brand:hover .nsl-catmenu__logo svg{opacity:1}
+.dk .nsl-catmenu__brand{color:rgba(243,238,251,.7)}
+.dk .nsl-catmenu__brand.is-active,.dk .nsl-catmenu__brand:hover{color:#fff!important}
+.nsl-catmenu__brand.is-active{border-bottom-color:var(--brand-default)!important}
+.dk .nsl-catmenu__brand.is-active{border-bottom-color:#f77fb8!important}
+.dk.cx-b .nsl-catmenu__brand.is-active{border-image:none!important}
+.dk .cx-ind--bar{background:#f77fb8}
+.dk .cx-ind--pill{background:var(--brand-default)}
+.dk .nsl-catmenu__cat{border-color:rgba(255,255,255,.18)!important;color:#f3eefb}
+.dk .nsl-catmenu__cat:hover{border-color:#ff8fc8!important;color:#ff8fc8}
+.dk .nsl-catmenu__cat.is-active{background:var(--brand-default)!important;border-color:var(--brand-default)!important;color:#fff!important}
+.dk.cx-b .nsl-catmenu__cat.is-active{background:transparent!important;box-shadow:none}
+.dk .nsl-catmenu__foot{border-top-color:rgba(255,255,255,.14)}
+.dk .nsl-catmenu__help b{color:#fff}
+.dk .nsl-catmenu__contacts a.nsl-catmenu__tel{color:#fff}
+.dk .nsl-navhead:hover{border-bottom-color:rgba(247,127,184,.6)}
+.dk .nsl-navhead:hover .nsl-navhead__title{color:#ff8fc8}
+.dk .nsl-catmenu .nsl-mtag{color:rgba(243,238,251,.7)}
+.dk .nsl-mtag.nsl-mtag--discount{background:rgba(203,28,104,.22);border-color:#cb1c68!important;color:#ffb3d8;box-shadow:0 0 10px rgba(203,28,104,.35)}
+.dk .nsl-mtag.nsl-mtag--sale{border-color:#ff6b6b!important;color:#ff8a8a}
+
+
+/* ---------- Popular tab (star) ---------- */
+.nsl-catmenu__brand.mp-tab{position:relative}
+.bo-ic{display:block;position:relative;flex:none;width:72px;height:72px;pointer-events:none}
+.bo-ic img.bo-dk,.root:not(.dk) .bo-ic img.bo-lt{display:block}
+.bo-ic img.bo-lt,.root:not(.dk) .bo-ic img.bo-dk{display:none}
+/* light theme: Lisa's white-background star, multiply drops the white into the page */
+.bo-ic img.bo-lt{mix-blend-mode:multiply}
+.bo-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s}
+/* glints: a light band sweeps across the star (masked by the star's own alpha) every 6s; on hover it runs every 1.6s, brighter,
+   and the star lifts a little. Small four-point sparkles flash on the tips after each sweep. Pure CSS, off under reduced motion. */
+.bo-gl{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(img/star-still.webp) center/contain no-repeat;mask:url(img/star-still.webp) center/contain no-repeat;mix-blend-mode:screen;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bo-gl::before,.bo-gl::after{content:"";position:absolute;inset:-40%;background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.15) 41%,#fff 48%,rgba(255,255,255,.95) 50%,rgba(245,215,255,.25) 56%,transparent 62%,transparent 66%,rgba(255,255,255,.55) 68%,transparent 70%);transform:translateX(-60%)}
+.bo-gl::before{animation:bo-sweep 6s cubic-bezier(.4,0,.6,1) infinite 1.2s}
+.bo-gl::after{opacity:0;animation:bo-sweep-h 1.6s cubic-bezier(.4,0,.6,1) infinite;animation-play-state:paused}
+@keyframes bo-sweep{0%{transform:translateX(-60%)}25%{transform:translateX(60%)}100%{transform:translateX(60%)}}
+@keyframes bo-sweep-h{0%{transform:translateX(-60%)}60%{transform:translateX(60%)}100%{transform:translateX(60%)}}
+.mp-tab:hover .bo-gl::after,.mp-tab:focus-visible .bo-gl::after{opacity:1;animation-play-state:running}
+.mp-tab:hover .bo-gl::before,.mp-tab:focus-visible .bo-gl::before{opacity:0}
+.mp-tab:hover .bo-ic img,.mp-tab:focus-visible .bo-ic img{transform:scale(1.06) rotate(-4deg);filter:brightness(1.12) saturate(1.1)}
+.mp-tab:hover .bo-gl,.mp-tab:focus-visible .bo-gl{transform:scale(1.06) rotate(-4deg)}
+.bo-sp{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #e9b8ff);opacity:0;transform:scale(0);animation:bo-spark 6s ease-out infinite;pointer-events:none}
+.bo-sp1{left:54%;top:13%;animation-delay:2s}
+.bo-sp2{left:92%;top:44%;animation-delay:2.25s;width:14px;height:14px;margin:-7px 0 0 -7px}
+.bo-sp3{left:25%;top:89%;animation-delay:1.85s;width:12px;height:12px;margin:-6px 0 0 -6px}
+@keyframes bo-spark{0%{opacity:0;transform:scale(0) rotate(0)}4%{opacity:1;transform:scale(1) rotate(45deg)}11%{opacity:0;transform:scale(.2) rotate(90deg)}100%{opacity:0;transform:scale(0)}}
+.mp-tab:hover .bo-sp{animation-duration:1.6s}
+.mp-tab:hover .bo-sp1{animation-delay:.5s}.mp-tab:hover .bo-sp2{animation-delay:.65s}.mp-tab:hover .bo-sp3{animation-delay:.4s}
+.root:not(.dk) .bo-sp{filter:drop-shadow(0 0 2px #b14bd8) drop-shadow(0 0 4px #c77dff)}
+@media (prefers-reduced-motion:reduce){.bo-gl,.bo-sp{display:none}.mp-tab:hover .bo-ic img{transform:none}}
+.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{display:none;filter:none!important;opacity:1!important}
+.nsl-catmenu__brand.mp-tab{color:var(--text-primary)}
+.dk .nsl-catmenu__brand.mp-tab{color:rgba(243,238,251,.8)}
+.dk .nsl-catmenu__brand.mp-tab.is-active,.dk .nsl-catmenu__brand.mp-tab:hover{color:#f77fb8!important}
+.dk .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{color:rgba(255,255,255,.7);transition:color .2s}
+.dk .nsl-catmenu__brand.mp-tab.is-active .nsl-catmenu__logo svg,.dk .nsl-catmenu__brand.mp-tab:hover .nsl-catmenu__logo svg{color:#fff}
+.mp-hide{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 1. star + BEST SELLERS wordmark: star 72px, wordmark 47.5px, top = brand logos top, SELLERS baseline 13px above the underline */
+.m-starwm .nsl-catmenu__brand.mp-tab{flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{display:flex;align-items:flex-end;gap:6px;width:auto;height:72px;margin:-16px 0 -6px -4px;overflow:visible}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-big{display:block;height:47.5px;width:auto;margin-bottom:10.5px}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__bname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 2-3. TOP PICKS / Bestsellers as a 24px logo, "Popular Servers" label below, like the brand tabs */
+.m-tp .bo-ic,.m-bs .bo-ic{display:none}
+.m-tp .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-tp,.m-startp .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-tp,
+.m-bs .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-bs,.m-starbs .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-bs{display:block;height:24px;width:auto}
+/* + star on the left: the star hangs left of the logo + label column, as in the fire + text tab */
+.m-startp .nsl-catmenu__brand.mp-tab,.m-starbs .nsl-catmenu__brand.mp-tab{padding-left:76px!important}
+.m-startp .bo-ic,.m-starbs .bo-ic{position:absolute;left:-4px;bottom:4px}
+.thm--ic{bottom:64px}
+.nsl-catmenu__cols:has(> .mpc),.nsl-catmenu__cols:has(> .mpx){display:block}
+.nsl-catmenu__brands{gap:28px}
+.nsl-catmenu__brand .nsl-catmenu__bname{white-space:nowrap}
+/* Best Offers. Desktop 1170: cards 3 of 12 cols (4 per row); layout 2 = 2x2 cards in 6 cols + 2 link columns in 6.
+   Wide 1530 (from 1680): cards 2 of 12 cols (6 per row); layout 2 = 3x2 cards + 2 link columns. */
+.mpc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 30px}
+.mpc--r1 .mpc__card:nth-child(n+5),.mpc--r2 .mpc__card:nth-child(n+9){display:none}
+.mpx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:0 30px;align-items:start}
+.mpx .mpc{grid-column:span 6;grid-template-columns:repeat(2,minmax(0,1fr))}
+.mpx .mpc__card:nth-child(n+5){display:none}
+.mpx__links{grid-column:span 6;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 30px}
+@media (min-width:1680px){
+  .mpc{grid-template-columns:repeat(6,minmax(0,1fr))}
+  .mpc--r1 .mpc__card:nth-child(n+5),.mpc--r2 .mpc__card:nth-child(n+9){display:flex}
+  .mpc--r1 .mpc__card:nth-child(n+7),.mpc--r2 .mpc__card:nth-child(n+13){display:none}
+  .mpx .mpc{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mpx .mpc__card:nth-child(n+5){display:flex}
+  .mpx .mpc__card:nth-child(n+7){display:none}
+}
+.mpx__links .nsl-catmenu__block ul{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.mpx__links .nsl-catmenu__col{display:flex;flex-direction:column;gap:24px;min-width:0}
+.mpc__card{display:flex;flex-direction:column;border:1px solid var(--border-default);border-radius:var(--radius-md,8px);overflow:hidden;background:var(--bg-default);color:inherit;text-decoration:none;transition:border-color .16s,box-shadow .16s,transform .16s}
+.mpc__card:hover{border-color:var(--brand-default);box-shadow:0 8px 20px -10px var(--black-alpha-20,rgba(0,0,0,.2));transform:translateY(-2px)}
+.mpc__card:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
+.mpc__img{position:relative;height:88px;display:flex;align-items:center;justify-content:center;padding:12px 16px;background:#fff;border-bottom:1px solid var(--border-default);color:var(--icon-default)}
+.mpc__img img{max-width:min(78%,160px);max-height:56px;object-fit:contain;transition:transform .24s}
+.mpc__card:hover .mpc__img img{transform:scale(1.04)}
+.mpc__img--none{background:var(--bg-subtle)}
+/* layout 4: same cards without the photo band */
+.mpc--noimg .mpc__img{display:none}
+.mpc__badges{position:absolute;left:8px;top:8px;display:flex;gap:4px}
+.mpc .nsl-mtag{height:16px;font-size:11px;line-height:14px;padding:0 4px;border-color:var(--border-secondary-subtle);background:var(--bg-default)}
+.mpc__b{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;flex:1}
+.mpc__name{font:600 14px/18px var(--font-sans);color:var(--text-primary)}
+.mpc__card:hover .mpc__name{color:var(--secondary-default);text-decoration:underline;text-underline-offset:2px}
+.mpc__specs{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;font:400 12px/16px var(--font-sans);color:var(--text-secondary)}
+.mpc__specs li{display:flex;align-items:flex-start;gap:6px}
+.mpc__specs .nsl-icon{margin-top:1px}
+.mpc__specs .nsl-icon{flex:none;color:var(--icon-default)}
+.mpc__foot{display:flex;margin-top:auto;padding-top:6px}
+.mpc__price{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
+.mpc__price s{font:400 12px/16px var(--font-sans);color:var(--neutral-400)}
+.mpc__price span{font:400 12px/16px var(--font-mono);color:var(--text-secondary)}
+.mpc__price b{font:600 16px/20px var(--font-mono);color:var(--text-primary)}
+.mpc__card:hover .mpc__price b{color:var(--secondary-default)}
+.dk .mpc__card{background:var(--dk-raise)}
+.dk .mpc__img{background:#fff;border-bottom-color:transparent}
+.dk .mpc__img--none{background:#2b2734}
+.dk .mpc__card:hover{border-color:#ff8fc8;box-shadow:0 12px 28px -12px rgba(0,0,0,.6)}
+@media (max-width:1100px){.mpx .mpc{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px}.mpx__links{grid-column:1/-1}}
+.thm--mp{bottom:64px}
+.thm--n{bottom:112px}
+
+/* ---------- Sale / discount badges: "Выгода зелёным" (variant 4) ---------- */
+.site .nsl-mtag.nsl-mtag--sale,.site .nsl-mtag.nsl-mtag--discount{height:18px;padding:0 6px;font:600 11px/16px var(--font-mono);border:0!important;border-radius:var(--radius-xs);box-shadow:none}
+.site .nsl-mtag--sale{text-transform:uppercase;letter-spacing:.04em}
+.site .nsl-mtag.nsl-mtag--sale{background:#b91c1c;color:#fff}
+.site .nsl-mtag.nsl-mtag--discount{background:#047857;color:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="bundle.js"></script>
+<script>
+(function(){
+var h = React.createElement, N = window.NSL, useState = React.useState, useRef = React.useRef, useLayoutEffect = React.useLayoutEffect, useEffect = React.useEffect;
+
+/* ---------- motion helpers ---------- */
+var S = { concept: 'a', theme: 'light', slow: 1, rm: false };
+var RM_MQ = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+function rm(){ return S.rm || RM_MQ.matches; }
+function d(ms){ return ms * S.slow; }
+var EASE = {
+  out: 'cubic-bezier(.2,.8,.2,1)',        /* standard decelerate */
+  in: 'cubic-bezier(.4,0,1,1)',           /* exit accelerate */
+  emph: 'cubic-bezier(.3,0,0,1)',         /* emphasized */
+  std: 'cubic-bezier(.4,0,.2,1)'
+};
+/* spring → CSS linear() easing (Chrome/Safari/Firefox current) */
+function spring(stiff, damp, mass){
+  mass = mass || 1; var w0 = Math.sqrt(stiff / mass), z = damp / (2 * Math.sqrt(stiff * mass));
+  var wd = w0 * Math.sqrt(Math.max(1e-6, 1 - z * z)), T = 0, pts = [];
+  function x(t){ return z < 1 ? 1 - Math.exp(-z * w0 * t) * (Math.cos(wd * t) + (z * w0 / wd) * Math.sin(wd * t)) : 1 - Math.exp(-w0 * t) * (1 + w0 * t); }
+  /* find settle time */
+  for (T = 0.05; T < 4; T += 0.01) { var ok = true; for (var k = 0; k < 20; k++) if (Math.abs(1 - x(T + k * 0.01)) > 0.002) { ok = false; break; } if (ok) break; }
+  for (var i = 0; i <= 48; i++) pts.push(+x(T * i / 48).toFixed(4));
+  pts[48] = 1;
+  return { easing: 'linear(' + pts.join(',') + ')', ms: Math.round(T * 1000) };
+}
+var SPR_PANEL = spring(260, 24), SPR_IND = spring(380, 30), SPR_H = spring(300, 30);
+var supportsLinear = (function(){ try { return CSS.supports('animation-timing-function', 'linear(0, 1)'); } catch (e) { return false; } })();
+function sp(s, fallbackMs){ return supportsLinear ? s : { easing: EASE.emph, ms: fallbackMs }; }
+
+function $(s, r){ return (r || document).querySelector(s); }
+function menuEl(){ return $('.nsl-catmenu'); }
+function inner(m){ return m.querySelector('.nsl-catmenu__in'); }
+/* the rows of the panel, with the column grid split into its columns */
+function rows(m){
+  var out = [];
+  Array.prototype.forEach.call(inner(m).children, function(c){
+    if (c.classList.contains('nsl-catmenu__cols')) Array.prototype.forEach.call(c.children, function(col){ out.push(col); });
+    else out.push(c);
+  });
+  return out;
+}
+function cancelAll(el){ if (!el) return; el.getAnimations({ subtree: true }).forEach(function(a){ a.cancel(); }); }
+function headerBottom(){ var hd = $('.nsl-header'); return hd ? hd.getBoundingClientRect().bottom : 112; }
+function scrim(){ return $('.scrim'); }
+function pageEl(){ return $('.page'); }
+
+function scrimIn(blur){
+  var s = scrim(); s.style.top = headerBottom() + 'px'; s.classList.toggle('is-blur', !!blur);
+  return s.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(rm() ? 150 : 280), easing: EASE.out, fill: 'forwards' });
+}
+function scrimOut(){
+  var s = scrim(); var a = s.animate([{ opacity: getComputedStyle(s).opacity }, { opacity: 0 }], { duration: d(rm() ? 120 : 200), easing: EASE.in, fill: 'forwards' });
+  return a.finished;
+}
+
+/* ---------- B: travelling indicators ---------- */
+function ensureInd(m){
+  var br = m.querySelector('.nsl-catmenu__brands'), ct = m.querySelector('.nsl-catmenu__cats');
+  if (br && !br.querySelector('.cx-ind--bar')) { var b = document.createElement('i'); b.className = 'cx-ind cx-ind--bar'; br.appendChild(b); }
+  if (ct && !ct.querySelector('.cx-ind--pill')) { var p = document.createElement('i'); p.className = 'cx-ind cx-ind--pill'; ct.appendChild(p); }
+}
+function placeInd(m, animate){
+  if (!m) return; ensureInd(m);
+  var pairs = [['.nsl-catmenu__brands', '.nsl-catmenu__brand.is-active', '.cx-ind--bar'], ['.nsl-catmenu__cats', '.nsl-catmenu__cat.is-active', '.cx-ind--pill']];
+  pairs.forEach(function(p){
+    var box = m.querySelector(p[0]), act = m.querySelector(p[1]), ind = box && box.querySelector(p[2]);
+    if (!box || !ind) return;
+    if (!act) { ind.style.opacity = 0; return; }
+    var x = act.offsetLeft, w = act.offsetWidth, y = act.offsetTop;
+    var prev = ind.dataset.x != null ? { x: +ind.dataset.x, w: +ind.dataset.w, y: +ind.dataset.y } : null;
+    ind.style.opacity = 1; ind.style.width = w + 'px'; ind.style.transform = 'translate(' + x + 'px,' + (p[2] === '.cx-ind--pill' ? y : 0) + 'px)';
+    ind.dataset.x = x; ind.dataset.w = w; ind.dataset.y = y;
+    if (animate && prev && !rm()) {
+      var s = sp(SPR_IND, 320);
+      var ty = p[2] === '.cx-ind--pill';
+      /* stretch: the leading edge goes first, then the trailing edge catches up */
+      ind.animate([
+        { transform: 'translate(' + prev.x + 'px,' + (ty ? prev.y : 0) + 'px)', width: prev.w + 'px' },
+        { transform: 'translate(' + x + 'px,' + (ty ? y : 0) + 'px)', width: w + 'px' }
+      ], { duration: d(s.ms), easing: s.easing });
+    }
+  });
+}
+
+
+/* ---------- ENTER ---------- */
+function enter(){
+  var m = menuEl(); if (!m) return;
+  cancelAll(m);
+  var btnIcon = $('.nsl-catalog .nsl-icon');
+  if (btnIcon && !rm()) btnIcon.animate([{ transform: 'rotate(-90deg) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: d(240), easing: EASE.out });
+  if (S.concept === 'b') placeInd(m, false);
+  if (rm()) { m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(150), easing: 'linear' }); if (S.concept !== 'a') scrimIn(false); return; }
+
+  var R = rows(m);
+  if (S.concept === 'a') {
+    m.animate([{ clipPath: 'inset(0 0 100% 0)' }, { clipPath: 'inset(0 0 -64px 0)' }], { duration: d(320), easing: EASE.out });
+    R.forEach(function(r, i){
+      r.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: d(260), delay: d(40 + i * 28), easing: EASE.out, fill: 'backwards' });
+    });
+  }
+
+  if (S.concept === 'b') {
+    var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
+    var from = getComputedStyle(btn).backgroundColor, to = getComputedStyle(m).backgroundColor;
+    if (S.theme === 'dark') to = '#140b22';
+    var T = d(460);
+    var ga = g.animate([
+      { left: br.left + 'px', top: br.top + 'px', width: br.width + 'px', height: br.height + 'px', borderRadius: '8px', background: from, opacity: 1, boxShadow: '0 0 0 rgba(0,0,0,0)' },
+      { left: mr.left + 'px', top: mr.top + 'px', width: mr.width + 'px', height: mr.height + 'px', borderRadius: '0px', background: to, opacity: 1, offset: .78, boxShadow: '0 24px 48px -12px rgba(0,0,0,.25)' },
+      { left: mr.left + 'px', top: mr.top + 'px', width: mr.width + 'px', height: mr.height + 'px', borderRadius: '0px', background: to, opacity: 0, boxShadow: '0 24px 48px -12px rgba(0,0,0,.25)' }
+    ], { duration: T, easing: EASE.emph, fill: 'forwards' });
+    ga.finished.then(function(){ g.remove(); }, function(){ g.remove(); });
+    m.animate([{ opacity: 0 }, { opacity: 0, offset: .55 }, { opacity: 1 }], { duration: T, easing: 'linear' });
+    R.forEach(function(r, i){
+      var isCol = r.classList.contains('nsl-catmenu__col');
+      r.animate([{ opacity: 0, transform: isCol ? 'translateY(14px)' : 'translateY(6px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+        { duration: d(320), delay: T * .5 + d(i * 36), easing: EASE.out, fill: 'backwards' });
+    });
+    scrimIn(false);
+  }
+
+  if (S.concept === 'c') {
+    var s = sp(SPR_PANEL, 420);
+    m.animate([{ opacity: 0, transform: 'translateY(-20px)' }, { opacity: 1, transform: 'none' }], { duration: d(s.ms), easing: s.easing });
+    m.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(160), easing: 'linear', composite: 'add' });
+    inner(m).animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(220), delay: d(90), easing: EASE.out, fill: 'backwards' });
+    var pg = pageEl();
+    pg.animate([{ transform: 'none', filter: 'none' }, { transform: 'scale(.985)', filter: 'saturate(.7)' }], { duration: d(380), easing: EASE.emph, fill: 'forwards' });
+    scrimIn(true);
+  }
+}
+
+/* ---------- EXIT ---------- */
+function exit(){
+  var m = menuEl(); if (!m) return Promise.resolve();
+  cancelAll(m);
+  var jobs = [];
+  if (rm()) {
+    jobs.push(m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(120), fill: 'forwards' }).finished);
+    if (S.concept !== 'a') jobs.push(scrimOut());
+    return Promise.all(jobs);
+  }
+  if (S.concept === 'a') {
+    jobs.push(m.animate([{ clipPath: 'inset(0 0 -64px 0)' }, { clipPath: 'inset(0 0 100% 0)' }], { duration: d(200), easing: EASE.in, fill: 'forwards' }).finished);
+    jobs.push(inner(m).animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(140), easing: EASE.in, fill: 'forwards' }).finished);
+  }
+  if (S.concept === 'b') {
+    var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
+    var bg = S.theme === 'dark' ? '#140b22' : getComputedStyle(m).backgroundColor, brand = getComputedStyle(btn).backgroundColor;
+    var fade = inner(m).animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(90), easing: EASE.in, fill: 'forwards' });
+    jobs.push(fade.finished.then(function(){
+      m.style.visibility = 'hidden';
+      return g.animate([
+        { left: mr.left + 'px', top: mr.top + 'px', width: mr.width + 'px', height: mr.height + 'px', borderRadius: '0px', background: bg },
+        { left: br.left + 'px', top: br.top + 'px', width: br.width + 'px', height: br.height + 'px', borderRadius: '8px', background: brand }
+      ], { duration: d(300), easing: EASE.emph, fill: 'forwards' }).finished;
+    }).then(function(){ setTimeout(function(){ g.remove(); }, 30); }));
+    jobs.push(scrimOut());
+  }
+  if (S.concept === 'c') {
+    jobs.push(m.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: d(200), easing: EASE.in, fill: 'forwards' }).finished);
+    var pg = pageEl(); cancelAll(pg);
+    pg.animate([{ transform: 'scale(.985)', filter: 'saturate(.7)' }, { transform: 'none', filter: 'none' }], { duration: d(260), easing: EASE.out });
+    jobs.push(scrimOut());
+  }
+  return Promise.all(jobs);
+}
+
+/* ---------- SWITCH (brand / category) ---------- */
+function switchBefore(kind, target){
+  var m = menuEl(); if (!m) return;
+  var siblings = Array.prototype.slice.call(target.parentNode.querySelectorAll(kind === 'brand' ? '.nsl-catmenu__brand' : '.nsl-catmenu__cat'));
+  var cur = target.parentNode.querySelector('.is-active');
+  var dir = siblings.indexOf(target) > siblings.indexOf(cur) ? 1 : -1;
+  var inn = inner(m), kids = Array.prototype.slice.call(inn.children);
+  var startCls = kind === 'brand' ? 'nsl-catmenu__cats' : 'nsl-catmenu__best';
+  var start = kids.findIndex(function(k){ return k.classList.contains(startCls); });
+  if (start < 0) start = kids.findIndex(function(k){ return k.classList.contains('nsl-catmenu__cols'); });
+  var region = kids.slice(start).filter(function(k){ return !k.classList.contains('nsl-catmenu__foot'); });
+  var oldH = m.offsetHeight;
+
+  /* snapshot of the outgoing content, laid over the panel */
+  var clone = null;
+  if (!rm() || true) {
+    clone = document.createElement('div'); clone.className = 'nsl-catmenu cx-clone';
+    region.forEach(function(el){
+      var r = el.getBoundingClientRect(), c = el.cloneNode(true);
+      c.style.left = r.left + 'px'; c.style.top = r.top + 'px'; c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+      clone.appendChild(c);
+    });
+    $('.site').appendChild(clone);
+    region.forEach(function(el){ el.style.opacity = 0; });
+  }
+  cancelAll(inn);
+
+  requestAnimationFrame(function(){
+    var m2 = menuEl(); if (!m2) { clone && clone.remove(); return; }
+    var inn2 = inner(m2), kids2 = Array.prototype.slice.call(inn2.children);
+    var s2 = kids2.findIndex(function(k){ return k.classList.contains(startCls); });
+    if (s2 < 0) s2 = kids2.findIndex(function(k){ return k.classList.contains('nsl-catmenu__cols'); });
+    var fresh = [];
+    kids2.slice(s2).forEach(function(k){
+      k.style.opacity = '';
+      if (k.classList.contains('nsl-catmenu__foot')) return;
+      if (k.classList.contains('nsl-catmenu__cols')) Array.prototype.forEach.call(k.children, function(c){ fresh.push(c); });
+      else fresh.push(k);
+    });
+    kids2.forEach(function(k){ k.style.opacity = ''; });
+    var newH = m2.offsetHeight;
+    var olds = clone ? Array.prototype.slice.call(clone.children) : [];
+    var killClone = function(){ clone && clone.remove(); };
+
+    if (S.concept === 'b') placeInd(m2, true);
+
+    if (rm()) {
+      olds.forEach(function(o){ o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(120), fill: 'forwards' }); });
+      fresh.forEach(function(f){ f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: d(150), fill: 'backwards' }); });
+      setTimeout(killClone, d(160)); return;
+    }
+
+    var hEase, hDur;
+    if (S.concept === 'a') { hEase = EASE.std; hDur = d(260); }
+    if (S.concept === 'b') { hEase = EASE.emph; hDur = d(360); }
+    if (S.concept === 'c') { var s = sp(SPR_H, 360); hEase = s.easing; hDur = d(s.ms); }
+    if (Math.abs(newH - oldH) > 2) {
+      m2.style.overflow = 'hidden';
+      var ha = m2.animate([{ height: oldH + 'px' }, { height: newH + 'px' }], { duration: hDur, easing: hEase });
+      ha.finished.then(function(){ m2.style.overflow = ''; }, function(){ m2.style.overflow = ''; });
+    }
+
+    if (S.concept === 'a') {
+      olds.forEach(function(o){ o.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(' + (-24 * dir) + 'px)' }], { duration: d(110), easing: EASE.in, fill: 'forwards' }); });
+      fresh.forEach(function(f, i){ f.animate([{ opacity: 0, transform: 'translateX(' + (24 * dir) + 'px)' }, { opacity: 1, transform: 'none' }], { duration: d(240), delay: d(100 + i * 12), easing: EASE.out, fill: 'backwards' }); });
+      setTimeout(killClone, d(130));
+    }
+    if (S.concept === 'b') {
+      olds.forEach(function(o){ o.animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(110), easing: EASE.in, fill: 'forwards' }); });
+      var order = fresh.slice(); if (dir < 0) order.reverse();
+      order.forEach(function(f, i){
+        f.animate([{ opacity: 0, transform: 'translateY(10px)', filter: 'blur(4px)' }, { opacity: 1, transform: 'none', filter: 'blur(0)' }],
+          { duration: d(300), delay: d(60 + i * 40), easing: EASE.out, fill: 'backwards' });
+      });
+      setTimeout(killClone, d(130));
+    }
+    if (S.concept === 'c') {
+      olds.forEach(function(o){ o.animate([{ opacity: 1, transform: 'none', filter: 'blur(0)' }, { opacity: 0, transform: 'scale(.98)', filter: 'blur(2px)' }], { duration: d(140), easing: EASE.in, fill: 'forwards' }); });
+      fresh.forEach(function(f){ f.style.transformOrigin = '50% 0'; f.animate([{ opacity: 0, transform: 'scale(1.015)' }, { opacity: 1, transform: 'none' }], { duration: d(280), delay: d(80), easing: EASE.out, fill: 'backwards' }); });
+      setTimeout(killClone, d(160));
+    }
+  });
+}
+
+document.addEventListener('click', function(e){
+  var t = e.target.closest && e.target.closest('.nsl-catmenu__brand, .nsl-catmenu__cat');
+  if (!t || t.classList.contains('is-active')) return;
+  switchBefore(t.classList.contains('nsl-catmenu__brand') ? 'brand' : 'cat', t);
+}, true);
+
+/* dark theme: soft violet glow follows the cursor */
+document.addEventListener('mousemove', function(e){
+  if (S.theme !== 'dark') return;
+  var m = menuEl(); if (!m) return;
+  var r = m.getBoundingClientRect();
+  m.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  m.style.setProperty('--my', Math.max(-120, Math.min(r.height, e.clientY - r.top + m.scrollTop)) + 'px');
+});
+/* keep the wheel inside the full-screen panel without hiding the page scrollbar */
+document.addEventListener('wheel', function(e){
+  var m = e.target.closest && e.target.closest('.nsl-catmenu'); if (!m) return;
+  var up = e.deltaY < 0, atTop = m.scrollTop <= 0, atEnd = m.scrollTop + m.clientHeight >= m.scrollHeight - 1;
+  if ((up && atTop) || (!up && atEnd)) e.preventDefault();
+}, { passive: false });
+window.addEventListener('resize', function(){ if (S.concept === 'b') placeInd(menuEl(), false); });
+
+var BASE_CATALOG = [
+  { title: 'DELL EMC Servers', logo: 'dell', bestsellers: [{ name: 'DELL PowerEdge R640', tags: ['1U', '14Gen'], sale: true, oldPrice: 1290, price: 990 }, { name: 'DELL PowerEdge R740xd', tags: ['2U', '14Gen'], price: 1540 }, { name: 'DELL PowerEdge R750', tags: ['2U', '15Gen'], discount: 15, price: 3870 }, { name: 'DELL PowerEdge R730', tags: ['2U', '13Gen'], price: 690 }], categories: [
+    { title: 'Rackmount servers', all: { label: 'All DELL Rackmount Servers' }, columns: [
+      [{ title: '16th Generation', tag: 'Rackmount', items: [['DELL PowerEdge R760', '2U']] }],
+      [{ title: '15th Generation', tag: 'Rackmount', items: [['DELL PowerEdge R350', '1U'], ['DELL PowerEdge R450', '1U'], ['DELL PowerEdge R550', '2U'], ['DELL PowerEdge R650', '1U'], ['DELL PowerEdge R650xs', '1U'], ['DELL PowerEdge R750', '2U', { discount: 15 }], ['DELL PowerEdge R750xs', '2U'], ['DELL PowerEdge R750xa', '2U'], ['DELL PowerEdge XR12', '2U Ruggedized'], ['DELL PowerEdge R6515', '1U AMD'], ['DELL PowerEdge R6525', '1U AMD'], ['DELL PowerEdge R7515', '2U AMD'], ['DELL PowerEdge R7525', '2U AMD']] }],
+      [{ title: '14th Generation', tag: 'Rackmount', items: [['DELL PowerEdge R240', '1U'], ['DELL PowerEdge R340', '1U'], ['DELL PowerEdge R440', '1U'], ['DELL PowerEdge R540', '2U'], ['DELL PowerEdge R640', '1U', { sale: true }], ['DELL PowerEdge R740', '2U'], ['DELL PowerEdge R740xd', '2U'], ['DELL PowerEdge R740xd2', '2U'], ['DELL PowerEdge R840', '2U'], ['DELL PowerEdge R940', '3U'], ['DELL PowerEdge XR2', '1U'], ['DELL PowerEdge R6415', '1U AMD'], ['DELL PowerEdge R7415', '2U AMD']] }],
+      [{ title: '13th Generation', tag: 'Rackmount', items: [['DELL PowerEdge R330', '1U'], ['DELL PowerEdge R430', '1U'], ['DELL PowerEdge R530', '2U'], ['DELL PowerEdge R630', '1U'], ['DELL PowerEdge R730', '2U'], ['DELL PowerEdge R730xd', '2U'], ['DELL PowerEdge R930', '4U']] },
+       { title: 'GPU', tag: 'GPU', items: [['DELL PowerEdge C4130', '1U 13Gen'], ['DELL PowerEdge XE2420', '2U 14Gen'], ['DELL PowerEdge R750xa', '2U 15Gen']] }]] },
+    { title: 'NVMe servers', all: { label: 'All DELL NVMe Servers' }, columns: [[{ title: '15th Generation', tag: 'NVMe', items: [['DELL PowerEdge R650 10SFF NVMe', '1U'], ['DELL PowerEdge R750 24SFF NVMe', '2U']] }], [{ title: '14th Generation', tag: 'NVMe', items: [['DELL PowerEdge R640 10SFF NVMe', '1U'], ['DELL PowerEdge R740xd 24SFF NVMe', '2U']] }]] },
+    { title: 'AMD based', all: { label: 'All DELL AMD Servers' }, columns: [[{ title: '15th Generation', tag: 'AMD', items: [['DELL PowerEdge R6515', '1U'], ['DELL PowerEdge R6525', '1U'], ['DELL PowerEdge R7515', '2U'], ['DELL PowerEdge R7525', '2U']] }]] },
+    { title: 'Tower servers', all: { label: 'All DELL Tower Servers' }, columns: [[{ title: '14th Generation', tag: 'Tower', items: [['DELL PowerEdge T440'], ['DELL PowerEdge T640']] }], [{ title: '13th Generation', tag: 'Tower', items: [['DELL PowerEdge T430'], ['DELL PowerEdge T630']] }]] },
+    { title: 'Blade servers', all: { label: 'All DELL Blade Servers' }, columns: [[{ title: 'M-series', tag: 'Blade', items: [['DELL PowerEdge M630'], ['DELL PowerEdge M640']] }]] }] },
+  { title: 'HPE Servers', logo: 'hpe', bestsellers: [{ name: 'HPE ProLiant DL360 Gen10', tags: ['1U', 'Gen10'], price: 1180 }, { name: 'HPE ProLiant DL380 Gen10', tags: ['2U', 'Gen10'], sale: true, oldPrice: 1650, price: 1390 }], categories: [
+    { title: 'Rackmount servers', all: { label: 'All HPE Rackmount Servers' }, columns: [[{ title: 'Gen10', tag: 'Rackmount', items: [['HPE ProLiant DL360 Gen10', '1U'], ['HPE ProLiant DL380 Gen10', '2U'], ['HPE ProLiant DL560 Gen10', '2U']] }], [{ title: 'Gen9', tag: 'Rackmount', items: [['HPE ProLiant DL360 Gen9', '1U'], ['HPE ProLiant DL380 Gen9', '2U']] }]] }] },
+  { title: 'Other servers', categories: [{ title: 'Rackmount servers', all: { label: 'All other servers' }, columns: [[{ title: 'Supermicro', tag: 'Rackmount', items: [['Supermicro 1029U', '1U'], ['Supermicro 2029U', '2U']] }], [{ title: 'Lenovo', tag: 'Rackmount', items: [['Lenovo ThinkSystem SR630', '1U'], ['Lenovo ThinkSystem SR650', '2U']] }]] }] },
+  { title: 'Storage', categories: [{ title: 'Storage systems', all: { label: 'All storage' }, columns: [[{ title: 'Dell EMC', tag: 'Storage', items: [['Dell PowerVault ME4024', '2U'], ['Dell PowerVault ME4084', '5U']] }], [{ title: 'HPE', tag: 'Storage', items: [['HPE 3PAR 7400 2N', '2U'], ['HPE MSA 2050', '2U']] }]] }] }
+];
+
+/* ---------- Most popular ---------- */
+var BO_IMG = 'img/star-still.webp', BO_IMG_LT = 'img/star-light.webp';
+var BO_WM = "<svg class=\"wm-big\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 317 147\" fill=\"currentColor\" xmlns:c2pa=\"http://c2pa.org/manifest\"><path d=\"M24.1934 93.9844C27.5914 93.9844 30.9418 94.3427 34.2441 95.0605C37.5465 95.7785 40.5142 96.8796 43.1465 98.3633L38.0498 110.64C35.5611 109.395 33.1439 108.462 30.7988 107.84C28.5015 107.218 26.2514 106.907 24.0498 106.907C22.4226 106.907 21.1301 107.051 20.1729 107.338C19.2158 107.625 18.5215 108.008 18.0908 108.486C17.7081 108.965 17.5166 109.491 17.5166 110.065C17.5166 110.927 18.0194 111.621 19.0244 112.147C20.0294 112.626 21.3455 113.033 22.9727 113.368C24.6478 113.703 26.4674 114.062 28.4297 114.445C30.4396 114.828 32.4256 115.354 34.3877 116.024C36.35 116.694 38.1452 117.58 39.7725 118.681C41.4476 119.781 42.7879 121.217 43.793 122.988C44.798 124.759 45.3007 126.961 45.3008 129.593C45.3008 132.656 44.4153 135.48 42.6445 138.064C40.9215 140.601 38.3367 142.66 34.8906 144.239C31.4447 145.771 27.1132 146.536 21.8965 146.536C17.6847 146.536 13.6161 146.058 9.69141 145.101C5.76676 144.143 2.53569 142.899 -0.000976562 141.367L5.45605 129.019C7.84909 130.407 10.5053 131.531 13.4248 132.393C16.3922 133.206 19.2641 133.613 22.04 133.613C23.6672 133.613 24.9354 133.518 25.8447 133.326C26.802 133.087 27.496 132.775 27.9268 132.393C28.3573 131.962 28.5732 131.46 28.5732 130.886C28.5732 129.976 28.0705 129.258 27.0654 128.731C26.0604 128.205 24.72 127.774 23.0449 127.439C21.4176 127.057 19.6225 126.674 17.6602 126.291C15.6981 125.86 13.7121 125.31 11.7021 124.64C9.73982 123.97 7.92027 123.084 6.24512 121.983C4.61792 120.883 3.30194 119.447 2.29688 117.676C1.29178 115.857 0.789062 113.607 0.789062 110.927C0.78913 107.816 1.65115 104.993 3.37402 102.456C5.1449 99.8715 7.75319 97.8128 11.1992 96.2812C14.693 94.7497 19.0245 93.9844 24.1934 93.9844ZM295.264 93.9844C298.662 93.9844 302.012 94.3427 305.314 95.0605C308.617 95.7784 311.585 96.8797 314.217 98.3633L309.12 110.64C306.631 109.395 304.214 108.462 301.869 107.84C299.572 107.218 297.322 106.907 295.12 106.907C293.493 106.907 292.2 107.051 291.243 107.338C290.286 107.625 289.593 108.008 289.162 108.486C288.779 108.965 288.587 109.491 288.587 110.065C288.587 110.927 289.09 111.621 290.095 112.147C291.1 112.626 292.417 113.033 294.044 113.368C295.719 113.703 297.538 114.062 299.5 114.445C301.51 114.828 303.497 115.354 305.459 116.024C307.421 116.694 309.216 117.58 310.843 118.681C312.518 119.781 313.858 121.217 314.863 122.988C315.868 124.759 316.371 126.961 316.371 129.593C316.371 132.656 315.486 135.48 313.715 138.064C311.992 140.601 309.407 142.66 305.961 144.239C302.515 145.771 298.184 146.536 292.967 146.536C288.755 146.536 284.686 146.058 280.762 145.101C276.837 144.143 273.607 142.899 271.07 141.367L276.526 129.019C278.919 130.407 281.576 131.531 284.495 132.393C287.463 133.206 290.334 133.613 293.11 133.613C294.738 133.613 296.006 133.518 296.915 133.326C297.872 133.087 298.566 132.775 298.997 132.393C299.428 131.962 299.643 131.46 299.644 130.886C299.644 129.976 299.141 129.258 298.136 128.731C297.131 128.205 295.79 127.774 294.115 127.439C292.488 127.057 290.693 126.674 288.73 126.291C286.768 125.86 284.782 125.31 282.772 124.64C280.81 123.97 278.991 123.084 277.316 121.983C275.689 120.883 274.372 119.447 273.367 117.676C272.362 115.857 271.859 113.607 271.859 110.927C271.859 107.816 272.721 104.993 274.444 102.456C276.215 99.8715 278.823 97.8128 282.27 96.2812C285.763 94.7497 290.095 93.9844 295.264 93.9844ZM88.7188 107.912H64.5254V113.799H85.7754V126.004H64.5254V132.608H89.6523V145.388H47.8691V95.1328H88.7188V107.912ZM110.646 132.25H133.331V145.388H93.7021V95.1328H110.646V132.25ZM152.481 132.25H175.168V145.388H135.539V95.1328H152.481V132.25ZM218.225 107.912H194.031V113.799H215.281V126.004H194.031V132.608H219.158V145.388H177.375V95.1328H218.225V107.912ZM246.684 95.1328C254.389 95.1328 260.253 96.8323 264.273 100.23C268.294 103.629 270.304 108.247 270.304 114.086C270.304 117.963 269.37 121.313 267.504 124.137C265.878 126.555 263.651 128.482 260.826 129.92L271.381 145.388H253.289L244.767 132.752H240.151V145.388H223.208V95.1328H246.684ZM240.151 119.973H246.325C248.67 119.973 250.393 119.446 251.494 118.394C252.643 117.341 253.217 115.905 253.217 114.086C253.217 112.267 252.643 110.831 251.494 109.778C250.393 108.725 248.67 108.199 246.325 108.199H240.151V119.973ZM203.435 0C209.139 0 214.719 0.661706 220.175 1.98438C225.713 3.22437 230.632 5.08447 234.931 7.56445L227.367 25.792C223.234 23.56 219.141 21.9067 215.091 20.832C211.04 19.6747 207.113 19.0967 203.311 19.0967C199.921 19.0967 197.194 19.468 195.127 20.2119C193.06 20.8732 191.572 21.7831 190.663 22.9404C189.754 24.0978 189.299 25.4202 189.299 26.9082C189.299 28.8095 190.167 30.3388 191.903 31.4961C193.722 32.5707 196.078 33.4807 198.971 34.2246C201.947 34.8859 205.171 35.5881 208.643 36.332C212.197 37.076 215.711 38.0273 219.183 39.1846C222.737 40.2592 225.961 41.7472 228.854 43.6484C231.748 45.467 234.063 47.9053 235.799 50.9639C237.617 53.9398 238.526 57.7015 238.526 62.248C238.526 67.2906 237.08 71.9612 234.187 76.2598C231.376 80.4758 227.119 83.866 221.415 86.4287C215.794 88.9914 208.684 90.2725 200.087 90.2725C192.978 90.2725 186.116 89.404 179.503 87.668C172.972 85.8493 167.64 83.5352 163.507 80.7246L171.566 62.6201C175.452 65.1001 179.916 67.167 184.959 68.8203C190.084 70.3909 195.168 71.1758 200.211 71.1758C203.6 71.1758 206.328 70.8872 208.395 70.3086C210.461 69.6473 211.949 68.8201 212.858 67.8281C213.85 66.7535 214.347 65.5137 214.347 64.1084C214.347 62.1245 213.438 60.5538 211.619 59.3965C209.8 58.2392 207.444 57.2879 204.551 56.5439C201.658 55.8 198.433 55.0565 194.879 54.3125C191.407 53.5685 187.894 52.6173 184.339 51.46C180.867 50.3026 177.684 48.8147 174.791 46.9961C171.898 45.0948 169.541 42.6566 167.723 39.6807C165.904 36.622 164.995 32.7777 164.995 28.1484C164.995 22.9405 166.4 18.2286 169.211 14.0127C172.104 9.79682 176.403 6.40737 182.106 3.84473C187.81 1.28208 194.92 2.60251e-05 203.435 0ZM45.3613 1.73633C56.7693 1.73633 65.2839 3.84458 70.9053 8.06055C76.5265 12.1938 79.3378 17.6492 79.3379 24.4277C79.3379 28.8916 78.1394 32.8187 75.7422 36.208C73.7496 39.0545 71.0204 41.409 67.5576 43.2754C68.1053 43.4701 68.6433 43.6763 69.1699 43.8965C73.7164 45.7151 77.23 48.4015 79.71 51.9561C82.2726 55.428 83.5537 59.6859 83.5537 64.7285C83.5536 72.2509 80.495 78.12 74.3779 82.3359C68.3433 86.4693 59.4978 88.5361 47.8418 88.5361H0.969727V1.73633H45.3613ZM159.347 20.708H115.574V35.3398H154.139V53.6924H115.574V69.5645H160.959V88.5361H91.2705V1.73633H159.347V20.708ZM313.221 21.2041H286.686V88.5361H262.133V21.2041H235.474V1.73633H313.221V21.2041ZM25.2734 70.8037H45.8574C50.0732 70.8037 53.2559 70.1014 55.4053 68.6963C57.6373 67.2083 58.7539 64.976 58.7539 62C58.7539 59.024 57.6373 56.8331 55.4053 55.4277C53.2559 53.94 50.0731 53.1963 45.8574 53.1963H25.2734V70.8037ZM25.2734 36.208H42.1377C46.271 36.208 49.3708 35.5049 51.4375 34.0996C53.5041 32.6943 54.538 30.5869 54.5381 27.7764C54.5381 24.9657 53.5042 22.8988 51.4375 21.5762C49.3708 20.1709 46.271 19.4678 42.1377 19.4678H25.2734V36.208Z\"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo4ODJlMjY3OC04NTE5LTRlM2YtYWY2Zi0zZWFkZjVmMzRmOWIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCo33kcSvmht1SvM5qyF/J8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDozM2FlNGMzYy00Y2E0LTQxNTgtYTRmYy1hN2JjZWUzNWJhNThscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNodmzz2H2uM4sXziVyXC/sbQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg4ly/98Aj7GFaFl9AMX2S4Nqa9kKZ0kFPWu68yV5LPlWkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAUI4cU53YhqpIRvcK6i9+IAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIMuJcaIvFsilCtGFO1kRdR7PSFnx02kq3EtS93HgVI9dZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRuyZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjg4MmUyNjc4LTg1MTktNGUzZi1hZjZmLTNlYWRmNWYzNGY5Yi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjNiNmFlYTU5LTBjMjYtNDQ4MC1hYWQ1LTAxOGJiNWE5ZGRkN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDiXL/3wCPsYVoWX0AxfZLg2pr2QpnSQU9a7rzJXks+VaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgge/3zitjEZOtgbdDqMKJtZAXI5P0DQU2kEPuRNBT6nA+iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggWZQHA6EhqkL6VeLec0It/X2B1UxPGA0qtwdtgSUFdEd0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQNp/lFqKgvQ3sGwOQ3OgMGE8LVNwA7/jiUJNNXO2LyRzpgY5fCuESzhSDTxQZh4//F0S5OJ+1DL704SXfJNcjNI=</c2pa:manifest></metadata></svg><svg class=\"wm-tp\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 144 24\" fill=\"currentColor\" xmlns:c2pa=\"http://c2pa.org/manifest\"><path d=\"M134.821 21.8714C133.237 21.8714 131.707 21.6914 130.231 21.3314C128.755 20.9714 127.54 20.5034 126.586 19.9274L128.638 15.2834C129.538 15.8054 130.537 16.2284 131.635 16.5524C132.751 16.8584 133.831 17.0114 134.875 17.0114C135.487 17.0114 135.964 16.9754 136.306 16.9034C136.666 16.8134 136.927 16.6964 137.089 16.5524C137.251 16.3904 137.332 16.2014 137.332 15.9854C137.332 15.6434 137.143 15.3734 136.765 15.1754C136.387 14.9774 135.883 14.8154 135.253 14.6894C134.641 14.5454 133.966 14.4014 133.228 14.2574C132.49 14.0954 131.743 13.8884 130.987 13.6364C130.249 13.3844 129.565 13.0514 128.935 12.6374C128.323 12.2234 127.828 11.6834 127.45 11.0174C127.072 10.3334 126.883 9.48742 126.883 8.47942C126.883 7.30942 127.207 6.24742 127.855 5.29342C128.521 4.32142 129.502 3.54742 130.798 2.97142C132.112 2.39542 133.741 2.10742 135.685 2.10742C136.963 2.10742 138.223 2.24242 139.465 2.51242C140.707 2.78242 141.823 3.19642 142.813 3.75442L140.896 8.37142C139.96 7.90342 139.051 7.55242 138.169 7.31842C137.305 7.08442 136.459 6.96742 135.631 6.96742C135.019 6.96742 134.533 7.02142 134.173 7.12942C133.813 7.23742 133.552 7.38142 133.39 7.56142C133.246 7.74142 133.174 7.93942 133.174 8.15542C133.174 8.47942 133.363 8.74042 133.741 8.93842C134.119 9.11842 134.614 9.27142 135.226 9.39742C135.856 9.52342 136.54 9.65842 137.278 9.80242C138.034 9.94642 138.781 10.1444 139.519 10.3964C140.257 10.6484 140.932 10.9814 141.544 11.3954C142.174 11.8094 142.678 12.3494 143.056 13.0154C143.434 13.6814 143.623 14.5094 143.623 15.4994C143.623 16.6514 143.29 17.7134 142.624 18.6854C141.976 19.6394 141.004 20.4134 139.708 21.0074C138.412 21.5834 136.783 21.8714 134.821 21.8714Z\"/><path d=\"M114.306 17.391L113.955 10.398L121.083 2.54102H128.022L120.03 11.343L116.493 14.961L114.306 17.391ZM108.609 21.441V2.54102H114.873V21.441H108.609ZM121.029 21.441L115.467 14.097L119.598 9.72302L128.4 21.441H121.029Z\"/><path d=\"M99.5534 21.8714C98.0414 21.8714 96.6374 21.6374 95.3414 21.1694C94.0634 20.6834 92.9474 19.9994 91.9934 19.1174C91.0574 18.2354 90.3284 17.1914 89.8064 15.9854C89.2844 14.7794 89.0234 13.4474 89.0234 11.9894C89.0234 10.5314 89.2844 9.19942 89.8064 7.99342C90.3284 6.78742 91.0574 5.74342 91.9934 4.86142C92.9474 3.97942 94.0634 3.30442 95.3414 2.83642C96.6374 2.35042 98.0414 2.10742 99.5534 2.10742C101.407 2.10742 103.045 2.43142 104.467 3.07942C105.907 3.72742 107.095 4.66342 108.031 5.88742L104.008 9.47842C103.45 8.77642 102.829 8.23642 102.145 7.85842C101.479 7.46242 100.723 7.26442 99.8774 7.26442C99.2114 7.26442 98.6084 7.37242 98.0684 7.58842C97.5284 7.80442 97.0604 8.11942 96.6644 8.53342C96.2864 8.94742 95.9894 9.45142 95.7734 10.0454C95.5574 10.6214 95.4494 11.2694 95.4494 11.9894C95.4494 12.7094 95.5574 13.3664 95.7734 13.9604C95.9894 14.5364 96.2864 15.0314 96.6644 15.4454C97.0604 15.8594 97.5284 16.1744 98.0684 16.3904C98.6084 16.6064 99.2114 16.7144 99.8774 16.7144C100.723 16.7144 101.479 16.5254 102.145 16.1474C102.829 15.7514 103.45 15.2024 104.008 14.5004L108.031 18.0914C107.095 19.2974 105.907 20.2334 104.467 20.8994C103.045 21.5474 101.407 21.8714 99.5534 21.8714Z\"/><path d=\"M81.9609 21.441V2.54102H88.3329V21.441H81.9609Z\"/><path d=\"M63.7812 21.441V2.54102H72.8802C74.6442 2.54102 76.1653 2.82902 77.4433 3.40502C78.7393 3.98102 79.7382 4.80902 80.4402 5.88902C81.1422 6.95102 81.4932 8.21102 81.4932 9.66902C81.4932 11.127 81.1422 12.387 80.4402 13.449C79.7382 14.511 78.7393 15.339 77.4433 15.933C76.1653 16.509 74.6442 16.797 72.8802 16.797H67.3183L70.1533 14.07V21.441H63.7812ZM70.1533 14.772L67.3183 11.883H72.4753C73.3573 11.883 74.0053 11.685 74.4193 11.289C74.8513 10.893 75.0672 10.353 75.0672 9.66902C75.0672 8.98502 74.8513 8.44502 74.4193 8.04902C74.0053 7.65302 73.3573 7.45502 72.4753 7.45502H67.3183L70.1533 4.56602V14.772Z\"/><path d=\"M38.8594 21.441V2.54102H47.9584C49.7224 2.54102 51.2434 2.82902 52.5214 3.40502C53.8174 3.98102 54.8164 4.80902 55.5184 5.88902C56.2204 6.95102 56.5714 8.21102 56.5714 9.66902C56.5714 11.127 56.2204 12.387 55.5184 13.449C54.8164 14.511 53.8174 15.339 52.5214 15.933C51.2434 16.509 49.7224 16.797 47.9584 16.797H42.3964L45.2314 14.07V21.441H38.8594ZM45.2314 14.772L42.3964 11.883H47.5534C48.4354 11.883 49.0834 11.685 49.4974 11.289C49.9294 10.893 50.1454 10.353 50.1454 9.66902C50.1454 8.98502 49.9294 8.44502 49.4974 8.04902C49.0834 7.65302 48.4354 7.45502 47.5534 7.45502H42.3964L45.2314 4.56602V14.772Z\"/><path d=\"M27.7666 21.8714C26.2366 21.8714 24.8146 21.6284 23.5006 21.1424C22.2046 20.6564 21.0796 19.9724 20.1256 19.0904C19.1716 18.1904 18.4246 17.1374 17.8846 15.9314C17.3626 14.7254 17.1016 13.4114 17.1016 11.9894C17.1016 10.5494 17.3626 9.23542 17.8846 8.04742C18.4246 6.84142 19.1716 5.79742 20.1256 4.91542C21.0796 4.01542 22.2046 3.32242 23.5006 2.83642C24.8146 2.35042 26.2366 2.10742 27.7666 2.10742C29.3146 2.10742 30.7366 2.35042 32.0326 2.83642C33.3286 3.32242 34.4536 4.01542 35.4076 4.91542C36.3616 5.79742 37.0996 6.84142 37.6216 8.04742C38.1616 9.23542 38.4316 10.5494 38.4316 11.9894C38.4316 13.4114 38.1616 14.7254 37.6216 15.9314C37.0996 17.1374 36.3616 18.1904 35.4076 19.0904C34.4536 19.9724 33.3286 20.6564 32.0326 21.1424C30.7366 21.6284 29.3146 21.8714 27.7666 21.8714ZM27.7666 16.7144C28.3606 16.7144 28.9096 16.6064 29.4136 16.3904C29.9356 16.1744 30.3856 15.8684 30.7636 15.4724C31.1596 15.0584 31.4656 14.5634 31.6816 13.9874C31.8976 13.3934 32.0056 12.7274 32.0056 11.9894C32.0056 11.2514 31.8976 10.5944 31.6816 10.0184C31.4656 9.42442 31.1596 8.92942 30.7636 8.53342C30.3856 8.11942 29.9356 7.80442 29.4136 7.58842C28.9096 7.37242 28.3606 7.26442 27.7666 7.26442C27.1726 7.26442 26.6146 7.37242 26.0926 7.58842C25.5886 7.80442 25.1386 8.11942 24.7426 8.53342C24.3646 8.92942 24.0676 9.42442 23.8516 10.0184C23.6356 10.5944 23.5276 11.2514 23.5276 11.9894C23.5276 12.7274 23.6356 13.3934 23.8516 13.9874C24.0676 14.5634 24.3646 15.0584 24.7426 15.4724C25.1386 15.8684 25.5886 16.1744 26.0926 16.3904C26.6146 16.6064 27.1726 16.7144 27.7666 16.7144Z\"/><path d=\"M5.64438 21.441V7.48202H0.109375V2.54102H17.5514V7.48202H12.0164V21.441H5.64438Z\"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmNWQzZTk4MS03ZDE3LTQyYTYtYjhmYS1kZmFiYjA4NmViMjYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOY5ShsOpbVUUr5LDyqT3AAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxOWQyOTRmYy1lNDE3LTQzZTgtOWMwMy1kZmJiYjk3YjAyYTRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXg0qS7cujJPvgswBtZFXKQAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggupFxoAHptT/sXEwIcTlGmjdLBPA/9xU9MgU0TykO2xOkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaAQfKJ/I5jj+h0zcYoTB4DwAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIEjJrA2iTrMBl9hX+4qEbvAmuNfJvsPheNkmra4kvJ1bZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GRhaZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY1ZDNlOTgxLTdkMTctNDJhNi1iOGZhLWRmYWJiMDg2ZWIyNi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjVkMGQ3NGM5LTNmNjQtNGI0NC04ZDYzLTA2MTBmN2IyNjY1M3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCC6kXGgAem1P+xcTAhxOUaaN0sE8D/3FT0yBTRPKQ7bE6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggp4cvkoDZ6HB1dr3R1CNwEki5a6MhzS6dUuE/RGJQwOCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgggnLj8H+agqWPSNfW788EHb77kkPo7Hh0E46oVUAJagR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQI6yBCx4z8pYAObrhTU8Dbfm4TzZbemuFRQo6gh4SEWeB5UXfx03Fg3kOtzqqLtERYtJf0uSarTQoVmoTb4NH9c=</c2pa:manifest></metadata></svg><svg class=\"wm-bs\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 148 24\" fill=\"currentColor\" xmlns:c2pa=\"http://c2pa.org/manifest\"><path d=\"M27.7812 6.95898C29.1852 6.95899 30.4766 7.24539 31.6553 7.81738C32.8337 8.37197 33.7696 9.20348 34.4629 10.3125C35.1562 11.4045 35.5029 12.7139 35.5029 14.2393L25.7793 16.1113C26.2127 16.9431 27.0881 17.3594 28.4053 17.3594C29.0291 17.3594 29.5489 17.2809 29.9648 17.125C30.3981 16.969 30.8666 16.7006 31.3691 16.3193L34.4375 19.4131C33.0162 20.9383 30.9447 21.7011 28.2236 21.7012C26.5076 21.7012 24.9992 21.3886 23.6992 20.7646C22.3994 20.1234 21.3942 19.2397 20.6836 18.1133C19.973 16.9867 19.6173 15.7212 19.6172 14.3174C19.6172 12.896 19.9729 11.6298 20.6836 10.5205C21.3942 9.39415 22.3643 8.51843 23.5947 7.89453C24.8427 7.27053 26.2386 6.95898 27.7812 6.95898ZM42.918 6.95898C43.9924 6.959 45.041 7.06257 46.0635 7.27051C47.1035 7.46117 47.9878 7.74757 48.7158 8.12891L47.1035 12.0029C45.8557 11.3097 44.4865 10.963 42.9961 10.9629C41.7137 10.9629 41.0716 11.1882 41.0713 11.6387C41.0713 11.864 41.2451 12.0288 41.5918 12.1328C41.9384 12.2195 42.4843 12.3059 43.2295 12.3926C44.3908 12.5312 45.3706 12.7141 46.168 12.9395C46.9825 13.1648 47.6932 13.589 48.2998 14.2129C48.9237 14.8368 49.2353 15.7295 49.2354 16.8906C49.2354 17.7746 48.958 18.5806 48.4033 19.3086C47.8487 20.0366 47.0166 20.6174 45.9072 21.0508C44.798 21.484 43.455 21.7011 41.8779 21.7012C40.6647 21.7012 39.4686 21.5705 38.29 21.3105C37.1114 21.0505 36.1577 20.7129 35.4297 20.2969L37.042 16.4229C37.7006 16.8215 38.4806 17.1341 39.3818 17.3594C40.2831 17.5847 41.1586 17.6973 42.0078 17.6973C42.6837 17.6973 43.1521 17.645 43.4121 17.541C43.6892 17.4197 43.8281 17.2457 43.8281 17.0205C43.8279 16.7954 43.654 16.6393 43.3076 16.5527C42.9783 16.4661 42.4324 16.3796 41.6699 16.293C40.5088 16.1543 39.5206 15.9814 38.7061 15.7734C37.8914 15.5481 37.1718 15.123 36.5479 14.499C35.9412 13.8751 35.6377 12.9825 35.6377 11.8213C35.6377 10.9026 35.9151 10.0786 36.4697 9.35059C37.0243 8.62279 37.8478 8.04264 38.9395 7.60938C40.0488 7.17604 41.3753 6.95898 42.918 6.95898ZM55.7979 7.99707H58.71V12.2871H55.7979V15.876C55.7979 16.3091 55.9105 16.6471 56.1357 16.8896C56.361 17.1322 56.6557 17.2538 57.0195 17.2539C57.5222 17.2539 57.9644 17.1233 58.3457 16.8633L59.4258 20.0039L60.917 16.4229C61.5756 16.8215 62.3556 17.1341 63.2568 17.3594C64.1581 17.5847 65.0336 17.6973 65.8828 17.6973C66.5587 17.6973 67.0271 17.645 67.2871 17.541C67.5642 17.4197 67.7031 17.2457 67.7031 17.0205C67.7029 16.7954 67.529 16.6393 67.1826 16.5527C66.8533 16.4661 66.3074 16.3796 65.5449 16.293C64.3838 16.1543 63.3956 15.9814 62.5811 15.7734C61.7664 15.5481 61.0468 15.123 60.4229 14.499C59.8162 13.8751 59.5127 12.9825 59.5127 11.8213C59.5127 10.9026 59.7901 10.0786 60.3447 9.35059C60.8993 8.62279 61.7228 8.04264 62.8145 7.60938C63.9238 7.17604 65.2503 6.95898 66.793 6.95898C67.8674 6.959 68.916 7.06257 69.9385 7.27051C70.9785 7.46117 71.8628 7.74757 72.5908 8.12891L70.9785 12.0029C69.7307 11.3097 68.3615 10.963 66.8711 10.9629C65.5887 10.9629 64.9466 11.1882 64.9463 11.6387C64.9463 11.864 65.1201 12.0288 65.4668 12.1328C65.8134 12.2195 66.3593 12.3059 67.1045 12.3926C68.2658 12.5312 69.2456 12.7141 70.043 12.9395C70.8575 13.1648 71.5682 13.589 72.1748 14.2129C72.7987 14.8368 73.1103 15.7295 73.1104 16.8906C73.1104 17.7746 72.833 18.5806 72.2783 19.3086C71.7237 20.0366 70.8916 20.6174 69.7822 21.0508C68.673 21.484 67.33 21.7011 65.7529 21.7012C64.5397 21.7012 63.3436 21.5705 62.165 21.3105C61.1281 21.0818 60.2653 20.7929 59.5771 20.4434L59.75 20.9453C58.866 21.448 57.6611 21.6992 56.1357 21.6992C54.1426 21.6992 52.6088 21.2227 51.5342 20.2695C50.4596 19.2989 49.9219 17.8516 49.9219 15.9277V4.01953H55.7979V7.99707ZM81.2578 6.95898C82.6618 6.95899 83.9532 7.24539 85.1318 7.81738C86.3102 8.37197 87.2462 9.20348 87.9395 10.3125C88.6328 11.4045 88.9795 12.7139 88.9795 14.2393L79.2559 16.1113C79.6892 16.9431 80.5647 17.3594 81.8818 17.3594C82.5056 17.3594 83.0255 17.2809 83.4414 17.125C83.8747 16.969 84.3431 16.7006 84.8457 16.3193L87.9141 19.4131C86.4928 20.9383 84.4213 21.7011 81.7002 21.7012C79.9842 21.7012 78.4758 21.3886 77.1758 20.7646C75.876 20.1234 74.8708 19.2397 74.1602 18.1133C73.4496 16.9867 73.0938 15.7212 73.0938 14.3174C73.0938 12.896 73.4495 11.6298 74.1602 10.5205C74.8708 9.39415 75.8409 8.51843 77.0713 7.89453C78.3193 7.27053 79.7151 6.95898 81.2578 6.95898ZM114.93 6.95898C116.334 6.95899 117.625 7.24539 118.804 7.81738C119.982 8.37197 120.918 9.20348 121.611 10.3125C122.305 11.4045 122.651 12.7139 122.651 14.2393L112.928 16.1113C113.361 16.9431 114.237 17.3594 115.554 17.3594C116.178 17.3594 116.697 17.2809 117.113 17.125C117.547 16.969 118.015 16.7006 118.518 16.3193L121.586 19.4131C120.165 20.9383 118.093 21.7011 115.372 21.7012C113.656 21.7012 112.148 21.3886 110.848 20.7646C109.548 20.1234 108.543 19.2397 107.832 18.1133C107.121 16.9867 106.766 15.7212 106.766 14.3174C106.766 12.896 107.121 11.6298 107.832 10.5205C108.543 9.39415 109.513 8.51843 110.743 7.89453C111.991 7.27053 113.387 6.95898 114.93 6.95898ZM140.887 6.95898C141.961 6.959 143.01 7.06257 144.032 7.27051C145.072 7.46117 145.957 7.74757 146.685 8.12891L145.072 12.0029C143.824 11.3097 142.455 10.963 140.965 10.9629C139.682 10.9629 139.04 11.1882 139.04 11.6387C139.04 11.864 139.214 12.0288 139.561 12.1328C139.907 12.2195 140.453 12.3059 141.198 12.3926C142.36 12.5312 143.339 12.7141 144.137 12.9395C144.951 13.1648 145.662 13.589 146.269 14.2129C146.892 14.8368 147.204 15.7295 147.204 16.8906C147.204 17.7746 146.927 18.5806 146.372 19.3086C145.817 20.0366 144.985 20.6174 143.876 21.0508C142.767 21.484 141.424 21.7011 139.847 21.7012C138.633 21.7012 137.437 21.5705 136.259 21.3105C135.08 21.0505 134.126 20.7129 133.398 20.2969L135.011 16.4229C135.669 16.8215 136.449 17.1341 137.351 17.3594C138.252 17.5847 139.127 17.6973 139.977 17.6973C140.652 17.6973 141.121 17.645 141.381 17.541C141.658 17.4197 141.797 17.2457 141.797 17.0205C141.797 16.7954 141.623 16.6393 141.276 16.5527C140.947 16.4661 140.401 16.3796 139.639 16.293C138.478 16.1543 137.489 15.9814 136.675 15.7734C135.86 15.5481 135.141 15.123 134.517 14.499C133.969 13.9361 133.671 13.1545 133.617 12.1543C133.163 12.0884 132.741 12.0547 132.353 12.0547C130.342 12.0548 129.337 13.0778 129.337 15.123V21.4414H123.461V7.21875H129.051V8.75293C130.091 7.55693 131.625 6.95898 133.653 6.95898V11.1904C133.753 10.5215 134.014 9.90782 134.438 9.35059C134.993 8.62279 135.816 8.04264 136.908 7.60938C138.018 7.17604 139.344 6.95898 140.887 6.95898ZM95.665 15.876C95.665 16.3265 95.7778 16.6734 96.0029 16.916C96.2282 17.1413 96.549 17.2548 96.9648 17.2549C97.1555 17.2549 97.3465 17.2288 97.5371 17.1768C97.7451 17.1248 97.9099 17.0635 98.0312 16.9941L98.2646 21.3369C97.4328 21.5795 96.5923 21.7002 95.7432 21.7002C93.8712 21.7002 92.406 21.2329 91.3486 20.2969C90.3086 19.3435 89.7891 17.9738 89.7891 16.1885V2.14844H95.665V15.876ZM104.657 15.876C104.657 16.3265 104.77 16.6734 104.995 16.916C105.22 17.1413 105.541 17.2548 105.957 17.2549C106.148 17.2549 106.339 17.2288 106.529 17.1768C106.737 17.1248 106.902 17.0635 107.023 16.9941L107.257 21.3369C106.425 21.5795 105.584 21.7002 104.735 21.7002C102.863 21.7002 101.398 21.2329 100.341 20.2969C99.3008 19.3435 98.7813 17.9738 98.7812 16.1885V2.14844H104.657V15.876ZM11.208 3.24023C13.6346 3.24023 15.4637 3.67343 16.6943 4.54004C17.9423 5.40667 18.5664 6.55947 18.5664 7.99805C18.5664 8.84738 18.3493 9.61013 17.916 10.2861C17.5 10.9621 16.8759 11.5078 16.0439 11.9238C17.1185 12.3224 17.9507 12.9035 18.54 13.666C19.1293 14.4286 19.4247 15.3474 19.4248 16.4219C19.4248 18.0165 18.7656 19.2566 17.4482 20.1406C16.1309 21.0072 14.2243 21.4404 11.7285 21.4404H1.48438V3.24023H11.208ZM7.5166 17.1504H11.208C12.5598 17.1504 13.2361 16.6737 13.2363 15.7207C13.2363 14.7674 12.56 14.29 11.208 14.29H7.5166V17.1504ZM27.8076 10.9629C27.1318 10.9629 26.5768 11.1621 26.1436 11.5605C25.7276 11.9592 25.4763 12.5491 25.3896 13.3291L29.9395 12.4453C29.7835 11.9946 29.5141 11.6389 29.1328 11.3789C28.769 11.1018 28.3273 10.963 27.8076 10.9629ZM81.2842 10.9629C80.6084 10.9629 80.0534 11.1621 79.6201 11.5605C79.2041 11.9592 78.9529 12.5491 78.8662 13.3291L83.416 12.4453C83.26 11.9946 82.9907 11.6389 82.6094 11.3789C82.2455 11.1018 81.8039 10.963 81.2842 10.9629ZM114.956 10.9629C114.28 10.9629 113.725 11.1621 113.292 11.5605C112.876 11.9592 112.625 12.5491 112.538 13.3291L117.088 12.4453C116.932 11.9946 116.663 11.6389 116.281 11.3789C115.917 11.1018 115.476 10.963 114.956 10.9629ZM7.5166 10.2344H10.376C11.7106 10.2344 12.3779 9.78317 12.3779 8.88184C12.3777 7.98077 11.7104 7.53027 10.376 7.53027H7.5166V10.2344Z\"/><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpmOWVhMjA3YS02M2ZhLTRiNDQtYWNkZi1lN2IwMjZjOTAwYjQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaH9zCYgyAUxxUiBjfBhU13kAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiZmNhYmZjYy0wZjE0LTRhNmMtYjBkOC1lNDdlOWNiY2FjZGNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNodVNGvxFbb1XJwV9d1f8ldAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgggNVteSz8cBV2e4546BEu41SXGFsEOmMjf48MMNha9CCkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaPptSbqf8vLHIeiIesEQjvUAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIK0oQy+lclosJM0DYVkKnci2r2rI/p4hkF3l9Ev+8+1ZZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSHbZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmY5ZWEyMDdhLTYzZmEtNGI0NC1hY2RmLWU3YjAyNmM5MDBiNC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjkxYTJiZDg4LTFiM2YtNGFmYy1hYzFhLWFiMGI0YTkwNTBmYXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCA1W15LPxwFXZ7jnjoES7jVJcYWwQ6YyN/jwww2Fr0IKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgga266UpM6gJqLykC6sE63lbwj5yW98F+XCUx8eDe8RliiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggVKz0ot5cipt1lrV9mTqwsf/jNrdqHFEfo1Qp5Bfk8bB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQOwnT9oTWpPur7RY23a4upoEIu/fABVFjebprngGLzub3zk/PhxEcSTDMZURiaGFLJWn5tIehBeTed8eEsW45eA=</c2pa:manifest></metadata></svg>";
+/* star icon: Lisa's still star, background keyed to transparency offline (img/star-still.webp); glints are CSS */
+
+/* variant 1: same link structure, all vendors together */
+var MP_LINKS = { title: 'Most popular', logo: 'mp', categories: [
+  { title: 'Rackmount servers', all: { label: 'All popular servers' }, columns: [
+    [{ title: '1U', tag: 'Rackmount', items: [['DELL PowerEdge R640', '14Gen', { sale: true }], ['DELL PowerEdge R650', '15Gen'], ['DELL PowerEdge R660', '16Gen'], ['HPE ProLiant DL360 Gen10', 'Gen10'], ['DELL PowerEdge R6525', '15Gen AMD'], ['Lenovo ThinkSystem SR630', '1U']] }],
+    [{ title: '2U', tag: 'Rackmount', items: [['DELL PowerEdge R740xd', '14Gen'], ['DELL PowerEdge R750', '15Gen', { discount: 15 }], ['DELL PowerEdge R760', '16Gen'], ['HPE ProLiant DL380 Gen10', 'Gen10', { sale: true }], ['DELL PowerEdge R7525', '15Gen AMD'], ['Lenovo ThinkSystem SR650', '2U']] }],
+    [{ title: 'GPU & 4-socket', tag: 'Compute', items: [['DELL PowerEdge R750xa', '2U GPU'], ['DELL PowerEdge XE2420', '2U GPU'], ['DELL PowerEdge C4130', '1U GPU'], ['HPE ProLiant DL560 Gen10', '2U 4S'], ['DELL PowerEdge R940', '3U 4S']] }],
+    [{ title: 'Tower', tag: 'Tower', items: [['DELL PowerEdge T640'], ['DELL PowerEdge T440']] },
+     { title: 'Storage', tag: 'Storage', items: [['Dell PowerVault ME4024', '2U'], ['HPE MSA 2050', '2U']] }]] },
+  { title: 'NVMe servers', all: { label: 'All popular NVMe servers' }, columns: [
+    [{ title: '1U', tag: 'NVMe', items: [['DELL PowerEdge R640 10SFF NVMe', '14Gen'], ['DELL PowerEdge R650 10SFF NVMe', '15Gen'], ['DELL PowerEdge R660 10SFF NVMe', '16Gen']] }],
+    [{ title: '2U', tag: 'NVMe', items: [['DELL PowerEdge R740xd 24SFF NVMe', '14Gen'], ['DELL PowerEdge R750 24SFF NVMe', '15Gen'], ['DELL PowerEdge R7525 24SFF NVMe', '15Gen AMD']] }]] },
+  { title: 'Storage', all: { label: 'All popular storage' }, columns: [
+    [{ title: 'Dell EMC', tag: 'Storage', items: [['Dell PowerVault ME4024', '2U'], ['Dell PowerVault ME4084', '5U']] }],
+    [{ title: 'HPE', tag: 'Storage', items: [['HPE MSA 2050', '2U'], ['HPE 3PAR 7400 2N', '2U']] }]] }] };
+/* variants 2 and 3: mini cards, models and chassis together (sample data) */
+var MP_CARDS = [
+  { name: 'DELL PowerEdge R760', img: 'img/r760.webp', specs: [['ph-size', '2U · 16th Gen'], ['ph-cpu', '2× Xeon Scalable 4th/5th Gen'], ['ph-memory', 'Up to 8 TB DDR5']], price: 7299, old: 7599 },
+  { name: 'DELL PowerEdge R750', img: 'img/r750.webp', specs: [['ph-size', '2U · 15th Gen'], ['ph-cpu', '2× Xeon Scalable 3rd Gen'], ['ph-memory', 'Up to 8 TB DDR4']], price: 3499, discount: 15 },
+  { name: 'DELL PowerEdge R740xd 24SFF', img: 'img/r740xd-24sff.webp', specs: [['ph-size', '2U · 14th Gen'], ['ph-drives', '24× 2.5" SFF bays'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen']], price: 1540 },
+  { name: 'DELL PowerEdge R640 10SFF', img: 'img/r640-10sff.webp', specs: [['ph-size', '1U · 14th Gen'], ['ph-drives', '10× 2.5" SFF bays'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen']], price: 990, old: 1290, sale: true },
+  { name: 'DELL PowerEdge R660 10SFF', img: 'img/r660-10sff.webp', specs: [['ph-size', '1U · 16th Gen'], ['ph-drives', '10× 2.5" SFF / NVMe bays'], ['ph-memory', 'Up to 8 TB DDR5']], price: 8499 },
+  { name: 'DELL PowerEdge R7525 8SFF', img: 'img/r7525-8sff.webp', specs: [['ph-size', '2U · 15th Gen'], ['ph-drives', '8× 2.5" SFF bays'], ['ph-cpu', '2× AMD EPYC 7002/7003']], price: 5599 },
+  { name: 'DELL PowerEdge R650 10SFF', img: 'img/r650-10sff.webp', specs: [['ph-size', '1U · 15th Gen'], ['ph-drives', '10× 2.5" SFF bays'], ['ph-cpu', '2× Xeon Scalable 3rd Gen']], price: 4610 },
+  { name: 'DELL PowerEdge R740 16SFF', img: 'img/r740-16sff.webp', specs: [['ph-size', '2U · 14th Gen'], ['ph-drives', '16× 2.5" SFF bays'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen']], price: 1290 },
+  { name: 'DELL PowerEdge R7525', img: 'img/r7525.webp', specs: [['ph-size', '2U · 15th Gen'], ['ph-cpu', '2× AMD EPYC 7002/7003'], ['ph-memory', 'Up to 4 TB DDR4']], price: 5599 },
+  { name: 'HPE ProLiant DL380 Gen10', specs: [['ph-size', '2U · Gen10'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1390, old: 1650, sale: true },
+  { name: 'HPE ProLiant DL360 Gen10', specs: [['ph-size', '1U · Gen10'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1180 },
+  { name: 'Lenovo ThinkSystem SR650', specs: [['ph-size', '2U · Lenovo'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1450 }
+];
+var MP_CARDS_BRAND = { title: 'Best Offers', logo: 'mp', categories: [{ title: 'Best Offers', all: { label: 'All best offers' }, columns: [] }] };
+var TAB_MODES = [['starwm', 'Звезда + BEST SELLERS'], ['tp', 'TOP PICKS'], ['startp', 'Звезда + TOP PICKS'], ['bs', 'Bestsellers'], ['starbs', 'Звезда + Bestsellers']];
+var MP_OPTS = [[1, '1 · Карточки'], [2, '2 · Карточки + ссылки'], [3, '3 · Ссылки'], [4, '4 · Карточки без фото']];
+/* layout 3: text links of all vendors mixed, grouped by form factor (the first Most popular variant) */
+var MP_LINKS_BRAND = Object.assign({}, MP_LINKS, { title: 'Best Offers' });
+var MP_NS = [[1, '1 ряд'], [2, '2 ряда']];
+/* links beside the cards in layout 4: the rackmount columns of variant 1, merged into three */
+var MP_SIDE = (function(){ var c = MP_LINKS.categories[0].columns; return [[c[1][0], c[0][0]], c[2].concat(c[3])]; })();
+function money(v){ return '$' + v.toLocaleString('en-US'); }
+function MiniCard(p){
+  var c = p.c;
+  return h('a', { href: '#', className: 'mpc__card', onClick: function(e){ e.preventDefault(); } },
+    h('div', { className: 'mpc__img' + (c.img ? '' : ' mpc__img--none') },
+      p.price && (c.sale || c.discount) ? h('span', { className: 'mpc__badges' }, c.sale ? h(N.MiniTag, { tone: 'sale' }, 'Sale') : null, c.discount ? h(N.MiniTag, { tone: 'discount' }, '-' + c.discount + '%') : null) : null,
+      c.img ? h('img', { src: c.img, alt: '', loading: 'lazy' }) : h(N.Icon, { name: 'server', size: 40 })),
+    h('div', { className: 'mpc__b' },
+      h('span', { className: 'mpc__name' }, c.name),
+      h('ul', { className: 'mpc__specs' }, c.specs.map(function(s){ return h('li', { key: s[1] }, h(N.Icon, { name: s[0], size: 14 }), s[1]); })),
+      p.price ? h('div', { className: 'mpc__foot' },
+        h('span', { className: 'mpc__price' }, c.old ? h('s', null, money(c.old)) : null, h('span', null, 'from'), h('b', null, money(c.price)))) : null));
+}
+/* prices (and Sale/discount badges) in Cards + links are hidden for now (Lisa 12-08); true brings them back */
+var MPX_PRICES = false;
+function MiniCards(p){ return h('div', { className: 'mpc' + (p.rows ? ' mpc--r' + p.rows : '') + (p.noimg ? ' mpc--noimg' : '') }, MP_CARDS.map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
+function navItem(x){ return Object.assign({ name: x[0], tag: x[1] }, x[2] || {}); }
+function CardsLinks(p){
+  return h('div', { className: 'mpx' }, h(MiniCards, { price: MPX_PRICES }),
+    h('div', { className: 'mpx__links' }, MP_SIDE.map(function(col, i){
+      return h('div', { key: i, className: 'nsl-catmenu__col' }, col.map(function(blk){
+        return h('div', { key: blk.title, className: 'nsl-catmenu__block' }, h(N.NavHeading, { title: blk.title, tag: blk.tag }),
+          h('ul', null, blk.items.map(function(x){ var a = navItem(x); return h('li', { key: a.name }, h(N.NavModelLink, a)); })));
+      }));
+    })));
+}
+function mpScan(){
+  var tab = document.querySelector('.nsl-catmenu__brand');
+  if (!tab) return null;
+  if (!tab.classList.contains('mp-tab')) tab.classList.add('mp-tab');
+  var logo = tab.querySelector('.nsl-catmenu__logo');
+  if (logo && !logo.firstChild) { logo.innerHTML = '<span class="bo-ic"><img class="bo-dk" src="' + BO_IMG + '" alt=""><img class="bo-lt" src="' + BO_IMG_LT + '" alt=""><span class="bo-gl"></span><i class="bo-sp bo-sp1"></i><i class="bo-sp bo-sp2"></i><i class="bo-sp bo-sp3"></i></span>' + BO_WM; }
+  return tab.classList.contains('is-active') ? document.querySelector('.nsl-catmenu__cols') : null;
+}
+
+function App(){
+    function hashTheme(){ return location.hash === '#dark' ? 'dark' : 'light'; }
+  var st = useState({ concept: 'a', theme: hashTheme(), slow: 1, rm: false }), cfg = st[0], setCfg = st[1];
+  var o = useState(null), open = o[0], setOpenRaw = o[1];
+  var icS = useState(function(){ try { var m = localStorage.getItem('nsl-hdr3-mode'); return TAB_MODES.some(function(x){ return x[0] === m; }) ? m : 'starwm'; } catch (e) { return 'starwm'; } }), boIcon = icS[0], setIcRaw = icS[1];
+  function setIc(v){ try { localStorage.setItem('nsl-hdr3-mode', v); } catch (e) {} setIcRaw(v); }
+  var hostS = useState(null), host = hostS[0], setHost = hostS[1];
+  useEffect(function(){
+    var mo = new MutationObserver(function(){ var x = mpScan(); setHost(function(cur){ return cur === x ? cur : x; }); });
+    mo.observe(document.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
+    return function(){ mo.disconnect(); };
+  }, []);
+  var catalog = [Object.assign({}, MP_LINKS, { title: boIcon === 'starwm' ? 'Best Sellers' : 'Popular Servers' })].concat(BASE_CATALOG);
+  var openRef = useRef(null), busy = useRef(false);
+  S.concept = cfg.concept; S.theme = cfg.theme; S.slow = cfg.slow; S.rm = cfg.rm;
+  document.documentElement.style.setProperty('--slow', cfg.slow);
+
+  function setOpen(v){ openRef.current = v; setOpenRaw(v); }
+  function onOpenChange(v){
+    if (busy.current) return;
+    if (v === 'catalog' && openRef.current !== 'catalog') {
+      var site = document.querySelector('.site'), top = site.getBoundingClientRect().top + window.scrollY;
+      if (Math.abs(window.scrollY - top) > 2) window.scrollTo(0, top);
+    }
+    if (openRef.current === 'catalog' && v !== 'catalog') {
+      busy.current = true;
+      exit().then(function(){ busy.current = false; setOpen(v); if (cfg.concept === 'c') cancelAll(pageEl()); });
+      return;
+    }
+    setOpen(v);
+  }
+  useLayoutEffect(function(){
+    var m = menuEl(); if (m) m.style.setProperty('--hb', headerBottom() + 'px');
+    if (open === 'catalog') enter();
+  }, [open]);
+
+  /* reopen to show the new concept/theme right away */
+  var first = useRef(true);
+  useEffect(function(){
+    if (first.current) { first.current = false; return; }
+    if (openRef.current === 'catalog') { cancelAll(pageEl()); scrim().getAnimations().forEach(function(a){ a.cancel(); }); setOpen(null); setTimeout(function(){ setOpen('catalog'); }, 60); }
+  }, [cfg.concept, cfg.theme]);
+
+  function setTheme(t){ var hsh = t === 'dark' ? '#dark' : ''; try { history.replaceState(null, '', location.pathname + location.search + hsh); } catch (e) {} setCfg(Object.assign({}, cfg, { theme: t })); }
+  useEffect(function(){
+    function onHash(){ setCfg(function(c){ return Object.assign({}, c, { theme: hashTheme() }); }); }
+    window.addEventListener('hashchange', onHash); return function(){ window.removeEventListener('hashchange', onHash); };
+  }, []);
+
+  return h('div', { className: 'root cx-' + cfg.concept + (cfg.theme === 'dark' ? ' dk' : '') + ' m-' + boIcon },
+    h('div', { className: 'site' },
+      h('div', { className: 'hwrap' }, h(N.Header, { cartCount: 3, open: open, onOpenChange: onOpenChange, active: 'Hardware', catalogBestsellers: false, catalog: catalog })),
+      h('div', { className: 'page' },
+        h('section', { className: 'hero' },
+          h('div', null,
+            h('h1', null, h(React.Fragment, null, 'Refurbished servers built for ', h('em', null, 'value'), ' and ', h('em', null, 'reliability'))),
+            h('p', null, 'Enterprise-class performance at a fraction of OEM prices. Fully tested, ships in 7–10 days.')),
+          h('div', { className: 'hero__img' }, h(N.Icon, { name: 'server', size: 64 }))),
+        h('h2', { className: 'sec-t' }, 'Bestsellers'),
+        h('div', { className: 'cards' }, ['DELL PowerEdge R640', 'DELL PowerEdge R740xd', 'HPE ProLiant DL380 Gen10', 'DELL PowerEdge R750'].map(function(t, i){
+          return h(N.ProductCard, { key: t, title: t, price: [990, 1540, 1890, 3870][i], oldPrice: i === 0 ? 1290 : undefined, badges: ['in-stock'], specs: [{ icon: 'form', text: i === 1 ? '2U Rackmount' : '1U Rackmount' }, { icon: 'cpu', text: '2x Xeon Gold 6140' }, { icon: 'ram', text: '256GB DDR4' }], maxSpecs: 3, ctaType: 'configure' });
+        })))
+    ),
+    h('div', { className: 'scrim' }),
+    h('div', { className: 'thm thm--ic', role: 'group', 'aria-label': 'Popular tab style', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, TAB_MODES.map(function(o){
+      return h('button', { key: o[0], className: boIcon === o[0] ? 'on' : '', 'aria-pressed': boIcon === o[0], onClick: function(){ setIc(o[0]); } }, o[1]);
+    })),
+    h('div', { className: 'thm', role: 'group', 'aria-label': 'Theme', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [['light', 'Light theme'], ['dark', 'Dark theme']].map(function(o){
+      return h('button', { key: o[0], className: cfg.theme === o[0] ? 'on' : '', 'aria-pressed': cfg.theme === o[0], onClick: function(){ setTheme(o[0]); } }, o[1]);
+    }))
+  );
+}
+ReactDOM.createRoot(document.getElementById('app')).render(h(App));
+})();
+</script>
+</body>
+</html>

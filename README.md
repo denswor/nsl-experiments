@@ -64,6 +64,8 @@ header-catalog/   Header catalog menu, motion concept A (curtain), full-viewport
                   own copy of the NSL bundle, img/ server photos (React 18)
   popular-v3/     v3: Popular tab with an animated star (video keyed on canvas), links of all vendors, 5 tab styles
                   (star + BEST SELLERS, TOP PICKS / Bestsellers logo +- star), star speed and theme switches
+  popular-v4/     v4: v3 with a still star (light / dark renders) and CSS glints (every 6s, faster on hover);
+                  dark theme: tab SVG white on hover / active like vendor logos
   review/         the same page with the review toolbar: concepts A/B/C, theme, slow-mo, reduced motion, Sale / discount badge variants
 ```
 
