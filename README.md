@@ -60,7 +60,7 @@ header-catalog/   Header catalog menu, motion concept A (curtain), full-viewport
   index.html      light menu; #black-friday = dark Black Friday menu (React 18, real Header / CatalogMenu from the NSL bundle, motion with WAAPI)
   bf-banner.png   Black Friday banner in the brand row (both themes)
   dev/            developer package: Black Friday dark menu, concept A, badges variant 4; plain HTML/CSS/JS (dist/, zip, tools/build.js)
-  most-popular/   Most popular tab exploration: 4 layouts (links / cards / cards + price / cards + links), card count and theme switches;
+  most-popular/   Best Offers tab: 2 layouts (cards 4 / 6 per row; cards with price 2×2 / 3×2 + 2 link columns), rows and theme switches;
                   own copy of the NSL bundle, img/ server photos (React 18)
   review/         the same page with the review toolbar: concepts A/B/C, theme, slow-mo, reduced motion, Sale / discount badge variants
 ```
