@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Header · Catalog menu</title>
-<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Best Offers tab plus brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Best Offers has two layouts: rows of small server cards without prices, or cards with starting prices beside two columns of text links; the grid adapts to 1170 and 1530 containers. Light and Black Friday dark versions. Built on the NSL design system.">
+<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Best Offers tab with an animated fire percent icon, brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Best Offers has two layouts: rows of small server cards without prices, or cards with starting prices beside two columns of text links; the grid adapts to 1170 and 1530 containers. Light theme and dark theme of the menu. Built on the NSL design system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="tokens.css">
@@ -39,7 +39,7 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .nsl-catmenu__brand .nsl-catmenu__bname{font:var(--text-heading-xs);letter-spacing:0;color:inherit;transition:color calc(160ms*var(--slow))}
 /* current brand = primary (the bestseller-name color on the shared class used to override it) */
 .nsl-catmenu__brand.is-active .nsl-catmenu__bname,.nsl-catmenu__brand:hover .nsl-catmenu__bname{color:var(--brand-default)}
-.bf .nsl-catmenu__brand.is-active .nsl-catmenu__bname,.bf .nsl-catmenu__brand:hover .nsl-catmenu__bname{color:#f77fb8}
+.dk .nsl-catmenu__brand.is-active .nsl-catmenu__bname,.dk .nsl-catmenu__brand:hover .nsl-catmenu__bname{color:#f77fb8}
 
 /* wide container from 1680: page and catalog panel content go 1530 */
 @media (min-width:1680px){
@@ -64,12 +64,12 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .cx-ind--pill{top:0;height:32px;border-radius:var(--radius-sm);background:var(--brand-default);z-index:0}
 .cx-a .cx-ind,.cx-c .cx-ind{display:none}
 
-/* ---------- Black Friday: only the catalog panel goes dark and fills the viewport ---------- */
-.bf{--bf-panel:#140b22;--bf-raise:#1e1231;--bf-line:rgba(255,255,255,.12);--bf-glow:146,39,142}
-.bf .nsl-catmenu,.bf .cx-clone,.bf .cx-darktok{
-  --bg-default:var(--bf-panel);--bg-subtle:var(--bf-raise);--bg-muted:#2a1a42;
+/* ---------- Dark theme: only the catalog panel goes dark and fills the viewport ---------- */
+.dk{--dk-panel:#16141c;--dk-raise:#201d28;--dk-line:rgba(255,255,255,.12)}
+.dk .nsl-catmenu,.dk .cx-clone,.dk .cx-darktok{
+  --bg-default:var(--dk-panel);--bg-subtle:var(--dk-raise);--bg-muted:#2b2734;
   --text-primary:#f3eefb;--text-secondary:rgba(243,238,251,.62);--icon-default:rgba(243,238,251,.62);
-  --border-default:var(--bf-line);--border-secondary-subtle:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.4);
+  --border-default:var(--dk-line);--border-secondary-subtle:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.4);
   --secondary-default:#ff8fc8;--text-link:#ff8fc8;--neutral-400:rgba(243,238,251,.4);
   color-scheme:dark}
 /* full-viewport panel in both themes; page scroll is not locked (no scrollbar jump), wheel over the panel is contained in JS */
@@ -77,50 +77,48 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .nsl-catmenu__in{min-height:calc(100% - 16px)}
 .nsl-catmenu__all{margin-bottom:24px}
 .nsl-catmenu__foot{margin-top:auto}
-.bf .nsl-catmenu{
-  background:
-   radial-gradient(520px 320px at var(--mx,30%) var(--my,0%),rgba(var(--bf-glow),.30),transparent 70%),
-   radial-gradient(900px 260px at 50% 0,rgba(203,28,104,.10),transparent 70%),
-   var(--bf-panel);
-  background-attachment:local;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;
-  box-shadow:none}
-.cx-bf-banner{display:block;flex:none;align-self:center;margin:0 0 0 auto;height:64px;border-radius:6px;overflow:hidden;line-height:0;outline-offset:2px;transition:box-shadow calc(200ms*var(--slow)),transform calc(200ms*var(--slow))}
-.cx-bf-banner img{display:block;height:100%;width:auto}
-.cx-bf-banner:hover{box-shadow:0 0 0 1px rgba(203,28,104,.6),0 8px 28px rgba(203,28,104,.25)}
-.cx-bf-banner:focus-visible{outline:2px solid #ff8fc8}
-.bf .nsl-catmenu::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:linear-gradient(90deg,transparent,#cb1c68 30%,#92278e 70%,transparent)}
-.bf .nsl-catmenu__logo svg{filter:brightness(0) invert(1);opacity:.7;transition:opacity .2s}
-.bf .nsl-catmenu__brand.is-active .nsl-catmenu__logo svg,.bf .nsl-catmenu__brand:hover .nsl-catmenu__logo svg{opacity:1}
-.bf .nsl-catmenu__brand{color:rgba(243,238,251,.7)}
-.bf .nsl-catmenu__brand.is-active,.bf .nsl-catmenu__brand:hover{color:#fff!important}
-.bf .nsl-catmenu__brand.is-active{border-image:linear-gradient(90deg,#cb1c68,#92278e) 1!important;border-bottom-style:solid!important}
-.bf.cx-b .nsl-catmenu__brand.is-active{border-image:none!important}
-.bf .cx-ind--bar{background:linear-gradient(90deg,#cb1c68,#92278e)}
-.bf .cx-ind--pill{background:linear-gradient(90deg,#cb1c68,#92278e);box-shadow:0 0 18px rgba(203,28,104,.45)}
-.bf .nsl-catmenu__cat{border-color:rgba(255,255,255,.18)!important;color:#f3eefb}
-.bf .nsl-catmenu__cat:hover{border-color:#ff8fc8!important;color:#ff8fc8}
-.bf .nsl-catmenu__cat.is-active{background:linear-gradient(90deg,#cb1c68,#92278e)!important;border-color:transparent!important;color:#fff!important;box-shadow:0 0 18px rgba(203,28,104,.35)}
-.bf.cx-b .nsl-catmenu__cat.is-active{background:transparent!important;box-shadow:none}
-.bf .nsl-catmenu__foot{border-top-color:rgba(255,255,255,.14)}
-.bf .nsl-catmenu__help b{color:#fff}
-.bf .nsl-catmenu__contacts a.nsl-catmenu__tel{color:#fff}
-.bf .nsl-navhead:hover{border-bottom-color:rgba(203,28,104,.6)}
-.bf .nsl-navhead:hover .nsl-navhead__title{color:#ff8fc8}
-.bf .nsl-catmenu .nsl-mtag{color:rgba(243,238,251,.7)}
-.bf .nsl-mtag.nsl-mtag--discount{background:rgba(203,28,104,.22);border-color:#cb1c68!important;color:#ffb3d8;box-shadow:0 0 10px rgba(203,28,104,.35)}
-.bf .nsl-mtag.nsl-mtag--sale{border-color:#ff6b6b!important;color:#ff8a8a}
+.dk .nsl-catmenu{background:var(--dk-panel);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;box-shadow:none}
+.dk .nsl-catmenu__logo svg{filter:brightness(0) invert(1);opacity:.7;transition:opacity .2s}
+.dk .nsl-catmenu__brand.is-active .nsl-catmenu__logo svg,.dk .nsl-catmenu__brand:hover .nsl-catmenu__logo svg{opacity:1}
+.dk .nsl-catmenu__brand{color:rgba(243,238,251,.7)}
+.dk .nsl-catmenu__brand.is-active,.dk .nsl-catmenu__brand:hover{color:#fff!important}
+.dk .nsl-catmenu__brand.is-active{border-bottom-color:#f77fb8!important}
+.dk.cx-b .nsl-catmenu__brand.is-active{border-image:none!important}
+.dk .cx-ind--bar{background:#f77fb8}
+.dk .cx-ind--pill{background:var(--brand-default)}
+.dk .nsl-catmenu__cat{border-color:rgba(255,255,255,.18)!important;color:#f3eefb}
+.dk .nsl-catmenu__cat:hover{border-color:#ff8fc8!important;color:#ff8fc8}
+.dk .nsl-catmenu__cat.is-active{background:var(--brand-default)!important;border-color:var(--brand-default)!important;color:#fff!important}
+.dk.cx-b .nsl-catmenu__cat.is-active{background:transparent!important;box-shadow:none}
+.dk .nsl-catmenu__foot{border-top-color:rgba(255,255,255,.14)}
+.dk .nsl-catmenu__help b{color:#fff}
+.dk .nsl-catmenu__contacts a.nsl-catmenu__tel{color:#fff}
+.dk .nsl-navhead:hover{border-bottom-color:rgba(247,127,184,.6)}
+.dk .nsl-navhead:hover .nsl-navhead__title{color:#ff8fc8}
+.dk .nsl-catmenu .nsl-mtag{color:rgba(243,238,251,.7)}
+.dk .nsl-mtag.nsl-mtag--discount{background:rgba(203,28,104,.22);border-color:#cb1c68!important;color:#ffb3d8;box-shadow:0 0 10px rgba(203,28,104,.35)}
+.dk .nsl-mtag.nsl-mtag--sale{border-color:#ff6b6b!important;color:#ff8a8a}
 
 
 /* ---------- Most popular tab ---------- */
-.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{color:var(--brand-default)}
-.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{width:24px;height:24px}
-.bf .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{color:#ff8fc8}
-.bf .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{filter:none;opacity:1}
+.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{position:relative;width:36px;overflow:visible}
+/* fire image: the glyph matches the 24px logo height, flames rise above it */
+.bo-ic{position:absolute;left:0;bottom:-3px;width:36px;height:36px;pointer-events:none}
+.bo-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
+.bo-ic__base{filter:drop-shadow(0 0 3px rgba(255,120,30,.35))}
+.bo-ic__fire{mix-blend-mode:screen;opacity:.85;filter:url(#bo-heat) saturate(1.2)}
+@media (prefers-reduced-motion:no-preference){
+  .bo-ic__base{animation:bo-glow 2.4s ease-in-out infinite}
+  .bo-ic__fire{animation:bo-flick 1.1s steps(1,end) infinite, bo-breathe 1.7s ease-in-out infinite}
+  .nsl-catmenu__brand.mp-tab:hover .bo-ic__base{animation-duration:1.2s}
+}
+@keyframes bo-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(255,120,30,.3)) brightness(1)}50%{filter:drop-shadow(0 0 6px rgba(255,120,30,.6)) brightness(1.08)}}
+@keyframes bo-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(1.02,1.06)}70%{transform:scale(.99,1.02)}}
+@keyframes bo-flick{0%{opacity:.85}17%{opacity:.6}29%{opacity:.95}46%{opacity:.7}63%{opacity:.9}81%{opacity:.65}}
+.dk .bo-ic__base{filter:drop-shadow(0 0 4px rgba(255,120,30,.5))}
 .nsl-catmenu__cols:has(> .mpc),.nsl-catmenu__cols:has(> .mpx){display:block}
 .nsl-catmenu__brands{gap:28px}
 .nsl-catmenu__brand .nsl-catmenu__bname{white-space:nowrap}
-.cx-bf-banner{height:52px}
-@media (max-width:1240px){.cx-bf-banner{display:none}}
 /* Best Offers. Desktop 1170: cards 3 of 12 cols (4 per row); layout 2 = 2x2 cards in 6 cols + 2 link columns in 6.
    Wide 1530 (from 1680): cards 2 of 12 cols (6 per row); layout 2 = 3x2 cards + 2 link columns. */
 .mpc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 30px}
@@ -161,10 +159,10 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .mpc__price span{font:400 12px/16px var(--font-mono);color:var(--text-secondary)}
 .mpc__price b{font:600 16px/20px var(--font-mono);color:var(--text-primary)}
 .mpc__card:hover .mpc__price b{color:var(--secondary-default)}
-.bf .mpc__card{background:var(--bf-raise)}
-.bf .mpc__img{background:#fff;border-bottom-color:transparent}
-.bf .mpc__img--none{background:#2a1a42}
-.bf .mpc__card:hover{border-color:#ff8fc8;box-shadow:0 0 0 1px rgba(203,28,104,.4),0 12px 28px -12px rgba(203,28,104,.45)}
+.dk .mpc__card{background:var(--dk-raise)}
+.dk .mpc__img{background:#fff;border-bottom-color:transparent}
+.dk .mpc__img--none{background:#2b2734}
+.dk .mpc__card:hover{border-color:#ff8fc8;box-shadow:0 12px 28px -12px rgba(0,0,0,.6)}
 @media (max-width:1100px){.mpx .mpc{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:24px}.mpx__links{grid-column:1/-1}}
 .thm--mp{bottom:64px}
 .thm--n{bottom:112px}
@@ -177,6 +175,7 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bo-heat" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.2s" values="0.06 0.14;0.07 0.2;0.06 0.14" repeatCount="indefinite"/><animate attributeName="seed" dur="0.9s" values="3;7;11;5;3" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="bundle.js"></script>
@@ -265,22 +264,10 @@ function placeInd(m, animate){
   });
 }
 
-/* ---------- BF banner at the top of the dark panel ---------- */
-function syncBanner(m){
-  if (!m) return;
-  var inn = m.querySelector('.nsl-catmenu__brands'), b = m.querySelector('.cx-bf-banner');
-  if (!inn) return;
-  if (b) return;
-  b = document.createElement('a'); b.className = 'cx-bf-banner'; b.href = '#'; b.setAttribute('aria-label', 'Black Friday: free 5-year warranty on Dell Gen 15, 16 and 17 — view details');
-  b.addEventListener('click', function(e){ e.preventDefault(); });
-  var img = document.createElement('img'); img.src = 'bf-banner.png'; img.alt = ''; img.width = 1144; img.height = 128;
-  b.appendChild(img); inn.appendChild(b);
-}
 
 /* ---------- ENTER ---------- */
 function enter(){
   var m = menuEl(); if (!m) return;
-  syncBanner(m);
   cancelAll(m);
   var btnIcon = $('.nsl-catalog .nsl-icon');
   if (btnIcon && !rm()) btnIcon.animate([{ transform: 'rotate(-90deg) scale(.6)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: d(240), easing: EASE.out });
@@ -299,7 +286,7 @@ function enter(){
     var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
     var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
     var from = getComputedStyle(btn).backgroundColor, to = getComputedStyle(m).backgroundColor;
-    if (S.theme === 'bf') to = '#140b22';
+    if (S.theme === 'dark') to = '#16141c';
     var T = d(460);
     var ga = g.animate([
       { left: br.left + 'px', top: br.top + 'px', width: br.width + 'px', height: br.height + 'px', borderRadius: '8px', background: from, opacity: 1, boxShadow: '0 0 0 rgba(0,0,0,0)' },
@@ -344,7 +331,7 @@ function exit(){
   if (S.concept === 'b') {
     var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
     var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
-    var bg = S.theme === 'bf' ? '#140b22' : getComputedStyle(m).backgroundColor, brand = getComputedStyle(btn).backgroundColor;
+    var bg = S.theme === 'dark' ? '#16141c' : getComputedStyle(m).backgroundColor, brand = getComputedStyle(btn).backgroundColor;
     var fade = inner(m).animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(90), easing: EASE.in, fill: 'forwards' });
     jobs.push(fade.finished.then(function(){
       m.style.visibility = 'hidden';
@@ -454,14 +441,6 @@ document.addEventListener('click', function(e){
   switchBefore(t.classList.contains('nsl-catmenu__brand') ? 'brand' : 'cat', t);
 }, true);
 
-/* Black Friday rim light follows the cursor */
-document.addEventListener('mousemove', function(e){
-  if (S.theme !== 'bf') return;
-  var m = menuEl(); if (!m) return;
-  var r = m.getBoundingClientRect();
-  m.style.setProperty('--mx', (e.clientX - r.left) + 'px');
-  m.style.setProperty('--my', Math.max(-120, Math.min(r.height, e.clientY - r.top)) + 'px');
-});
 /* keep the wheel inside the full-screen panel without hiding the page scrollbar */
 document.addEventListener('wheel', function(e){
   var m = e.target.closest && e.target.closest('.nsl-catmenu'); if (!m) return;
@@ -489,7 +468,7 @@ var BASE_CATALOG = [
 ];
 
 /* ---------- Most popular ---------- */
-var FLAME = '<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M5.57552 17.3057C5.57552 20.9958 8.75262 23.3061 10.3412 24C8.57107 18.3834 11.873 15.1288 13.7452 14.2035C12.5112 17.3057 15.277 19.6324 14.6388 22.7754C16.0344 22.2856 16.8088 21.1291 17.0216 20.6121C18.247 21.7876 18.2414 23.3605 18.0854 24C19.3902 23.3605 22 21.3713 22 18.5303C22 15.6893 20.6384 13.5096 19.9576 12.7749C19.6512 14.7995 17.8726 15.6322 17.0216 15.7955C17.6315 14.9655 18.8513 12.2932 18.8513 8.24401C18.8513 4.1948 15.4472 1.57697 13.7452 0.774202C13.9012 1.15518 14.2133 2.0804 14.2133 2.7335C14.2133 6.48881 5.57552 12.6932 5.57552 17.3057Z"/></svg>';
+var BO_IMG = 'img/best-offers.webp';
 /* variant 1: same link structure, all vendors together */
 var MP_LINKS = { title: 'Most popular', logo: 'mp', categories: [
   { title: 'Rackmount servers', all: { label: 'All popular servers' }, columns: [
@@ -554,12 +533,12 @@ function mpScan(){
   if (!tab) return null;
   if (!tab.classList.contains('mp-tab')) tab.classList.add('mp-tab');
   var logo = tab.querySelector('.nsl-catmenu__logo');
-  if (logo && !logo.firstChild) logo.innerHTML = FLAME;
+  if (logo && !logo.firstChild) logo.innerHTML = '<span class="bo-ic"><img class="bo-ic__base" src="' + BO_IMG + '" alt=""><img class="bo-ic__fire" src="' + BO_IMG + '" alt=""></span>';
   return tab.classList.contains('is-active') ? document.querySelector('.nsl-catmenu__cols') : null;
 }
 
 function App(){
-    function hashTheme(){ return location.hash === '#black-friday' ? 'bf' : 'light'; }
+    function hashTheme(){ return location.hash === '#dark' ? 'dark' : 'light'; }
   var st = useState({ concept: 'a', theme: hashTheme(), slow: 1, rm: false }), cfg = st[0], setCfg = st[1];
   var o = useState(null), open = o[0], setOpenRaw = o[1];
   var mpS = useState(function(){ try { return +localStorage.getItem('nsl-hdr-bo') || 1; } catch (e) { return 1; } }), mp = mpS[0], setMpRaw = mpS[1];
@@ -604,13 +583,13 @@ function App(){
     if (openRef.current === 'catalog') { cancelAll(pageEl()); scrim().getAnimations().forEach(function(a){ a.cancel(); }); setOpen(null); setTimeout(function(){ setOpen('catalog'); }, 60); }
   }, [cfg.concept, cfg.theme]);
 
-  function setTheme(t){ var hsh = t === 'bf' ? '#black-friday' : ''; try { history.replaceState(null, '', location.pathname + location.search + hsh); } catch (e) {} setCfg(Object.assign({}, cfg, { theme: t })); }
+  function setTheme(t){ var hsh = t === 'dark' ? '#dark' : ''; try { history.replaceState(null, '', location.pathname + location.search + hsh); } catch (e) {} setCfg(Object.assign({}, cfg, { theme: t })); }
   useEffect(function(){
     function onHash(){ setCfg(function(c){ return Object.assign({}, c, { theme: hashTheme() }); }); }
     window.addEventListener('hashchange', onHash); return function(){ window.removeEventListener('hashchange', onHash); };
   }, []);
 
-  return h('div', { className: 'root cx-' + cfg.concept + (cfg.theme === 'bf' ? ' bf' : '') },
+  return h('div', { className: 'root cx-' + cfg.concept + (cfg.theme === 'dark' ? ' dk' : '') },
     h('div', { className: 'site' },
       h('div', { className: 'hwrap' }, h(N.Header, { cartCount: 3, open: open, onOpenChange: onOpenChange, active: 'Hardware', catalogBestsellers: false, catalog: catalog })),
       h('div', { className: 'page' },
@@ -632,7 +611,7 @@ function App(){
     h('div', { className: 'thm thm--mp', role: 'group', 'aria-label': 'Best Offers layout', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_OPTS.map(function(o){
       return h('button', { key: o[0], className: mp === o[0] ? 'on' : '', 'aria-pressed': mp === o[0], onClick: function(){ setMp(o[0]); } }, o[1]);
     })),
-    h('div', { className: 'thm', role: 'group', 'aria-label': 'Theme', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [['light', 'Обычная'], ['bf', 'Black Friday']].map(function(o){
+    h('div', { className: 'thm', role: 'group', 'aria-label': 'Theme', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [['light', 'Light theme'], ['dark', 'Dark theme']].map(function(o){
       return h('button', { key: o[0], className: cfg.theme === o[0] ? 'on' : '', 'aria-pressed': cfg.theme === o[0], onClick: function(){ setTheme(o[0]); } }, o[1]);
     }))
   );
