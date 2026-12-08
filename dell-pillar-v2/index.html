@@ -778,6 +778,7 @@ body{overflow-x:clip}
 <link rel="stylesheet" href="hero/hero.css">
 <script>document.documentElement.classList.add('l2-pre')</script>
 <style>
+#catf-side:empty{display:none}
 /* ---------- Dell Pillar v2: catalog (filters + Grid / List / Compare) ---------- */
 .cat{display:flex;flex-direction:column;gap:var(--space-24)}
 .cat .models-lead{margin-bottom:var(--space-8)}
@@ -785,18 +786,8 @@ body{overflow-x:clip}
 /* Filters, shared */
 .catf__t{display:inline-flex;align-items:center;gap:6px;font:var(--text-mono-xs-medium);text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary);white-space:nowrap}
 .catf__n{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--brand-default);color:var(--text-on-brand);font:600 11px/1 var(--font-mono);letter-spacing:0}
-.catf__tags{display:flex;flex-wrap:wrap;gap:var(--space-8)}
 .catf .nsl-tag.is-disabled{opacity:.4;cursor:default}
-#catf-side:empty{display:none}
 /* A: groups as columns, caption on top, hairline between columns, on a subtle band */
-.catf--a{display:grid;grid-template-columns:auto auto auto auto minmax(0,1fr);background:var(--bg-subtle);border-radius:var(--radius-lg);padding:var(--space-20,20px) 0}
-.catf--a .catf__g{display:flex;flex-direction:column;gap:var(--space-12);padding:0 var(--space-24);border-left:1px solid var(--border-default)}
-.catf--a .catf__g:first-child{border-left:0}
-.catf--a .catf__t{color:var(--text-primary)}
-.catf--a .nsl-tag:not(.is-selected){background:var(--bg-default)}
-@media (min-width:1680px){.catf--a .catf__g--cpu .catf__tags{max-width:420px}}
-@media (max-width:1679px){.catf--a{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:var(--space-20,20px)}.catf--a .catf__g:nth-child(4){border-left:0}.catf--a .catf__g--cpu{grid-column:span 2}}
-@media (max-width:1023px){.catf--a{grid-template-columns:repeat(2,minmax(0,1fr))}.catf--a .catf__g{border-left:0}.catf--a .catf__g:nth-child(even){border-left:1px solid var(--border-default)}.catf--a .catf__g--cpu{grid-column:1 / -1}}
 /* B: dropdowns with checkboxes; chips row for what is picked */
 .catf--b{display:flex;flex-direction:column;gap:var(--space-12)}
 .fdd-row{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-8)}
@@ -817,13 +808,6 @@ body{overflow-x:clip}
 .fdd-row .catbar__clear{margin-left:var(--space-8)}
 @media (max-width:719px){.fdd{flex:1 1 calc(50% - 4px)}.fdd .fdd__btn{min-width:0;width:100%}.fdd-row__t{width:100%}}
 /* C as a grid (Lisa 12-07): Gen | Size / Type | Drives / CPU full width; caption on top of each cell, hairlines between rows */
-.catf--c{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:var(--gutter);align-content:start}
-.catf--c .catf__g{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-16) 0;border-top:1px solid var(--border-default)}
-.catf--c .catf__g:nth-child(-n+2){border-top:0;padding-top:0}
-.catf--c .catf__g:nth-child(5){grid-column:1 / -1;border-bottom:1px solid var(--border-default)}
-.catf--c .catf__t{color:var(--text-primary)}
-.catf__clear{grid-column:1 / -1;justify-self:start;margin:var(--space-12) 0 0 !important}
-@media (max-width:1023px){.cat[data-f="c"] .cat-head{display:flex;flex-direction:column;gap:var(--space-24)}.cat[data-f="c"] .cat-head .models-lead{position:static}}
 /* review panel: filter variant switch, above the Grid button */
 .fv{position:fixed;left:16px;bottom:56px;z-index:9991;display:flex;align-items:center;gap:4px;height:36px;padding:0 6px 0 12px;border-radius:18px;background:#14121f;color:#fff;font:500 12px/16px var(--font-mono);box-shadow:var(--shadow-md)}
 .fv__t{margin-right:6px;opacity:.7}
@@ -845,7 +829,7 @@ body{overflow-x:clip}
 .cat-grid .nsl-price--text .nsl-price__value,.cat-list .nsl-price--text .nsl-price__value{font:var(--text-body-sm);font-family:var(--font-sans);letter-spacing:0;color:var(--text-secondary)}
 /* List = DS SearchResult rows in one bordered box (as on the 16G list page) */
 .cat-list{border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden;background:var(--bg-default)}
-.crow{display:grid;grid-template-columns:calc((100% - 11 * var(--gutter)) / 12 * 2 + var(--gutter)) minmax(0,1.15fr) minmax(0,1fr) max-content;column-gap:var(--gutter);padding:var(--space-24);border-bottom:1px solid var(--border-default);transition:background-color .15s}
+.crow{display:grid;grid-template-columns:calc((100% - 11 * var(--gutter)) / 12 * 2 + var(--gutter)) minmax(0,1.15fr) minmax(0,1fr) max-content;column-gap:var(--gutter);padding:var(--space-16) var(--space-24);border-bottom:1px solid var(--border-default);transition:background-color .15s}
 .crow:last-child{border-bottom:0}
 .crow:is(:hover,:focus-within){background:var(--bg-subtle)}
 .crow__media{display:block;align-self:start}
@@ -857,10 +841,10 @@ body{overflow-x:clip}
 .crow__title{margin:0 0 var(--space-4);font:var(--text-heading-md);letter-spacing:-.01em}
 .crow__title a{color:var(--text-primary);text-decoration:none}
 .crow__title a:hover{color:var(--brand-default);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
-.crow__aside{display:flex;flex-direction:column;gap:var(--space-16);min-width:0;padding-top:var(--space-24)}
+.crow__aside{display:flex;flex-direction:column;gap:var(--space-16);min-width:0;padding-top:var(--space-16)}
 .crow__blk{display:flex;flex-direction:column;gap:var(--space-8)}
 .crow__sub{font:var(--text-label-sm);text-transform:uppercase;letter-spacing:.04em;color:var(--text-secondary)}
-.crow__buy{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-12);padding-top:var(--space-24)}
+.crow__buy{display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-12);padding-top:var(--space-16)}
 .crow__buy .nsl-price--text .nsl-price__value{font:var(--text-body-sm);font-family:var(--font-sans);letter-spacing:0;color:var(--text-secondary)}
 /* CTA states as on DS ProductCard (Lisa 12-07): subtle -> ghost look on row hover -> filled primary on button hover */
 .crow .nsl-btn--primary-subtle:not(:hover){background:var(--bg-default)}
@@ -890,19 +874,46 @@ body{overflow-x:clip}
 @media (max-width:719px){
   .cat-grid{grid-template-columns:minmax(0,1fr)}
   /* filters: one horizontal scroller per group */
-  .catf--a,.catf--c{display:flex;flex-direction:column;align-items:stretch;gap:var(--space-12);padding:0;background:none}
-  .catf--a .catf__g,.catf--c .catf__g,.catf--a .catf__g:nth-child(even){display:flex;flex-direction:column;align-items:flex-start;gap:var(--space-8);padding:0;border:0}
-  .catf--a .nsl-tag:not(.is-selected){background:var(--bg-subtle)}
-  .catf--a .catf__g--cpu .catf__tags{max-width:none}
-  .catf__clear{margin-left:0 !important}
   .fdd__pop{min-width:220px}
-  .catf__tags{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 2 * var(--grid-margin-mobile,16px));margin:0 calc(-1 * var(--grid-margin-mobile,16px));padding:0 var(--grid-margin-mobile,16px) 2px;scrollbar-width:none}
-  .catf__tags::-webkit-scrollbar{display:none}
-  .catf__tags .nsl-tag{flex:none}
   .catbar__views .nsl-bgroup__item{padding:0 10px}
   .cat-t .pr{flex-direction:row;gap:8px;align-items:baseline}
   .cat-t td.num-r{text-align:left}
 }
+
+/* List B (Lisa 12-08): 3 / 4 / 3 / 2 of 12 columns at >=1280 */
+.fv--l{bottom:100px}
+@media (min-width:1280px){
+.cat[data-l=b] .crow{grid-template-columns:repeat(12,minmax(0,1fr))}
+.cat[data-l=b] .crow__media{grid-column:span 3}
+.cat[data-l=b] .crow__main{grid-column:span 4}
+.cat[data-l=b] .crow__aside{grid-column:span 3}
+.cat[data-l=b] .crow__buy{grid-column:span 2}
+.cat[data-l=b] .crow__buy .nsl-btn{white-space:nowrap}
+}
+/* 12-08: site photos are wide (1U ~3:1, 2U ~2:1); 4:3 frame left big empty bands -> 2:1, top-aligned */
+.crow__media .nsl-img{aspect-ratio:2/1!important}
+/* 12-08: row padding shifted the 12 columns off the page grid -> list box moves out by the padding, so row content = container width */
+@media (min-width:1280px){.cat[data-l=b] .cat-list{margin-inline:calc(-1 * var(--space-24) - 1px)}}
+/* 12-08: sticky thead + generation rows. Only >=1280: below that the table scrolls sideways, and a scroll box can't stick to the page. */
+@media (min-width:1280px){
+.cat .nsl-table-wrap:has(.cat-t){overflow:visible}
+.cat-t{border-collapse:separate;border-spacing:0}
+.cat-t thead th{position:sticky;top:var(--stk,112px);z-index:3;background:var(--bg-default);box-shadow:inset 0 -1px 0 var(--border-default)}
+.cat-t tr.grp th{position:sticky;top:calc(var(--stk,112px) + var(--thh,41px));z-index:2;box-shadow:inset 0 -1px 0 var(--border-default)}
+}
+/* D / E / F (12-08): one toolbar line between hairlines, sm selects, count + view switch on the right (same as the model page chassis toolbar) */
+.ctb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--space-12) var(--space-24);padding:var(--space-12) 0;border-top:1px solid var(--border-default);border-bottom:1px solid var(--border-default)}
+.ctb .fdd-row{gap:var(--space-8)}
+.ctb .fdd-row__t{margin-right:var(--space-4)}
+.ctb__r{display:flex;align-items:center;gap:var(--space-20,20px);margin-left:auto}
+.ctb__r .catbar__n b{font:var(--text-label-md-semibold,600 16px/20px var(--font-mono));font-family:var(--font-mono)}
+.fdd--sm .fdd__btn{min-width:0;max-width:240px;gap:6px;padding-right:6px}
+.fdd--sm .fdd__lbl{font-weight:600;gap:4px}
+.fdd--sm .nsl-count{transform:scale(.9)}
+.ctb__sum{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px var(--space-12);margin:var(--space-12) 0 0;font:var(--text-body-sm);color:var(--text-secondary)}
+.ctb__sum .catbar__clear{margin-left:0;font-size:13px}
+.catf--t+.cat-grid,.catf--t+.cat-list,.catf--t+div{margin-top:0}
+@media (max-width:719px){.fdd--sm .fdd__btn{max-width:none}.ctb__r{width:100%;justify-content:space-between}}
 
 </style>
 </head>
