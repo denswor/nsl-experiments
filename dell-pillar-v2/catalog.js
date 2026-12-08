@@ -163,10 +163,27 @@
   }
 
   /* Compare = Pillar t2 anatomy. Generation is the group row, so the row meta shows size · CPU family · sockets instead (Lisa 12-07). */
+  /* Sticky head + generation rows (Lisa 12-08): they stick under whatever is fixed on top (site header, plus the local nav once it slides in). */
+  function useStickTop(ref) {
+    React.useEffect(() => {
+      let raf = 0;
+      const upd = () => { raf = 0; const t = ref.current; if (!t) return;
+        const hdr = document.querySelector('.nsl-header, header'); const ln = document.querySelector('.lnav');
+        let top = hdr ? Math.max(0, hdr.getBoundingClientRect().bottom) : 0;
+        if (ln) { const r = ln.getBoundingClientRect(); if (r.bottom > top && +getComputedStyle(ln).opacity > .5) top = r.bottom; }
+        t.style.setProperty('--stk', Math.round(top) + 'px');
+        const th = t.querySelector('thead'); if (th) t.style.setProperty('--thh', th.getBoundingClientRect().height + 'px'); };
+      const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+      upd(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
+      const ln = document.querySelector('.lnav'); if (ln) ln.addEventListener('transitionend', on);
+      return () => { removeEventListener('scroll', on); removeEventListener('resize', on); if (ln) ln.removeEventListener('transitionend', on); };
+    }, []);
+  }
   function Table(p) {
     const gens = [16, 15, 14, 13].filter((g) => p.items.some((m) => m.gen === g));
+    const ref = React.useRef(null); useStickTop(ref);
     return h('div', null,
-      h('div', { className: 'nsl-table-wrap' }, h('table', { className: 'nsl-table t2 cat-t' },
+      h('div', { className: 'nsl-table-wrap' }, h('table', { ref, className: 'nsl-table t2 cat-t' },
         h('thead', null, h('tr', null,
           ['Model', 'Max RAM', 'Drive bays', 'GPU', 'Best for', 'From'].map((c, k) => h('th', { key: c, scope: 'col', className: k === 5 ? 'num-r' : null }, c)),
           h('th', { scope: 'col' }, h('span', { className: 'vh' }, 'Choose chassis')))),
@@ -185,35 +202,16 @@
       h('div', { className: 'legend' }, h(N.Tag, { size: 'sm', variant: 'outline', color: 'secondary' }, 'NVMe'), h('span', null, 'NVMe-capable layout'), h(N.Tag, { size: 'sm', variant: 'subtle', color: 'success' }, 'Up to 3'), h('span', null, 'Full-size GPUs supported')));
   }
 
-  /* ---------- Filter variants (Lisa 12-07: the single tag band reads as one mush). Switch: #f-a / #f-b / #f-c or the review panel. ---------- */
-  const FV = ['a', 'b', 'c'];
-  const FV_NAME = { a: 'A · Группы колонками', b: 'B · Дропдауны', c: 'C · Справа от заголовка' };
-  const readFV = () => 'b';   // GitHub build: filters fixed to variant B (dropdowns), no variant switch
+  /* ---------- Filter variants D / E / F (Lisa 12-08; A/B/C dropped). Switch: #f-d / #f-e / #f-f or the review panel. ---------- */
+  const FV = ['d', 'e', 'f'];
+  const FV_NAME = { d: 'D · Строка, sm, только счётчик', e: 'E · Строка, sm, со значениями', f: 'F · Строка, sm, сводка под строкой' };
+  /* List layouts (Lisa 12-08): A = photo 2 cols (12-07), B = 3 photo / 4 name+specs / 3 best for+drives / 2 price+CTA of 12. Switch: #l-a / #l-b or the panel. */
+  const LV = ['a', 'b'];
+  const LV_NAME = { a: 'A · 2 / auto', b: 'B · 3 / 4 / 3 / 2' };
+  const readLV = () => { const m = /^#l-([ab])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-l'); if (LV.includes(v)) return v; } catch (e) {} return 'b'; };
+  const readFV = () => { const m = /^#f-([def])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-f'); if (FV.includes(v)) return v; } catch (e) {} return 'd'; };
 
   // shared: tag list for one group (A and C)
-  function TagSet(p) {
-    const g = p.g;
-    return h('div', { className: 'catf__tags' }, g.tags.map((v) => {
-      const on = p.sel[g.k].includes(v);
-      const n = MODELS.filter((m) => match(m, p.sel, g.k) && g.test(m, v)).length;   // 0 with the other groups' picks -> disabled
-      return h(N.Tag, { key: v, variant: 'subtle', color: 'neutral', size: 'md', selected: on, pressed: on, disabled: !on && n === 0, iconRight: on ? 'x' : undefined, onClick: () => p.toggle(g.k, v) }, v);
-    }));
-  }
-  const nSel = (sel, k) => sel[k].length ? h('span', { className: 'catf__n' }, sel[k].length) : null;
-
-  // A: each group is its own column with a caption on top, hairline dividers between columns
-  function FiltersA(p) {
-    return h('div', { className: 'catf catf--a', role: 'group', 'aria-label': 'Filter models' },
-      GROUPS.map((g) => h('div', { key: g.k, className: 'catf__g catf__g--' + g.k, role: 'group', 'aria-label': g.t },
-        h('span', { className: 'catf__t' }, g.t, nSel(p.sel, g.k)), h(TagSet, { g, sel: p.sel, toggle: p.toggle }))));
-  }
-  // C: vertical stack (caption left, tags right, one row per group), sits right of the section title
-  function FiltersC(p) {
-    return h('div', { className: 'catf catf--c', role: 'group', 'aria-label': 'Filter models' },
-      GROUPS.map((g) => h('div', { key: g.k, className: 'catf__g', role: 'group', 'aria-label': g.t },
-        h('span', { className: 'catf__t' }, g.t, nSel(p.sel, g.k)), h(TagSet, { g, sel: p.sel, toggle: p.toggle }))),
-      p.any && h('button', { type: 'button', className: 'catbar__clear catf__clear', onClick: p.clear }, 'Clear filters'));
-  }
   /* B (Lisa 12-07): row of dropdowns after a "Filter" caption; each looks like a DS Select (nsl-select trigger + nsl-menu with
      checkbox options). Trigger = group label + brand count marker + picked values; it grows with its content. No chips row. */
   function Drop(p) {
@@ -225,12 +223,14 @@
       document.addEventListener('pointerdown', off); document.addEventListener('keydown', esc);
       return () => { document.removeEventListener('pointerdown', off); document.removeEventListener('keydown', esc); };
     }, [p.open]);
-    return h('div', { className: 'nsl-select fdd' + (n ? ' has-sel' : ''), ref },
-      h('button', { type: 'button', className: 'nsl-select__trigger nsl-input nsl-input--md fdd__btn' + (p.open ? ' is-open' : ''), 'aria-haspopup': 'listbox', 'aria-expanded': p.open, onClick: () => p.setOpen(p.open ? null : g.k) },
+    const sz = p.size || 'md', vals = p.vals !== false;
+    return h('div', { className: 'nsl-select fdd fdd--' + sz + (n ? ' has-sel' : ''), ref },
+      h('button', { type: 'button', className: 'nsl-select__trigger nsl-input nsl-input--' + sz + ' fdd__btn' + (p.open ? ' is-open' : ''), 'aria-haspopup': 'listbox', 'aria-expanded': p.open, onClick: () => p.setOpen(p.open ? null : g.k),
+        title: n && !vals ? g.tags.filter((t) => picked.includes(t)).join(', ') : undefined },
         h('span', { className: 'fdd__lbl' }, g.t, n > 0 && h(N.CountBadge, { count: n, tone: 'brand' })),
-        n > 0 && h('span', { className: 'fdd__val' }, g.tags.filter((t) => picked.includes(t)).join(', ')),
-        h(N.Icon, { name: p.open ? 'chevron-up' : 'chevron-down', size: 20 })),
-      p.open && h('ul', { className: 'nsl-menu nsl-menu--md fdd__menu', role: 'listbox', 'aria-multiselectable': true, 'aria-label': g.t },
+        n > 0 && vals && h('span', { className: 'fdd__val' }, g.tags.filter((t) => picked.includes(t)).join(', ')),
+        h(N.Icon, { name: p.open ? 'chevron-up' : 'chevron-down', size: sz === 'sm' ? 16 : 20 })),
+      p.open && h('ul', { className: 'nsl-menu nsl-menu--' + sz + ' fdd__menu', role: 'listbox', 'aria-multiselectable': true, 'aria-label': g.t },
         g.tags.map((v) => {
           const on = picked.includes(v), c = MODELS.filter((m) => match(m, p.sel, g.k) && g.test(m, v)).length, dis = !on && c === 0;
           return h('li', { key: v, role: 'option', 'aria-selected': on, 'aria-disabled': dis || undefined, tabIndex: dis ? -1 : 0, className: 'nsl-option' + (on ? ' is-selected' : '') + (dis ? ' is-disabled' : ''),
@@ -241,13 +241,21 @@
         }),
         n > 0 && h('li', { className: 'fdd__foot', role: 'presentation' }, h('button', { type: 'button', className: 'fdd__reset', onClick: () => p.reset(g.k) }, 'Reset'))));
   }
-  function FiltersB(p) {
+  /* D / E / F (Lisa 12-08): filters and the view switch on one line between two hairlines, like the chassis toolbar on the model page; sm selects.
+     D = label + count only (picked values in the tooltip), E = label + picked values (truncated), F = label + count, picked values summed up in the line under the bar. */
+  function FiltersT(p) {
     const [open, setOpen] = React.useState(null);
-    return h('div', { className: 'catf catf--b' },
-      h('div', { className: 'fdd-row', role: 'group', 'aria-label': 'Filter models' },
-        h('span', { className: 'fdd-row__t' }, h(N.Icon, { name: 'sliders', size: 16 }), 'Filter'),
-        GROUPS.map((g) => h(Drop, { key: g.k, g, sel: p.sel, toggle: p.toggle, reset: p.reset, open: open === g.k, setOpen })),
-        p.any && h('button', { type: 'button', className: 'catbar__clear', onClick: p.clear }, 'Clear all')));
+    const sum = GROUPS.filter((g) => p.sel[g.k].length).map((g) => g.tags.filter((t) => p.sel[g.k].includes(t)).join(', '));
+    return h('div', { className: 'catf catf--t' },
+      h('div', { className: 'ctb' },
+        h('div', { className: 'fdd-row', role: 'group', 'aria-label': 'Filter models' },
+          h('span', { className: 'fdd-row__t' }, h(N.Icon, { name: 'sliders', size: 16 }), 'Filter'),
+          GROUPS.map((g) => h(Drop, { key: g.k, g, sel: p.sel, toggle: p.toggle, reset: p.reset, open: open === g.k, setOpen, size: 'sm', vals: p.mode === 'e' })),
+          p.any && p.mode !== 'f' && h('button', { type: 'button', className: 'catbar__clear', onClick: p.clear }, 'Clear all')),
+        h('div', { className: 'ctb__r' },
+          h('p', { className: 'catbar__n', 'aria-live': 'polite' }, h('b', null, p.n), p.n === 1 ? ' model' : ' models'),
+          p.views)),
+      p.mode === 'f' && p.any && h('p', { className: 'ctb__sum' }, h('span', null, sum.join(' · ')), h('button', { type: 'button', className: 'catbar__clear', onClick: p.clear }, 'Clear all')));
   }
 
   function FvPanel(p) {
@@ -255,6 +263,12 @@
       h('span', { className: 'fv__t' }, 'Фильтры'),
       FV.map((v) => h('button', { key: v, type: 'button', className: 'fv__b' + (p.fv === v ? ' is-on' : ''), 'aria-pressed': p.fv === v, title: FV_NAME[v], onClick: () => p.setFv(v) }, v.toUpperCase())),
       h('span', { className: 'fv__n' }, FV_NAME[p.fv].slice(4)));
+  }
+  function LvPanel(p) {
+    return h('div', { className: 'fv fv--l', role: 'group', 'aria-label': 'Вариант List' },
+      h('span', { className: 'fv__t' }, 'List'),
+      LV.map((v) => h('button', { key: v, type: 'button', className: 'fv__b' + (p.lv === v ? ' is-on' : ''), 'aria-pressed': p.lv === v, title: LV_NAME[v], onClick: () => p.setLv(v) }, v.toUpperCase())),
+      h('span', { className: 'fv__n' }, LV_NAME[p.lv].slice(4)));
   }
 
   function Catalog() {
@@ -264,7 +278,11 @@
     const [shown, setShown] = React.useState(PAGE);
     const [fv, setFvS] = React.useState(readFV);
     const setFv = (v) => { setFvS(v); try { localStorage.setItem('nsl-v2-f', v); } catch (e) {} history.replaceState(null, '', '#f-' + v); };
+    React.useEffect(() => { const f = () => { const m = /^#f-([def])$/.exec(location.hash); if (m) setFvS(m[1]); }; addEventListener('hashchange', f); return () => removeEventListener('hashchange', f); }, []);
     React.useEffect(() => { document.querySelector('section.cat').dataset.f = fv; }, [fv]);
+    const [lv, setLvS] = React.useState(readLV);
+    const setLv = (v) => { setLvS(v); try { localStorage.setItem('nsl-v2-l', v); } catch (e) {} history.replaceState(null, '', '#l-' + v); };
+    React.useEffect(() => { document.querySelector('section.cat').dataset.l = lv; }, [lv]);
     const any = GROUPS.some((g) => sel[g.k].length);
     const toggle = (k, v) => { setSel((s0) => { const a = s0[k]; return Object.assign({}, s0, { [k]: a.includes(v) ? a.filter((x) => x !== v) : a.concat([v]) }); }); setShown(PAGE); };
     const reset = (k) => { setSel((s0) => Object.assign({}, s0, { [k]: [] })); setShown(PAGE); };
@@ -274,25 +292,19 @@
     const visible = view === 'table' ? list : list.slice(0, shown);
     const rest = list.length - visible.length;
     const fp = { sel, toggle, reset, clear, setGroup, any };
-    const side = document.getElementById('catf-side');
+    const viewsEl = h('div', { className: 'nsl-bgroup nsl-bgroup--sm catbar__views', role: 'group', 'aria-label': 'View' },
+      VIEWS.map((v) => h('button', { key: v[0], type: 'button', className: 'nsl-bgroup__item' + (view === v[0] ? ' is-active' : ''), 'aria-pressed': view === v[0],
+        onClick: () => setView(v[0]) }, v[2], v[1])));
 
     return h(React.Fragment, null,
-      fv === 'a' && h(FiltersA, fp),
-      fv === 'b' && h(FiltersB, fp),
-      fv === 'c' && side && ReactDOM.createPortal(h(FiltersC, fp), side),
-      h('div', { className: 'catbar' },
-        h('p', { className: 'catbar__n', 'aria-live': 'polite' }, h('b', null, list.length), list.length === 1 ? ' model' : ' models',
-          any && fv === 'a' && h('button', { type: 'button', className: 'catbar__clear', onClick: clear }, 'Clear filters')),
-        h('div', { className: 'nsl-bgroup nsl-bgroup--sm catbar__views', role: 'group', 'aria-label': 'View' },
-          VIEWS.map((v) => h('button', { key: v[0], type: 'button', className: 'nsl-bgroup__item' + (view === v[0] ? ' is-active' : ''), 'aria-pressed': view === v[0],
-            onClick: () => setView(v[0]) }, v[2], v[1])))),
+      h(FiltersT, Object.assign({ mode: fv, n: list.length, views: viewsEl }, fp)),
       !list.length
         ? h('div', { className: 'cat-empty' }, h('p', null, 'No Dell models match all of these filters.'), h(N.Button, { variant: 'primary-subtle', size: 'md', onClick: clear }, 'Clear filters'))
         : view === 'grid' ? h(Grid, { items: visible }) : view === 'list' ? h(List, { items: visible }) : h(Table, { items: visible }),
       rest > 0 && h('div', { className: 'cat-more' },
         h('span', null, 'Showing ' + visible.length + ' of ' + list.length),
         h(N.Button, { variant: 'primary-subtle', size: 'md', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more')),
-      null);
+      ReactDOM.createPortal(h(React.Fragment, null, h(FvPanel, { fv, setFv }), view === 'list' && h(LvPanel, { lv, setLv })), document.body));
   }
 
   const root = document.getElementById('catalog');
