@@ -65,9 +65,9 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .cx-a .cx-ind,.cx-c .cx-ind{display:none}
 
 /* ---------- Dark theme: only the catalog panel goes dark and fills the viewport ---------- */
-.dk{--dk-panel:#16141c;--dk-raise:#201d28;--dk-line:rgba(255,255,255,.12)}
+.dk{--dk-panel:#140b22;--dk-raise:#1e1231;--dk-line:rgba(255,255,255,.12);--dk-glow:146,39,142}
 .dk .nsl-catmenu,.dk .cx-clone,.dk .cx-darktok{
-  --bg-default:var(--dk-panel);--bg-subtle:var(--dk-raise);--bg-muted:#2b2734;
+  --bg-default:var(--dk-panel);--bg-subtle:var(--dk-raise);--bg-muted:#2a1a42;
   --text-primary:#f3eefb;--text-secondary:rgba(243,238,251,.62);--icon-default:rgba(243,238,251,.62);
   --border-default:var(--dk-line);--border-secondary-subtle:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.4);
   --secondary-default:#ff8fc8;--text-link:#ff8fc8;--neutral-400:rgba(243,238,251,.4);
@@ -77,7 +77,10 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .nsl-catmenu__in{min-height:calc(100% - 16px)}
 .nsl-catmenu__all{margin-bottom:24px}
 .nsl-catmenu__foot{margin-top:auto}
-.dk .nsl-catmenu{background:var(--dk-panel);scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;box-shadow:none}
+.dk .nsl-catmenu{background:
+   radial-gradient(520px 320px at var(--mx,30%) var(--my,0%),rgba(var(--dk-glow),.30),transparent 70%),
+   radial-gradient(900px 260px at 50% 0,rgba(203,28,104,.10),transparent 70%),
+   var(--dk-panel);background-attachment:local;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;box-shadow:none}
 .dk .nsl-catmenu__logo svg{filter:brightness(0) invert(1);opacity:.7;transition:opacity .2s}
 .dk .nsl-catmenu__brand.is-active .nsl-catmenu__logo svg,.dk .nsl-catmenu__brand:hover .nsl-catmenu__logo svg{opacity:1}
 .dk .nsl-catmenu__brand{color:rgba(243,238,251,.7)}
@@ -300,7 +303,7 @@ function enter(){
     var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
     var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
     var from = getComputedStyle(btn).backgroundColor, to = getComputedStyle(m).backgroundColor;
-    if (S.theme === 'dark') to = '#16141c';
+    if (S.theme === 'dark') to = '#140b22';
     var T = d(460);
     var ga = g.animate([
       { left: br.left + 'px', top: br.top + 'px', width: br.width + 'px', height: br.height + 'px', borderRadius: '8px', background: from, opacity: 1, boxShadow: '0 0 0 rgba(0,0,0,0)' },
@@ -345,7 +348,7 @@ function exit(){
   if (S.concept === 'b') {
     var btn = $('.nsl-catalog'), br = btn.getBoundingClientRect(), mr = m.getBoundingClientRect();
     var g = document.createElement('div'); g.className = 'cx-ghost'; document.body.appendChild(g);
-    var bg = S.theme === 'dark' ? '#16141c' : getComputedStyle(m).backgroundColor, brand = getComputedStyle(btn).backgroundColor;
+    var bg = S.theme === 'dark' ? '#140b22' : getComputedStyle(m).backgroundColor, brand = getComputedStyle(btn).backgroundColor;
     var fade = inner(m).animate([{ opacity: 1 }, { opacity: 0 }], { duration: d(90), easing: EASE.in, fill: 'forwards' });
     jobs.push(fade.finished.then(function(){
       m.style.visibility = 'hidden';
@@ -455,6 +458,14 @@ document.addEventListener('click', function(e){
   switchBefore(t.classList.contains('nsl-catmenu__brand') ? 'brand' : 'cat', t);
 }, true);
 
+/* dark theme: soft violet glow follows the cursor */
+document.addEventListener('mousemove', function(e){
+  if (S.theme !== 'dark') return;
+  var m = menuEl(); if (!m) return;
+  var r = m.getBoundingClientRect();
+  m.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+  m.style.setProperty('--my', Math.max(-120, Math.min(r.height, e.clientY - r.top + m.scrollTop)) + 'px');
+});
 /* keep the wheel inside the full-screen panel without hiding the page scrollbar */
 document.addEventListener('wheel', function(e){
   var m = e.target.closest && e.target.closest('.nsl-catmenu'); if (!m) return;
