@@ -62,6 +62,8 @@ header-catalog/   Header catalog menu, motion concept A (curtain), full-viewport
   dev/            developer package: Black Friday dark menu, concept A, badges variant 4; plain HTML/CSS/JS (dist/, zip, tools/build.js)
   most-popular/   Best Offers tab: 2 layouts (cards 4 / 6 per row; cards with price 2×2 / 3×2 + 2 link columns), rows and theme switches;
                   own copy of the NSL bundle, img/ server photos (React 18)
+  popular-v3/     v3: Popular tab with an animated star (video keyed on canvas), links of all vendors, 5 tab styles
+                  (star + BEST SELLERS, TOP PICKS / Bestsellers logo +- star), star speed and theme switches
   review/         the same page with the review toolbar: concepts A/B/C, theme, slow-mo, reduced motion, Sale / discount badge variants
 ```
 
