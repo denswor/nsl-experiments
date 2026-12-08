@@ -921,6 +921,18 @@ body{overflow-x:clip}
 .ctb__sum .catbar__clear{margin-left:0;font-size:13px}
 .catf--t+.cat-grid,.catf--t+.cat-list,.catf--t+div{margin-top:0}
 @media (max-width:719px){.fdd--sm .fdd__btn{max-width:none}.ctb__r{width:100%;justify-content:space-between}}
+/* Grid B (Lisa 12-08): hairline grid inside a 1px frame. Cards lose border/radius/shadow/lift; gaps are gone, the space goes to card padding (--gp: 16/24/32/40, review switch).
+   Frame = .cat-gridbox (radius, clip); the grid is 1px wider/taller than the box so last-column right and last-row bottom lines hide under the frame. */
+.cat-gridbox{display:contents}
+.cat[data-g=b] .cat-gridbox{display:block;border:1px solid var(--border-default);border-radius:var(--radius-md);overflow:hidden}
+.cat[data-g=b] .cat-grid{gap:0;margin:0 -1px -1px 0}
+.cat[data-g=b] .cat-grid .nsl-pcard{border-radius:0;box-shadow:none!important;transform:none!important;background:transparent;border-right:1px solid var(--border-default);border-bottom:1px solid var(--border-default);padding:calc(var(--gp,24px) + 32px) var(--gp,24px) var(--gp,24px)}
+.cat[data-g=b] .cat-grid .nsl-pcard__badges{top:var(--gp,24px);left:var(--gp,24px);right:var(--gp,24px)}
+.cat[data-g=b] .cat-grid .nsl-pcard__image:empty{background:var(--bg-subtle)}
+.cat[data-g=b] .cat-grid .nsl-pcard:hover{background:color-mix(in srgb,var(--bg-subtle) 60%,transparent)}
+.cat[data-g=b] .cat-grid .nsl-pcard--glow::after{display:none}
+.cat[data-g=b] .cat-gridbox+.cat-more{margin-top:var(--space-32)}
+.fv__sep{margin-left:10px;padding-left:10px;border-left:1px solid rgba(255,255,255,.2)}
 
 </style>
 </head>

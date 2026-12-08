@@ -132,11 +132,11 @@
   const go = (m) => () => { location.href = m.href; };
 
   function Grid(p) {
-    return h('div', { className: 'cat-grid' }, p.items.map((m) => h(N.ProductCard, {
+    return h('div', { className: 'cat-gridbox' }, h('div', { className: 'cat-grid' }, p.items.map((m) => h(N.ProductCard, {
       key: m.id, title: m.title, href: m.href, badges: m.badges, specs: specs(m), specVariant: 'icons', description: m.best,
       price: priceOf(m), oldPrice: m.old ? money(m.old) : undefined, pricePrefix: m.price ? 'from' : '',
       ctaType: 'configure', cta: 'Choose chassis', onAction: go(m), image: m.image, showImage: true, hover: ['lift', 'zoom', 'glow']
-    })));
+    }))));
   }
   /* List (Lisa 12-07): photo 2 of 12 cols, specs with icons in one column, free space = Best for + drive options, price + subtle CTA (ghost on row hover, primary on button hover).
      Built from DS parts (ImageFrame, ProductBadge, SpecList, Tag, Price, Button) since SearchResult has a fixed 3-column layout. */
@@ -209,6 +209,12 @@
   const LV = ['a', 'b'];
   const LV_NAME = { a: 'A · 2 / auto', b: 'B · 3 / 4 / 3 / 2' };
   const readLV = () => { const m = /^#l-([ab])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-l'); if (LV.includes(v)) return v; } catch (e) {} return 'b'; };
+  /* Grid layouts (Lisa 12-08): A = DS ProductCards with gaps, B = hairline grid (no card border/radius/shadow, 1px lines between cells). Switch: #g-a / #g-b or the panel. */
+  const GV = ['a', 'b'];
+  const GV_NAME = { a: 'A · Карточки', b: 'B · Сетка 1px' };
+  const readGV = () => { const m = /^#g-([ab])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-g'); if (GV.includes(v)) return v; } catch (e) {} return 'b'; };
+  const GP = [16, 24, 32, 40];
+  const readGP = () => { try { const v = +localStorage.getItem('nsl-v2-gp'); if (GP.includes(v)) return v; } catch (e) {} return 24; };
   const readFV = () => { const m = /^#f-([def])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-f'); if (FV.includes(v)) return v; } catch (e) {} return 'd'; };
 
   // shared: tag list for one group (A and C)
@@ -272,6 +278,15 @@
       h('span', { className: 'fv__n' }, LV_NAME[p.lv].slice(4)));
   }
 
+  function GvPanel(p) {
+    return h('div', { className: 'fv fv--l', role: 'group', 'aria-label': 'Вариант Grid' },
+      h('span', { className: 'fv__t' }, 'Grid'),
+      GV.map((v) => h('button', { key: v, type: 'button', className: 'fv__b' + (p.gv === v ? ' is-on' : ''), 'aria-pressed': p.gv === v, title: GV_NAME[v], onClick: () => p.setGv(v) }, v.toUpperCase())),
+      h('span', { className: 'fv__n' }, GV_NAME[p.gv].slice(4)),
+      p.gv === 'b' && h(React.Fragment, null, h('span', { className: 'fv__t fv__sep' }, 'Отступ'),
+        GP.map((v) => h('button', { key: v, type: 'button', className: 'fv__b' + (p.gp === v ? ' is-on' : ''), 'aria-pressed': p.gp === v, title: 'Внутренний отступ ' + v + 'px', onClick: () => p.setGp(v) }, v))));
+  }
+
   function Catalog() {
     const empty = { gen: [], u: [], kind: [], drv: [], cpu: [] };
     const [sel, setSel] = React.useState(empty);
@@ -284,6 +299,12 @@
     const [lv, setLvS] = React.useState(readLV);
     const setLv = (v) => { setLvS(v); try { localStorage.setItem('nsl-v2-l', v); } catch (e) {} history.replaceState(null, '', '#l-' + v); };
     React.useEffect(() => { document.querySelector('section.cat').dataset.l = lv; }, [lv]);
+    const [gv, setGvS] = React.useState(readGV);
+    const setGv = (v) => { setGvS(v); try { localStorage.setItem('nsl-v2-g', v); } catch (e) {} history.replaceState(null, '', '#g-' + v); };
+    React.useEffect(() => { document.querySelector('section.cat').dataset.g = gv; }, [gv]);
+    const [gp, setGpS] = React.useState(readGP);
+    const setGp = (v) => { setGpS(v); try { localStorage.setItem('nsl-v2-gp', v); } catch (e) {} };
+    React.useEffect(() => { document.querySelector('section.cat').style.setProperty('--gp', gp + 'px'); }, [gp]);
     const any = GROUPS.some((g) => sel[g.k].length);
     const toggle = (k, v) => { setSel((s0) => { const a = s0[k]; return Object.assign({}, s0, { [k]: a.includes(v) ? a.filter((x) => x !== v) : a.concat([v]) }); }); setShown(PAGE); };
     const reset = (k) => { setSel((s0) => Object.assign({}, s0, { [k]: [] })); setShown(PAGE); };
@@ -305,7 +326,7 @@
       rest > 0 && h('div', { className: 'cat-more' },
         h('span', null, 'Showing ' + visible.length + ' of ' + list.length),
         h(N.Button, { variant: 'primary-subtle', size: 'md', onClick: () => setShown(shown + PAGE) }, 'Show ' + Math.min(rest, PAGE) + ' more')),
-      ReactDOM.createPortal(h(React.Fragment, null, h(FvPanel, { fv, setFv }), view === 'list' && h(LvPanel, { lv, setLv })), document.body));
+      ReactDOM.createPortal(h(React.Fragment, null, h(FvPanel, { fv, setFv }), view === 'list' && h(LvPanel, { lv, setLv }), view === 'grid' && h(GvPanel, { gv, setGv, gp, setGp })), document.body));
   }
 
   const root = document.getElementById('catalog');
