@@ -125,6 +125,7 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .bo-type .nsl-catmenu__brand.mp-tab .nsl-catmenu__bname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .bo-type .nsl-catmenu__brand.mp-tab{color:var(--text-primary)}
 .thm--ic{bottom:160px}
+.thm--sp{bottom:208px}
 .bo-ic img,.bo-ic video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 /* dark theme: the fire video on black, screen blend drops the black into the panel colour.
    light theme: white-background video with multiply; still image only under reduced motion */
@@ -162,6 +163,8 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .mpc__img img{max-width:min(78%,160px);max-height:56px;object-fit:contain;transition:transform .24s}
 .mpc__card:hover .mpc__img img{transform:scale(1.04)}
 .mpc__img--none{background:var(--bg-subtle)}
+/* layout 4: same cards without the photo band */
+.mpc--noimg .mpc__img{display:none}
 .mpc__badges{position:absolute;left:8px;top:8px;display:flex;gap:4px}
 .mpc .nsl-mtag{height:16px;font-size:11px;line-height:14px;padding:0 4px;border-color:var(--border-secondary-subtle);background:var(--bg-default)}
 .mpc__b{display:flex;flex-direction:column;gap:6px;padding:10px 12px 12px;flex:1}
@@ -527,7 +530,9 @@ var MP_CARDS = [
   { name: 'Lenovo ThinkSystem SR650', specs: [['ph-size', '2U · Lenovo'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1450 }
 ];
 var MP_CARDS_BRAND = { title: 'Best Offers', logo: 'mp', categories: [{ title: 'Best Offers', all: { label: 'All best offers' }, columns: [] }] };
-var MP_OPTS = [[1, '1 · Карточки'], [2, '2 · Карточки + ссылки']];
+var MP_OPTS = [[1, '1 · Карточки'], [2, '2 · Карточки + ссылки'], [3, '3 · Ссылки'], [4, '4 · Карточки без фото']];
+/* layout 3: text links of all vendors mixed, grouped by form factor (the first Most popular variant) */
+var MP_LINKS_BRAND = Object.assign({}, MP_LINKS, { title: 'Best Offers' });
 var MP_NS = [[1, '1 ряд'], [2, '2 ряда']];
 /* links beside the cards in layout 4: the rackmount columns of variant 1, merged into three */
 var MP_SIDE = (function(){ var c = MP_LINKS.categories[0].columns; return [[c[1][0], c[0][0]], c[2].concat(c[3])]; })();
@@ -546,7 +551,7 @@ function MiniCard(p){
 }
 /* prices (and Sale/discount badges) in Cards + links are hidden for now (Lisa 12-08); true brings them back */
 var MPX_PRICES = false;
-function MiniCards(p){ return h('div', { className: 'mpc' + (p.rows ? ' mpc--r' + p.rows : '') }, MP_CARDS.map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
+function MiniCards(p){ return h('div', { className: 'mpc' + (p.rows ? ' mpc--r' + p.rows : '') + (p.noimg ? ' mpc--noimg' : '') }, MP_CARDS.map(function(c){ return h(MiniCard, { key: c.name, c: c, price: p.price }); })); }
 function navItem(x){ return Object.assign({ name: x[0], tag: x[1] }, x[2] || {}); }
 function CardsLinks(p){
   return h('div', { className: 'mpx' }, h(MiniCards, { price: MPX_PRICES }),
@@ -558,12 +563,15 @@ function CardsLinks(p){
     })));
 }
 /* find the Most popular tab: add its icon, and the card host while it is active */
+/* fire video speed (prototype switch, localStorage nsl-hdr-bosp) */
+var BO_RATE = (function(){ try { return +localStorage.getItem('nsl-hdr-bosp') || 1; } catch (e) { return 1; } })();
+function setBoRate(r){ BO_RATE = r; try { localStorage.setItem('nsl-hdr-bosp', r); } catch (e) {} document.querySelectorAll('.bo-ic video').forEach(function(v){ v.defaultPlaybackRate = v.playbackRate = r; }); }
 function mpScan(){
   var tab = document.querySelector('.nsl-catmenu__brand');
   if (!tab) return null;
   if (!tab.classList.contains('mp-tab')) tab.classList.add('mp-tab');
   var logo = tab.querySelector('.nsl-catmenu__logo');
-  if (logo && !logo.firstChild) { logo.innerHTML = '<span class="bo-ic">' + boVideoTag() + '<img src="' + BO_IMG + '" alt=""></span>' + BO_WM; logo.querySelectorAll('video').forEach(function(bv){ bv.muted = true; var pp = bv.play(); if (pp && pp.catch) pp.catch(function(){}); }); }
+  if (logo && !logo.firstChild) { logo.innerHTML = '<span class="bo-ic">' + boVideoTag() + '<img src="' + BO_IMG + '" alt=""></span>' + BO_WM; logo.querySelectorAll('video').forEach(function(bv){ bv.muted = true; bv.defaultPlaybackRate = bv.playbackRate = BO_RATE; var pp = bv.play(); if (pp && pp.catch) pp.catch(function(){}); }); }
   return tab.classList.contains('is-active') ? document.querySelector('.nsl-catmenu__cols') : null;
 }
 
@@ -577,14 +585,16 @@ function App(){
   function setN(v){ try { localStorage.setItem('nsl-hdr-bon', v); } catch (e) {} setNRaw(v); }
   var icS = useState(function(){ try { return localStorage.getItem('nsl-hdr-boi') || 'fire'; } catch (e) { return 'fire'; } }), boIcon = icS[0], setIcRaw = icS[1];
   function setIc(v){ try { localStorage.setItem('nsl-hdr-boi', v); } catch (e) {} setIcRaw(v); }
+  var spS = useState(BO_RATE), boSp = spS[0], setSpRaw = spS[1];
+  function setSp(v){ setBoRate(v); setSpRaw(v); }
   var hostS = useState(null), host = hostS[0], setHost = hostS[1];
   useEffect(function(){
     var mo = new MutationObserver(function(){ var x = mpScan(); setHost(function(cur){ return cur === x ? cur : x; }); });
     mo.observe(document.getElementById('app'), { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
     return function(){ mo.disconnect(); };
   }, []);
-  if (mp !== 1 && mp !== 2) mp = 1;
-  var catalog = [MP_CARDS_BRAND].concat(BASE_CATALOG);
+  if (!(mp >= 1 && mp <= 4)) mp = 1;
+  var catalog = [mp === 3 ? MP_LINKS_BRAND : MP_CARDS_BRAND].concat(BASE_CATALOG);
   var openRef = useRef(null), busy = useRef(false);
   S.concept = cfg.concept; S.theme = cfg.theme; S.slow = cfg.slow; S.rm = cfg.rm;
   document.documentElement.style.setProperty('--slow', cfg.slow);
@@ -636,9 +646,12 @@ function App(){
         })))
     ),
     h('div', { className: 'scrim' }),
-    host ? ReactDOM.createPortal(mp === 2 ? h(CardsLinks) : h(MiniCards, { rows: mpn === 2 ? 2 : 1, price: false }), host) : null,
-    mp === 1 ? h('div', { className: 'thm thm--n', role: 'group', 'aria-label': 'Number of cards', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_NS.map(function(n){
+    host && mp !== 3 ? ReactDOM.createPortal(mp === 2 ? h(CardsLinks) : h(MiniCards, { rows: mpn === 2 ? 2 : 1, price: false, noimg: mp === 4 }), host) : null,
+    mp === 1 || mp === 4 ? h('div', { className: 'thm thm--n', role: 'group', 'aria-label': 'Number of cards', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, MP_NS.map(function(n){
       return h('button', { key: n[0], className: mpn === n[0] ? 'on' : '', 'aria-pressed': mpn === n[0], onClick: function(){ setN(n[0]); } }, n[1]);
+    })) : null,
+    boIcon !== 'type' ? h('div', { className: 'thm thm--sp', role: 'group', 'aria-label': 'Fire video speed', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [[1, 'Огонь 1×'], [1.5, '1.5×'], [2, '2×']].map(function(o){
+      return h('button', { key: o[0], className: boSp === o[0] ? 'on' : '', 'aria-pressed': boSp === o[0], onClick: function(){ setSp(o[0]); } }, o[1]);
     })) : null,
     h('div', { className: 'thm thm--ic', role: 'group', 'aria-label': 'Best Offers tab style', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [['fire', 'Огонь + текст'], ['firetype', 'Огонь + надпись'], ['type', 'Надпись']].map(function(o){
       return h('button', { key: o[0], className: boIcon === o[0] ? 'on' : '', 'aria-pressed': boIcon === o[0], onClick: function(){ setIc(o[0]); } }, o[1]);
