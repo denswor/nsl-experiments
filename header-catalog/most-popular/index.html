@@ -101,9 +101,10 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 
 
 /* ---------- Most popular tab ---------- */
-.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{position:relative;width:36px;overflow:visible}
+.nsl-catmenu__brand.mp-tab{flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
+.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{position:relative;width:52px;height:52px;margin:0 0 -4px 0;overflow:visible}
 /* fire image: the glyph matches the 24px logo height, flames rise above it */
-.bo-ic{position:absolute;left:0;bottom:-3px;width:36px;height:36px;pointer-events:none}
+.bo-ic{position:absolute;left:0;bottom:0;width:52px;height:52px;pointer-events:none}
 .bo-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
 .bo-ic__base{filter:drop-shadow(0 0 3px rgba(255,120,30,.35))}
 .bo-ic__fire{mix-blend-mode:screen;opacity:.85;filter:url(#bo-heat) saturate(1.2)}
@@ -175,7 +176,7 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bo-heat" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.2s" values="0.06 0.14;0.07 0.2;0.06 0.14" repeatCount="indefinite"/><animate attributeName="seed" dur="0.9s" values="3;7;11;5;3" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="2.6" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bo-heat" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.2s" values="0.06 0.14;0.07 0.2;0.06 0.14" repeatCount="indefinite"/><animate attributeName="seed" dur="0.9s" values="3;7;11;5;3" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="bundle.js"></script>
