@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Header · Catalog menu</title>
-<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Best Offers tab with an animated fire percent icon, brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Best Offers has two layouts: rows of small server cards without prices, or cards with starting prices beside two columns of text links; the grid adapts to 1170 and 1530 containers. Light theme and dark theme of the menu. Built on the NSL design system.">
+<meta name="claude:search" content="Prototype of an e-commerce site header with a full-screen catalog mega menu for refurbished servers: a Best Offers tab with an fire percent icon animated from a video, brand tabs, categories, model links with sale and discount badges, and a curtain open animation. Best Offers has two layouts: rows of small server cards without prices, or cards with starting prices beside two columns of text links; the grid adapts to 1170 and 1530 containers. Light theme and dark theme of the menu. Built on the NSL design system.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="tokens.css">
@@ -105,18 +105,10 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{position:relative;width:52px;height:52px;margin:0 0 -4px 0;overflow:visible}
 /* fire image: the glyph matches the 24px logo height, flames rise above it */
 .bo-ic{position:absolute;left:0;bottom:0;width:52px;height:52px;pointer-events:none}
-.bo-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transform-origin:50% 90%}
-.bo-ic__base{filter:drop-shadow(0 0 3px rgba(255,120,30,.35))}
-.bo-ic__fire{mix-blend-mode:screen;opacity:.85;filter:url(#bo-heat) saturate(1.2)}
-@media (prefers-reduced-motion:no-preference){
-  .bo-ic__base{animation:bo-glow 2.4s ease-in-out infinite}
-  .bo-ic__fire{animation:bo-flick 1.1s steps(1,end) infinite, bo-breathe 1.7s ease-in-out infinite}
-  .nsl-catmenu__brand.mp-tab:hover .bo-ic__base{animation-duration:1.2s}
-}
-@keyframes bo-glow{0%,100%{filter:drop-shadow(0 0 2px rgba(255,120,30,.3)) brightness(1)}50%{filter:drop-shadow(0 0 6px rgba(255,120,30,.6)) brightness(1.08)}}
-@keyframes bo-breathe{0%,100%{transform:scale(1,1)}40%{transform:scale(1.02,1.06)}70%{transform:scale(.99,1.02)}}
-@keyframes bo-flick{0%{opacity:.85}17%{opacity:.6}29%{opacity:.95}46%{opacity:.7}63%{opacity:.9}81%{opacity:.65}}
-.dk .bo-ic__base{filter:drop-shadow(0 0 4px rgba(255,120,30,.5))}
+.bo-ic img,.bo-ic canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.bo-ic canvas{opacity:0;transition:opacity .3s}
+.bo-ic.is-live canvas{opacity:1}
+.bo-ic.is-live img{opacity:0}
 .nsl-catmenu__cols:has(> .mpc),.nsl-catmenu__cols:has(> .mpx){display:block}
 .nsl-catmenu__brands{gap:28px}
 .nsl-catmenu__brand .nsl-catmenu__bname{white-space:nowrap}
@@ -176,7 +168,6 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="bo-heat" x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency="0.06 0.14" numOctaves="2" seed="3" result="n"><animate attributeName="baseFrequency" dur="2.2s" values="0.06 0.14;0.07 0.2;0.06 0.14" repeatCount="indefinite"/><animate attributeName="seed" dur="0.9s" values="3;7;11;5;3" calcMode="discrete" repeatCount="indefinite"/></feTurbulence><feDisplacementMap in="SourceGraphic" in2="n" scale="3.4" xChannelSelector="R" yChannelSelector="G"/></filter></svg>
 <div id="app"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="bundle.js"></script>
@@ -469,7 +460,43 @@ var BASE_CATALOG = [
 ];
 
 /* ---------- Most popular ---------- */
-var BO_IMG = 'img/best-offers.webp';
+var BO_IMG = 'img/best-offers.webp', BO_VID = 'img/best-offers.mp4';
+/* Best Offers icon: the fire video (black background) is keyed to transparency on a canvas, so it works on light and dark.
+   The still image shows until the first frame is drawn, and stays under reduced motion or if the video can't play. */
+var boVideo = null;
+function boStart(){
+  if (boVideo || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+  var v = boVideo = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; v.preload = 'auto';
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.src = v.canPlayType('video/mp4; codecs="avc1.42E01E"') ? BO_VID : BO_VID.replace('.mp4', '.webm');
+  v.style.cssText = 'position:absolute;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+  document.body.appendChild(v);
+  var p = v.play(); if (p && p.catch) p.catch(function(){});
+  var next = function(){ if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(tick); else requestAnimationFrame(tick); };
+  var tick = function(){
+    var cvs = document.querySelectorAll('.bo-ic canvas');
+    var dark = !!document.querySelector('.root.dk'), g = dark ? .75 : .55, lo = dark ? 12 : 26; /* on light: cut the video's noise floor harder, give the glass more body */
+    if (v.readyState >= 2 && cvs.length) {
+      for (var i = 0; i < cvs.length; i++) {
+        var c = cvs[i], W = c.width, H = c.height, x = c.getContext('2d', { willReadFrequently: true });
+        try {
+          x.clearRect(0, 0, W, H); x.drawImage(v, 0, 0, W, H);
+          var im = x.getImageData(0, 0, W, H), d = im.data;
+          for (var k = 0; k < d.length; k += 4) {
+            var m = Math.max(d[k], d[k + 1], d[k + 2]), a = (m - lo) / (235 - lo);
+            if (a <= 0) { d[k + 3] = 0; continue; }
+            if (a > 1) a = 1; a = Math.pow(a, g);
+            d[k] = Math.min(255, d[k] / a); d[k + 1] = Math.min(255, d[k + 1] / a); d[k + 2] = Math.min(255, d[k + 2] / a); d[k + 3] = a * 255;
+          }
+          x.putImageData(im, 0, 0); c.parentNode.classList.add('is-live');
+        } catch (e) { return; }
+      }
+    }
+    next();
+  };
+  next();
+}
+
 /* variant 1: same link structure, all vendors together */
 var MP_LINKS = { title: 'Most popular', logo: 'mp', categories: [
   { title: 'Rackmount servers', all: { label: 'All popular servers' }, columns: [
@@ -534,7 +561,7 @@ function mpScan(){
   if (!tab) return null;
   if (!tab.classList.contains('mp-tab')) tab.classList.add('mp-tab');
   var logo = tab.querySelector('.nsl-catmenu__logo');
-  if (logo && !logo.firstChild) logo.innerHTML = '<span class="bo-ic"><img class="bo-ic__base" src="' + BO_IMG + '" alt=""><img class="bo-ic__fire" src="' + BO_IMG + '" alt=""></span>';
+  if (logo && !logo.firstChild) { logo.innerHTML = '<span class="bo-ic"><img src="' + BO_IMG + '" alt=""><canvas width="128" height="130"></canvas></span>'; boStart(); }
   return tab.classList.contains('is-active') ? document.querySelector('.nsl-catmenu__cols') : null;
 }
 
