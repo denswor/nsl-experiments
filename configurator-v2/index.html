@@ -505,7 +505,8 @@ function derive(s) {
   function set(id, value, price, status, extra) { st[id] = Object.assign({ value: value, price: price, status: status || 'ok' }, extra || {}); }
   set('chassis', ch.short, ch.price, 'ok', { old: ch.old });
   set('cpu', '2x Xeon ' + cpu.fam + ' ' + cpu.model + ' · ' + cores + ' cores', cpu.price, cpu.tdp > 200 ? 'warning' : 'ok', { note: cpu.tdp > 200 ? 'High Performance fans required' : null });
-  set('ram', s.ramQty + ' × ' + ram.gb + 'GB DDR5 ' + ram.mhz + ' · ' + (s.ramQty * ram.gb) + ' GB', ramPrice);
+  var ramGb = s.ramQty * ram.gb; /* over the chassis' 1536 GB = error in summary, section and row (Lisa 12-10) */
+  set('ram', s.ramQty + ' × ' + ram.gb + 'GB DDR5 ' + ram.mhz + ' · ' + ramGb + ' GB', ramPrice, ramGb > 1536 ? 'error' : 'ok', { note: ramGb > 1536 ? ramGb + ' GB is over the 1536 GB maximum' : null });
   set('raid', raid.label.replace(/^Dell /, ''), raid.price);
   if (!drives.length) set('cage', 'No drives added', 0, 'warning', { empty: true });
   else {
@@ -513,7 +514,7 @@ function derive(s) {
     set('cage', first.q + ' × ' + (first.d.short || first.d.label) + (more ? ' +' + more + ' more' : '') + ' · ' + bays + ' of ' + ch.bays + ' bays', drivePrice, bays > ch.bays ? 'error' : 'ok');
   }
   set('nic', nic.label.replace(/^(Dell|DELL) /, ''), nic.price, coloOn && !nic.sfp ? 'warning' : 'ok', { old: nic.old });
-  set('pci', pciCount ? pciCount + (pciCount === 1 ? ' device' : ' devices') + ' · ' + pci.map(function (x) { return x.p.label.split(' (')[0]; }).join(', ') : 'No PCI devices added', pciPrice, 'ok', { empty: !pciCount });
+  set('pci', pciCount ? pciCount + (pciCount === 1 ? ' device' : ' devices') + ' · ' + pci.map(function (x) { return x.p.label.split(' (')[0]; }).join(', ') : 'No PCI devices added', pciPrice, pciCount > 9 ? 'error' : 'ok', { empty: !pciCount, note: pciCount > 9 ? pciCount + ' cards for 9 slots' : null });
   set('boss', boss.label, boss.price, 'ok', { empty: s.boss === 'none' });
   set('idrac', 'iDRAC9 Enterprise', 0);
   set('tpm', tpm.id === 'none' ? 'No TPM' : 'Dell TPM', tpm.price, 'ok', { empty: tpm.id === 'none' });
@@ -1020,7 +1021,7 @@ function Sections(p) {
       }),
       d.cpu.tdp > 200 && h(N.Notification, { type: 'warning', title: 'High Performance fans added' }, 'The manufacturer requires High Performance fans when CPU TDP exceeds 200W or NVMe drives are installed. Standard fans would run at full speed.')),
 
-    h(Section, { id: 'ram', title: 'RAM', meta: 'Up to 16 modules · max 1536 GB', flash: fl === 'ram' },
+    h(Section, { id: 'ram', title: 'RAM', meta: 'Up to 16 modules · max 1536 GB', flash: fl === 'ram', status: st.ram.status },
       h('div', { className: 'meters' },
         h(Meter, { label: 'Slots', value: s.ramQty, max: 16, text: s.ramQty + ' of 16' }),
         h(Meter, { label: 'Capacity', value: s.ramQty * d.ram.gb, max: 1536, text: s.ramQty * d.ram.gb + ' of 1536 GB' })),
@@ -1029,7 +1030,8 @@ function Sections(p) {
           h('div', { className: 'rows' }, RAM.filter(function (r) { return r.mhz === mhz; }).map(function (r) {
             var on = s.ram === r.id;
             return h(N.ConfiguratorRow, { key: r.id, selector: 'radio', name: 'ram', mobile: mobile, label: r.label, selected: on, unit: '/ ea.', price: r.price,
-              onSelect: function () { upd('ram', r.id); }, quantity: s.ramQty, onQuantityChange: function (v) { upd('ramQty', Math.max(1, Math.min(16, v))); } });
+              onSelect: function () { upd('ram', r.id); }, quantity: s.ramQty, onQuantityChange: function (v) { upd('ramQty', Math.max(1, Math.min(16, v))); },
+              error: on && s.ramQty * r.gb > 1536 ? s.ramQty + ' × ' + r.gb + ' GB = ' + s.ramQty * r.gb + ' GB, the chassis takes up to 1536 GB. Use ' + Math.floor(1536 / r.gb) + ' modules or smaller ones.' : undefined });
           })));
       })),
 
@@ -1053,10 +1055,10 @@ function Sections(p) {
       d.coloOn && !d.nic.sfp && h(N.Notification, { type: 'warning' }, 'Colocation needs SFP+ connectivity. Pick a card with SFP+ or SFP28 ports.'),
       h(RowList, { limit: 5, items: NICS.map(function (n) { return { key: n.id, on: s.nic === n.id, el: radio('nic', n) }; }) })),
 
-    h(Section, { id: 'pci', title: 'Additional PCI devices', meta: d.pciCount + ' of 9 slots used', flash: fl === 'pci' },
+    h(Section, { id: 'pci', title: 'Additional PCI devices', meta: d.pciCount + ' of 9 slots used', flash: fl === 'pci', status: st.pci.status },
       ['Network card', 'Fibre Channel'].map(function (g) {
         var list = PCI.filter(function (x) { return x.group === g; });
-        return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, g), h(RowList, { limit: 4, items: list.map(function (x) { return { key: x.id, on: !!s.pci[x.id], el: multi('pci', x, 9) }; }) }));
+        return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, g), h(RowList, { limit: 4, items: list.map(function (x) { return { key: x.id, on: !!s.pci[x.id], el: multi('pci', x, 9, d.pciCount > 9 ? d.pciCount + ' cards selected, the chassis has 9 PCIe slots. Remove ' + (d.pciCount - 9) + '.' : undefined) }; }) }));
       })),
 
     h(Section, { id: 'gpu', title: 'Video cards and accelerators', meta: 'Not supported by the R760xd2 chassis', off: true }),
