@@ -740,6 +740,7 @@ function Lightbox(p) {
       h('button', { type: 'button', className: 'nsl-lightbox__btn', ref: closeRef, 'aria-label': 'Close', onClick: p.onClose }, h(Icon, { name: 'x', size: 20 }))),
     h('div', { className: 'nsl-lightbox__stage' }, it.src && h('img', { key: i, src: it.src, alt: it.alt || '' }),
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--prev', 'aria-label': 'Previous image', onClick: function () { p.onChange((i - 1 + n) % n); } }, h(Icon, { name: 'chevron-left', size: 20 })),
+      n > 1 && h('span', { className: 'nsl-lightbox__count', 'aria-hidden': 'true' }, (i + 1) + ' / ' + n), /* phones: counter between the bottom arrows (Lisa 12-10) */
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--next', 'aria-label': 'Next image', onClick: function () { p.onChange((i + 1) % n); } }, h(Icon, { name: 'chevron-right', size: 20 }))),
     n > 1 && h('div', { className: 'nsl-lightbox__thumbs' }, items.map(function (x, k) {
       return h('button', { key: k, type: 'button', className: cx('nsl-lightbox__thumb', k === i && 'is-active'), 'aria-label': x.label, 'aria-current': k === i, onClick: function () { p.onChange(k); } }, x.src && h('img', { src: x.src, alt: '' }));

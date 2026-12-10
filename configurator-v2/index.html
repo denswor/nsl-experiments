@@ -101,13 +101,14 @@ button { font: inherit; }
 .cpu-pop__note { margin: 0; font: var(--text-body-xs); opacity: 0.8; }
 
 .dc-pop { display: flex; flex-direction: column; gap: 14px; }
-.dc-pop__addr { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--text-mono-xs-medium); color: var(--text-secondary); }
-.dc-pop__sec { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
-.dc-pop__ic { color: var(--secondary-default); padding-top: 1px; }
+.dc-pop__addr { align-items: center; margin: 0; font: var(--text-mono-xs-medium); color: var(--text-secondary); }
+.dc-pop__sec { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-8); } /* icons in one 20px column = popover title icon; text on one line (Lisa 12-10) */
+.dc-pop__ic { display: flex; color: var(--secondary-default); }
+.dc-pop__addr .dc-pop__ic { color: var(--text-secondary); }
 .dc-pop__h { margin: 0 0 6px; font: 600 14px/20px var(--font-sans); color: var(--secondary-default); }
 .dc-pop__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .dc-pop__t { margin: 0; font: var(--text-body-sm); }
-.dc-pop__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font: var(--text-body-sm); }
+.nsl-pop__body .dc-pop__list, .dc-pop__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font: var(--text-body-sm); }
 
 /* UsageMeter (new) */
 .meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--bg-subtle); }
@@ -797,12 +798,12 @@ function DcInfo(p) {
   var c = p.dc, real = DC_PROFILE[c.id], d = real || DC_PROFILE.dal;
   var city = c.label.split(' | ').slice(0, 2).join(', ');
   var body = h('div', { className: 'dc-pop' },
-    h('p', { className: 'dc-pop__addr' }, h(N.Icon, { name: 'map-pin', size: 16 }), real ? d.address : city),
-    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'check-circle', size: 18 })),
+    h('p', { className: 'dc-pop__sec dc-pop__addr' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'map-pin', size: 20 })), h('span', null, real ? d.address : city)),
+    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'check-circle', size: 20 })),
       h('div', null, h('p', { className: 'dc-pop__h' }, 'Compliance & Certifications'),
-        h('div', { className: 'dc-pop__tags' }, d.certs.map(function (t) { return h(N.Tag, { key: t, size: 'sm', variant: 'subtle', color: 'neutral' }, t); })),
+        h('div', { className: 'dc-pop__tags' }, d.certs.map(function (t) { return h(N.Tag, { key: t, size: p.mobile ? 'sm' : 'md', variant: 'subtle', color: 'neutral' }, t); })),
         h('p', { className: 'dc-pop__t' }, d.mapping))),
-    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'shield', size: 18 })),
+    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'shield', size: 20 })),
       h('div', null, h('p', { className: 'dc-pop__h' }, 'Security & Infrastructure'),
         h('ul', { className: 'dc-pop__list' }, d.security.map(function (t) { return h('li', { key: t }, t); })))),
     !real && h('p', { className: 'cpu-pop__note' }, 'Example content: this site\'s profile is not in the prototype yet.'));

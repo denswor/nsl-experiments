@@ -1262,6 +1262,10 @@ a.nsl-navhead:focus-visible { outline: none; box-shadow: var(--shadow-focus); bo
 .nsl-lightbox__brand > .nsl-lightbox__meta { display: flex; min-width: 0; overflow: visible; }
 .nsl-lightbox__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: pre; }
 @media (max-width: 719px) { .nsl-lightbox__logo { height: 24px; width: auto; } .nsl-lightbox__brand { gap: 12px; } .nsl-lightbox__brand > span { padding-left: 12px; } .nsl-lightbox__title { display: none; } }
+/* Lisa 12-10: logo as big as the header's and in the same spot (sticky header: x 24, y 8); phones: counter between the bottom arrows */
+@media (min-width: 1024px) { .nsl-lightbox__bar { min-height: 72px; padding: 8px 24px; } .nsl-lightbox__logo { height: 56px; width: auto; } .nsl-lightbox__brand { gap: 24px; } .nsl-lightbox__brand > span { padding-left: 24px; } }
+.nsl-lightbox__count { display: none; }
+@media (max-width: 719px) { .nsl-lightbox__bar { padding: 8px 16px; } .nsl-lightbox__logo { height: 32px; } .nsl-lightbox__brand > .nsl-lightbox__meta { display: none; } .nsl-lightbox__count { display: block; position: absolute; left: 50%; bottom: -60px; transform: translateX(-50%); font: 500 12px/44px var(--font-mono); color: var(--text-secondary); white-space: nowrap; } .nsl-lightbox__nav--prev { left: 16px; } .nsl-lightbox__nav--next { right: 16px; } }
 .nsl-lightbox__stage { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; padding: 0 88px; }
 .nsl-lightbox__stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: nsl-lb-img .32s var(--nsl-gallery-ease, ease-out); }
 @keyframes nsl-lb-img { from { opacity: 0; transform: scale(.97); } }
