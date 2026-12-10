@@ -20,6 +20,11 @@ hero/             Hero kit — first-screen components and the site heroes rebui
 configurator/     Configure-to-order tab of Dell PowerEdge R760xd2 24LFF + 4LFF
   index.html      review shell: frame width (Fit / 1440 / 1024 / 375), configurator theme, notes
   proto.html      the page itself (React 18, NSL bundle, plain createElement, no build step)
+configurator-sandbox/  R760xd2 configurator sandbox: every option type from the site, demo data (2026-12-11)
+  index.html      the page (React 18, own NSL bundle copy in nsl/ = DS artifact 2026-12-11); review pills bottom-left; test hash #lic-none = no Datacenter licence packs
+  states.html     ConfiguratorRow commercial states and price stress list
+  review.html     review shell: frame width, theme, notes
+  vendor/         html2canvas and jsPDF for Share / Download (loaded on first use)
 configurator-v2/  R760xd2 configurator, full product page (2026-12-09)
   index.html      the page itself (React 18, own NSL bundle copy in nsl/, plain createElement, no build step); review pills bottom-left: Grid G, theme T, Warranty W, Installment I
   review.html     review shell: frame width, configurator theme, notes (iframes index.html)
