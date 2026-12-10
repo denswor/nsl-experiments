@@ -1,3 +1,4 @@
+/* NSL DS tokens v1796890109-d18b; @font-face removed (fonts come from Google Fonts in index.html) */
 /* NSL Design System — generated from tokens.json */
 :root, [data-theme="primary"] {
   --primary-50: #fdf2f7; /* Primary (pink) brand ramp. Primitive: components never use it directly, only through brand-* and other semantic tokens. */
@@ -124,7 +125,7 @@
   --helper-default: var(--text-secondary); /* Helper text under a field: default. */
   --helper-error: var(--status-error); /* Helper text under a field: error. */
   --control-border-default: var(--neutral-300); /* Checkbox/radio/toggle: border default. */
-  --control-border-hover: var(--brand-hover); /* Checkbox/radio/toggle: border hover. */
+  --control-border-hover: var(--brand-hover); /* Checkbox/radio/toggle: border hover. Brand hover colour, follows the theme like the checked state. */
   --control-border-focused: var(--primary-500); /* Checkbox/radio/toggle: border focused. */
   --control-border-error: var(--status-error); /* Checkbox/radio/toggle: border error. */
   --control-border-disabled: var(--neutral-200); /* Checkbox/radio/toggle: border disabled. */
@@ -176,8 +177,6 @@
   --icon-hover: var(--brand-hover); /* Standalone icon: hover. */
   --icon-disabled: var(--neutral-100); /* Standalone icon: disabled. */
   --rating-star: var(--amber-400); /* Filled star in StarRating. */
-  --layout-grid-fill: #cb1c6814; /* LayoutGrid overlay: column fill. Design aid only, never in production UI. */
-  --layout-grid-line: #cb1c6852; /* LayoutGrid overlay: column edges. */
   --on-surface-primary: var(--label-default); /* Surface-aware text: strong. Resolves to text-primary on light surfaces and white on dark/gradient ones (.nsl-on-dark). */
   --on-dark-primary: var(--white-alpha-100); /* Dark-surface value of on-surface-primary (Surface=Dark in Figma). Applied automatically inside .nsl-on-dark. */
   --on-surface-secondary: var(--label-default); /* Surface-aware text: medium (breadcrumb links, nav meta). */
@@ -186,6 +185,8 @@
   --on-dark-tertiary: var(--white-alpha-50); /* Dark-surface value of on-surface-tertiary (Surface=Dark in Figma). Applied automatically inside .nsl-on-dark. */
   --nav-text-default: var(--on-surface-primary); /* Top-nav item text, surface-aware. */
   --nav-text-active: var(--on-surface-primary); /* Active top-nav item text (bold weight carries the state). */
+  --layout-grid-fill: #cb1c6814; /* LayoutGrid overlay: column fill. Design aid only, never in production UI. */
+  --layout-grid-line: #cb1c6852; /* LayoutGrid overlay: column edges. */
   --shadow-sm: 0 1px 2px 0 rgba(0,0,0,0.05); /* Number stepper, subtle lift. */
   --shadow-md: 0 4px 6px 0 rgba(0,0,0,0.07), 0 2px 4px 0 rgba(0,0,0,0.05), 0 -1px 4px 0 rgba(0,0,0,0.05); /* Product card, model card, cart dropdown. */
   --shadow-lg: 0 10px 15px 0 rgba(0,0,0,0.10), 0 4px 6px 0 rgba(0,0,0,0.05), 0 -1px 4px 0 rgba(0,0,0,0.05); /* Hovered cards, menus, dropdown panels. */
@@ -391,7 +392,7 @@
   font-size: 56px;
   line-height: 64px;
   font-weight: 600;
-  letter-spacing: -3.5px;
+  letter-spacing: -2.5px;
 }
 .heading-2xl {
   font-family: var(--font-mono);
