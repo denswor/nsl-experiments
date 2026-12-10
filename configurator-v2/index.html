@@ -82,7 +82,8 @@ button { font: inherit; }
 /* Option group label (new) */
 .ogrp { display: flex; align-items: center; gap: 8px; margin-top: 8px; font: var(--text-mono-2xs-bold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-secondary); }
 .ogrp:first-child { margin-top: 0; }
-.rows { display: flex; flex-direction: column; gap: 4px; }
+.rows { display: flex; flex-direction: column; } /* 4px spacing and smart dividers come from DS ConfiguratorRow */
+@media (max-width: 1023px) { .rows { margin-inline: -8px; } } /* rows: 8px outer inset, 8px inner padding: the control lines up with 16px headings */
 .rows__more { align-self: flex-start; }
 .opt-meta { display: block; margin-top: 2px; font: var(--text-body-xs); opacity: 0.72; }
 .opt-meta .nsl-tag { vertical-align: middle; margin-left: 6px; }
@@ -101,13 +102,14 @@ button { font: inherit; }
 .cpu-pop__note { margin: 0; font: var(--text-body-xs); opacity: 0.8; }
 
 .dc-pop { display: flex; flex-direction: column; gap: 14px; }
-.dc-pop__addr { display: flex; align-items: center; gap: 8px; margin: 0; font: var(--text-mono-xs-medium); color: var(--text-secondary); }
-.dc-pop__sec { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; }
-.dc-pop__ic { color: var(--secondary-default); padding-top: 1px; }
+.dc-pop__addr { align-items: center; margin: 0; font: var(--text-mono-xs-medium); color: var(--text-secondary); }
+.dc-pop__sec { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: var(--space-8); } /* icons in one 20px column = popover title icon; text on one line (Lisa 12-10) */
+.dc-pop__ic { display: flex; color: var(--secondary-default); }
+.dc-pop__addr .dc-pop__ic { color: var(--text-secondary); }
 .dc-pop__h { margin: 0 0 6px; font: 600 14px/20px var(--font-sans); color: var(--secondary-default); }
 .dc-pop__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .dc-pop__t { margin: 0; font: var(--text-body-sm); }
-.dc-pop__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font: var(--text-body-sm); }
+.nsl-pop__body .dc-pop__list, .dc-pop__list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 4px; font: var(--text-body-sm); }
 
 /* UsageMeter (new) */
 .meter { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 12px 16px; border-radius: var(--radius-md); background: var(--bg-subtle); }
@@ -475,6 +477,9 @@ var SECTIONS = [
 var IDS = SECTIONS.map(function (s) { return s.id; });
 var KEY_SECTION = { chassis: 'chassis', cpu: 'cpu', ram: 'ram', ramQty: 'ram', raid: 'raid', drives: 'cage', nic: 'nic', pci: 'pci', boss: 'boss', tpm: 'tpm', psu: 'power', install: 'install', os: 'os', osQty: 'os', colo: 'colo', warranty: 'warranty', pay: 'payment' };
 
+/* Original / Refined review switch (pill U, localStorage r760-ui, hash #ui-orig): Original = the pre-12-10 row look, recreated in CSS over the same DS components. */
+window.UI = (function () { try { var m = location.hash.match(/ui-(orig|ref)/); return m ? m[1] : (localStorage.getItem('r760-ui') || 'ref'); } catch (e) { return 'ref'; } })();
+if (window.UI === 'orig') document.documentElement.classList.add('ui-orig');
 var INITIAL = { chassis: '28lff', cpu: '4410Y', ram: '16-4800', ramQty: 2, raid: 'hba355i', drives: {}, nic: 'qlogic', pci: {}, boss: 'none', tpm: 'none', psu: '800', install: {}, os: 'none', osQty: 1, colo: 'none', warranty: '2y', pay: 'full' };
 
 /* ---------- derived state: prices, summaries, statuses ---------- */
@@ -504,7 +509,8 @@ function derive(s) {
   function set(id, value, price, status, extra) { st[id] = Object.assign({ value: value, price: price, status: status || 'ok' }, extra || {}); }
   set('chassis', ch.short, ch.price, 'ok', { old: ch.old });
   set('cpu', '2x Xeon ' + cpu.fam + ' ' + cpu.model + ' · ' + cores + ' cores', cpu.price, cpu.tdp > 200 ? 'warning' : 'ok', { note: cpu.tdp > 200 ? 'High Performance fans required' : null });
-  set('ram', s.ramQty + ' × ' + ram.gb + 'GB DDR5 ' + ram.mhz + ' · ' + (s.ramQty * ram.gb) + ' GB', ramPrice);
+  var ramGb = s.ramQty * ram.gb; /* over the chassis' 1536 GB = error in summary, section and row (Lisa 12-10) */
+  set('ram', s.ramQty + ' × ' + ram.gb + 'GB DDR5 ' + ram.mhz + ' · ' + ramGb + ' GB', ramPrice, ramGb > 1536 ? 'error' : 'ok', { note: ramGb > 1536 ? ramGb + ' GB is over the 1536 GB maximum' : null });
   set('raid', raid.label.replace(/^Dell /, ''), raid.price);
   if (!drives.length) set('cage', 'No drives added', 0, 'warning', { empty: true });
   else {
@@ -512,7 +518,7 @@ function derive(s) {
     set('cage', first.q + ' × ' + (first.d.short || first.d.label) + (more ? ' +' + more + ' more' : '') + ' · ' + bays + ' of ' + ch.bays + ' bays', drivePrice, bays > ch.bays ? 'error' : 'ok');
   }
   set('nic', nic.label.replace(/^(Dell|DELL) /, ''), nic.price, coloOn && !nic.sfp ? 'warning' : 'ok', { old: nic.old });
-  set('pci', pciCount ? pciCount + (pciCount === 1 ? ' device' : ' devices') + ' · ' + pci.map(function (x) { return x.p.label.split(' (')[0]; }).join(', ') : 'No PCI devices added', pciPrice, 'ok', { empty: !pciCount });
+  set('pci', pciCount ? pciCount + (pciCount === 1 ? ' device' : ' devices') + ' · ' + pci.map(function (x) { return x.p.label.split(' (')[0]; }).join(', ') : 'No PCI devices added', pciPrice, pciCount > 9 ? 'error' : 'ok', { empty: !pciCount, note: pciCount > 9 ? pciCount + ' cards for 9 slots' : null });
   set('boss', boss.label, boss.price, 'ok', { empty: s.boss === 'none' });
   set('idrac', 'iDRAC9 Enterprise', 0);
   set('tpm', tpm.id === 'none' ? 'No TPM' : 'Dell TPM', tpm.price, 'ok', { empty: tpm.id === 'none' });
@@ -778,6 +784,8 @@ function CpuInfo(p) {
 
 /* Info icon inside an option row: Popover on desktop, BottomSheet on phones (rendered in the themed overlay layer).
    The trigger sits inside the row's <label>, so its clicks are kept from selecting the option. */
+/* Name + an info trigger: the last word and the icon never break apart (no orphaned icon on its own line). */
+function glue(text, icon) { var k = text.lastIndexOf(' '); return h('span', null, text.slice(0, k + 1), h('span', { className: 'nsl-crow__nowrap' }, text.slice(k + 1), icon)); }
 function RowInfo(p) {
   var o = useState(false);
   function stop(e) { e.preventDefault(); e.stopPropagation(); }
@@ -797,12 +805,12 @@ function DcInfo(p) {
   var c = p.dc, real = DC_PROFILE[c.id], d = real || DC_PROFILE.dal;
   var city = c.label.split(' | ').slice(0, 2).join(', ');
   var body = h('div', { className: 'dc-pop' },
-    h('p', { className: 'dc-pop__addr' }, h(N.Icon, { name: 'map-pin', size: 16 }), real ? d.address : city),
-    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'check-circle', size: 18 })),
+    h('p', { className: 'dc-pop__sec dc-pop__addr' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'map-pin', size: 20 })), h('span', null, real ? d.address : city)),
+    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'check-circle', size: 20 })),
       h('div', null, h('p', { className: 'dc-pop__h' }, 'Compliance & Certifications'),
-        h('div', { className: 'dc-pop__tags' }, d.certs.map(function (t) { return h(N.Tag, { key: t, size: 'sm', variant: 'subtle', color: 'neutral' }, t); })),
+        h('div', { className: 'dc-pop__tags' }, d.certs.map(function (t) { return h(N.Tag, { key: t, size: p.mobile ? 'sm' : 'md', variant: 'subtle', color: 'neutral' }, t); })),
         h('p', { className: 'dc-pop__t' }, d.mapping))),
-    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'shield', size: 18 })),
+    h('div', { className: 'dc-pop__sec' }, h('span', { className: 'dc-pop__ic' }, h(N.Icon, { name: 'shield', size: 20 })),
       h('div', null, h('p', { className: 'dc-pop__h' }, 'Security & Infrastructure'),
         h('ul', { className: 'dc-pop__list' }, d.security.map(function (t) { return h('li', { key: t }, t); })))),
     !real && h('p', { className: 'cpu-pop__note' }, 'Example content: this site\'s profile is not in the prototype yet.'));
@@ -997,11 +1005,11 @@ function Sections(p) {
     extra = extra || {};
     return h(N.ConfiguratorRow, Object.assign({ key: opt.id, selector: 'radio', name: key, mobile: mobile, label: extra.label || opt.label, selected: s[key] === opt.id, onSelect: function () { upd(key, opt.id); }, price: opt.price, oldPrice: opt.old, tag: opt.tag, stepper: false, unit: ' ' }, extra.props || {}));
   }
-  function multi(key, opt, max, err) {
+  function multi(key, opt, max, err, hint) {
     var q = s[key][opt.id];
     return h(N.ConfiguratorRow, { key: opt.id, selector: 'checkbox', mobile: mobile, label: opt.label, selected: !!q, quantity: q || 1, unit: '/ ea.',
       onSelect: function (v) { var n = Object.assign({}, s[key]); if (v) n[opt.id] = 1; else delete n[opt.id]; upd(key, n); },
-      onQuantityChange: function (v) { var n = Object.assign({}, s[key]); n[opt.id] = Math.max(1, Math.min(max || 99, v)); upd(key, n); }, price: opt.price, error: q ? err : undefined });
+      max: Math.max(q || 1, max || 99), maxHint: hint, onQuantityChange: function (v) { var n = Object.assign({}, s[key]); n[opt.id] = Math.max(1, Math.min(Math.max(q || 1, max || 99), v)); upd(key, n); }, price: opt.price, error: q ? err : undefined });
   }
   var st = d.st;
   var cpuGroups = ['Silver', 'Gold', 'Platinum'];
@@ -1015,11 +1023,11 @@ function Sections(p) {
       cpuGroups.map(function (g) {
         var list = CPUS.filter(function (c) { return c.fam === g; });
         return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, 'Xeon ' + g),
-          h(RowList, { limit: g === 'Gold' ? 4 : 5, items: list.map(function (c) { return { key: c.id, on: s.cpu === c.id, el: radio('cpu', c, { label: h('span', null, '2x Intel Xeon ' + g + ' ' + c.model + ' ' + c.ghz + ' GHz ' + c.cores + ' Core = ' + c.cores * 2 + ' Cores', h(CpuInfo, { cpu: c, mobile: mobile })) }) }; }) }));
+          h(RowList, { limit: g === 'Gold' ? 4 : 5, items: list.map(function (c) { return { key: c.id, on: s.cpu === c.id, el: radio('cpu', c, { label: glue('2x Intel Xeon ' + g + ' ' + c.model + ' ' + c.ghz + ' GHz ' + c.cores + ' Core = ' + c.cores * 2 + ' Cores', h(CpuInfo, { cpu: c, mobile: mobile })) }) }; }) }));
       }),
       d.cpu.tdp > 200 && h(N.Notification, { type: 'warning', title: 'High Performance fans added' }, 'The manufacturer requires High Performance fans when CPU TDP exceeds 200W or NVMe drives are installed. Standard fans would run at full speed.')),
 
-    h(Section, { id: 'ram', title: 'RAM', meta: 'Up to 16 modules · max 1536 GB', flash: fl === 'ram' },
+    h(Section, { id: 'ram', title: 'RAM', meta: 'Up to 16 modules · max 1536 GB', flash: fl === 'ram', status: st.ram.status },
       h('div', { className: 'meters' },
         h(Meter, { label: 'Slots', value: s.ramQty, max: 16, text: s.ramQty + ' of 16' }),
         h(Meter, { label: 'Capacity', value: s.ramQty * d.ram.gb, max: 1536, text: s.ramQty * d.ram.gb + ' of 1536 GB' })),
@@ -1028,7 +1036,8 @@ function Sections(p) {
           h('div', { className: 'rows' }, RAM.filter(function (r) { return r.mhz === mhz; }).map(function (r) {
             var on = s.ram === r.id;
             return h(N.ConfiguratorRow, { key: r.id, selector: 'radio', name: 'ram', mobile: mobile, label: r.label, selected: on, unit: '/ ea.', price: r.price,
-              onSelect: function () { upd('ram', r.id); }, quantity: s.ramQty, onQuantityChange: function (v) { upd('ramQty', Math.max(1, Math.min(16, v))); } });
+              onSelect: function () { upd('ram', r.id); }, quantity: s.ramQty, max: Math.max(s.ramQty, Math.min(16, Math.floor(1536 / r.gb))), maxHint: Math.floor(1536 / r.gb) < 16 ? 'Maximum memory capacity reached: ' + Math.floor(1536 / r.gb) + ' × ' + r.gb + ' GB = 1536 GB.' : 'All 16 memory slots are occupied.', onQuantityChange: function (v) { upd('ramQty', Math.max(1, Math.min(16, v))); },
+              error: on && s.ramQty * r.gb > 1536 ? s.ramQty + ' × ' + r.gb + ' GB = ' + s.ramQty * r.gb + ' GB, the chassis takes up to 1536 GB. Use ' + Math.floor(1536 / r.gb) + ' modules or smaller ones.' : undefined });
           })));
       })),
 
@@ -1045,17 +1054,17 @@ function Sections(p) {
       ['Empty drive tray', 'HDD SAS'].map(function (g) {
         var list = driveItems.filter(function (x) { return x.group === g; }); if (!list.length) return null;
         return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, g),
-          h(RowList, { limit: 5, items: list.map(function (x) { return { key: x.id, on: !!s.drives[x.id], el: multi('drives', x, x.bay ? d.ch.bays : 99, x.bay && d.bays > d.ch.bays ? d.bays + ' drives selected, the chassis has ' + d.ch.bays + ' bays. Remove ' + (d.bays - d.ch.bays) + '.' : undefined) }; }) }));
+          h(RowList, { limit: 5, items: list.map(function (x) { return { key: x.id, on: !!s.drives[x.id], el: multi('drives', x, x.bay ? (s.drives[x.id] || 0) + d.ch.bays - d.bays : 99, x.bay && d.bays > d.ch.bays ? d.bays + ' drives selected, the chassis has ' + d.ch.bays + ' bays. Remove ' + (d.bays - d.ch.bays) + '.' : undefined, x.bay ? 'All drive bays are occupied.' : undefined) }; }) }));
       })),
 
     h(Section, { id: 'nic', title: 'Network card', meta: 'OCP 3.0 slot · one card', flash: fl === 'nic', status: st.nic.status },
       d.coloOn && !d.nic.sfp && h(N.Notification, { type: 'warning' }, 'Colocation needs SFP+ connectivity. Pick a card with SFP+ or SFP28 ports.'),
       h(RowList, { limit: 5, items: NICS.map(function (n) { return { key: n.id, on: s.nic === n.id, el: radio('nic', n) }; }) })),
 
-    h(Section, { id: 'pci', title: 'Additional PCI devices', meta: d.pciCount + ' of 9 slots used', flash: fl === 'pci' },
+    h(Section, { id: 'pci', title: 'Additional PCI devices', meta: d.pciCount + ' of 9 slots used', flash: fl === 'pci', status: st.pci.status },
       ['Network card', 'Fibre Channel'].map(function (g) {
         var list = PCI.filter(function (x) { return x.group === g; });
-        return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, g), h(RowList, { limit: 4, items: list.map(function (x) { return { key: x.id, on: !!s.pci[x.id], el: multi('pci', x, 9) }; }) }));
+        return h(React.Fragment, { key: g }, h(GroupLabel, { count: list.length }, g), h(RowList, { limit: 4, items: list.map(function (x) { return { key: x.id, on: !!s.pci[x.id], el: multi('pci', x, (s.pci[x.id] || 0) + 9 - d.pciCount, d.pciCount > 9 ? d.pciCount + ' cards selected, the chassis has 9 PCIe slots. Remove ' + (d.pciCount - 9) + '.' : undefined, 'All available PCI slots are occupied.') }; }) }));
       })),
 
     h(Section, { id: 'gpu', title: 'Video cards and accelerators', meta: 'Not supported by the R760xd2 chassis', off: true }),
@@ -1080,13 +1089,13 @@ function Sections(p) {
       h(InfoCard, { img: 'img/windows.svg', title: 'Windows Server is licensed per 16 cores' }, 'Your ' + d.cores + '-core build needs ' + d.licNeed + (d.licNeed === 1 ? ' license' : ' licenses') + '; our team confirms the exact quantity.'),
       h('div', { className: 'rows' }, OS.map(function (o) {
         return h(N.ConfiguratorRow, { key: o.id, selector: 'radio', name: 'os', mobile: mobile, label: o.label, selected: s.os === o.id, price: o.price, unit: o.perUnit ? '/ ea.' : ' ', stepper: !!o.perUnit,
-          onSelect: function () { upd('os', o.id); }, quantity: s.osQty, onQuantityChange: function (v) { upd('osQty', Math.max(1, Math.min(8, v))); } });
+          onSelect: function () { upd('os', o.id); }, quantity: s.osQty, max: 8, maxHint: 'Up to 8 licenses here. For more, ask our team.', onQuantityChange: function (v) { upd('osQty', Math.max(1, Math.min(8, v))); } });
       }))),
 
     h(Section, { id: 'colo', title: 'Colocation', meta: 'First month free', flash: fl === 'colo' },
       h(InfoCard, { img: 'img/colocation.png', photo: true, title: 'Try colocation, first month free' }, 'A+ class data centers, 24/7 security monitoring, 20 Gbps network. Requires rails and an SFP+ network card.'),
       h('div', { className: 'rows' }, COLO.map(function (c) {
-        return radio('colo', c, { label: c.dc ? h('span', null, c.label + ' · ' + c.dc, h(DcInfo, { dc: c, mobile: mobile })) : c.label, props: { tag: c.badge, price: c.id === 'none' ? 0 : (c.from ? 'From ' + money(c.from) : 'Ask manager') } });
+        return radio('colo', c, { label: c.dc ? glue(c.label + ' · ' + c.dc, h(DcInfo, { dc: c, mobile: mobile })) : c.label, props: { tag: window.UI === 'orig' ? c.badge : undefined, meta: window.UI !== 'orig' && c.badge ? h(N.Tag, { color: 'secondary', variant: 'text', iconLeft: 'zap' }, c.badge.charAt(0) + c.badge.slice(1).toLowerCase()) : undefined, price: c.id === 'none' ? 0 : (c.from ? 'From ' + money(c.from) : 'Ask manager') } });
       }))),
 
     h(Section, { id: 'warranty', title: 'Warranty', meta: 'Bigger order, longer coverage: ' + d.tierYears + '-year included', flash: fl === 'warranty', status: st.warranty.status },
@@ -1136,6 +1145,7 @@ function App() {
   /* footer follows the page container: wide (1530) from 1680, mobile under 768 */
   var wide = useMQ('(min-width: 1680px)'), phone = useMQ('(max-width: 767px)');
   var s = useState(INITIAL), sel = s[0];
+  var uiR = useState(window.UI); useEffect(function () { function on(e) { uiR[1](e.detail); } window.addEventListener('r760-ui', on); return function () { window.removeEventListener('r760-ui', on); }; }, []);
   var ch = useState(null), changed = ch[0];
   var data = useMemo(function () { return derive(sel); }, [sel]);
   var spy = useScrollSpy(IDS);
@@ -1215,7 +1225,7 @@ function App() {
           h('div', { className: 'top__badges' }, h(N.ProductBadge, { type: 'in-stock' }), h(N.Tag, { size: 'sm', variant: 'outline', color: 'neutral' }, 'Configure-to-order')),
           h('h1', { className: 'top__title' }, 'Dell PowerEdge R760xd2 24LFF + 4LFF')),
         h('div', { className: 'cfg', 'data-theme': theme },
-          h('div', { className: 'cfg__main' },
+          h('div', { className: 'cfg__main', 'data-theme': 'secondary' }, /* content column always Secondary (Lisa 12-10); the summary follows the theme pill */
             h('div', { className: 'top' },
               h(N.ProductGallery, { images: PHOTOS, ratio: desktop ? '16:9' : '4:3', mobile: !desktop, title: 'Dell PowerEdge R760xd2' })),
             h('div', { className: 'tabs' }, h(N.Tabs, { caps: true, value: tab[0], onChange: tab[1], items: [{ label: 'Configure-to-order', value: 'ctl' }, { label: 'Features', value: 'f' }, { label: 'Co-location', value: 'c' }, { label: 'Helpful Hints', value: 'h' }] })),
@@ -1323,8 +1333,46 @@ body:has(.buybar) .th-btn{bottom:calc(var(--bar-h, 64px) + 16px)}
 })();
 </script>
 
+<!-- Original / Refined switch (key U), localStorage r760-ui, hash #ui-orig / #ui-ref. The selection is kept: only the look changes.
+     Original recreates the pre-12-10 row and stepper look in CSS over the new DS components (not pixel-exact: no "pcs."). -->
+<style>
+html.ui-orig .nsl-crow { padding: 8px 12px; border-radius: var(--radius-sm); border-bottom: 1px solid var(--border-default); }
+html.ui-orig .nsl-crow::after { display: none; }
+html.ui-orig .rows { margin-inline: 0; }
+html.ui-orig .nsl-crow .nsl-check { align-items: center; }
+html.ui-orig .nsl-crow .nsl-check--sm .nsl-check__box { margin-top: 0; }
+html.ui-orig .nsl-crow:hover { background: var(--brand-subtle); }
+html.ui-orig .nsl-crow.is-selected { background: var(--brand-default); color: var(--text-on-brand); box-shadow: none; border-bottom-color: transparent; }
+html.ui-orig .nsl-crow.is-selected:hover { background: var(--brand-hover); box-shadow: none; }
+html.ui-orig .nsl-crow.is-selected .nsl-check { color: inherit; }
+html.ui-orig .nsl-crow.is-selected .nsl-check__box.is-checked { background: transparent; border-color: var(--text-on-brand); }
+html.ui-orig .nsl-crow.is-selected .nsl-crow__old, html.ui-orig .nsl-crow.is-selected .nsl-crow__unit { color: var(--white-alpha-80); }
+html.ui-orig .nsl-crow.is-selected .nsl-crow__tag { background: var(--neutral-white); color: var(--brand-default); }
+html.ui-orig .nsl-crow.is-error { background: var(--tag-error-subtle-bg); color: var(--text-primary); box-shadow: inset 3px 0 0 var(--status-error); border-bottom-color: transparent; }
+html.ui-orig .nsl-crow.is-error .nsl-check { color: var(--text-primary); }
+html.ui-orig .nsl-crow.is-error .nsl-check__box.is-checked { background: var(--status-error); border-color: var(--status-error); }
+html.ui-orig .nsl-crow.is-error .nsl-crow__old, html.ui-orig .nsl-crow.is-error .nsl-crow__unit { color: var(--text-secondary); }
+html.ui-orig .nsl-crow .nsl-stepper { height: 20px; border: 0; background: transparent; gap: 4px; align-items: center; }
+html.ui-orig .nsl-crow .nsl-stepper__btn { width: 16px; height: 16px; color: inherit; background: transparent; }
+html.ui-orig .nsl-crow .nsl-stepper__btn:disabled, html.ui-orig .nsl-crow .nsl-stepper__btn.is-limit { color: inherit; opacity: .5; }
+html.ui-orig .nsl-crow .nsl-stepper input { width: 28px; height: 20px; border: 0; border-radius: var(--radius-sm); background: var(--bg-default); color: var(--text-primary); font: 600 12px/20px var(--font-mono); }
+html.ui-orig .nsl-crow .nsl-crow__qty::after { content: "pcs."; margin-left: 8px; color: inherit; opacity: .8; font-size: 10px; }
+html.ui-orig .nsl-crow--mobile.has-qty .nsl-crow__side { padding-left: 24px; }
+.ui-pill b { color: var(--brand-default); }
+</style>
+<button type="button" class="wv-btn ui-pill" title="Row look: Original / Refined (U)">Rows <b>Refined</b> <kbd>U</kbd></button>
+<script>
+(function(){
+  var b=document.querySelector('.ui-pill');
+  function show(){var UI=window.UI;b.querySelector('b').textContent=UI==='orig'?'Original':'Refined';}
+  function next(){var UI=window.UI=window.UI==='orig'?'ref':'orig';try{localStorage.setItem('r760-ui',UI);}catch(e){}document.documentElement.classList.toggle('ui-orig',UI==='orig');show();window.dispatchEvent(new CustomEvent('r760-ui',{detail:UI}));}
+  show();b.addEventListener('click',next);
+  document.addEventListener('keydown',function(e){if(e.key!=='u'&&e.key!=='U')return;if(e.metaKey||e.ctrlKey||e.altKey)return;var a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;next();});
+})();
+</script>
+
 <!-- Review pills in one row (bottom-left), so they never overlap whatever their labels are -->
 <style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}@media (max-width:719px){html:not(.dev-on) .dev-pills{display:none}}</style>
-<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn)','.iv-btn'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
+<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn):not(.ui-pill)','.iv-btn','.ui-pill'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
 </body>
 </html>
