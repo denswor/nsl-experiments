@@ -1324,7 +1324,7 @@ body:has(.buybar) .th-btn{bottom:calc(var(--bar-h, 64px) + 16px)}
 </script>
 
 <!-- Review pills in one row (bottom-left), so they never overlap whatever their labels are -->
-<style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}</style>
-<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn)','.iv-btn'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);})();</script>
+<style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}@media (max-width:719px){html:not(.dev-on) .dev-pills{display:none}}</style>
+<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn)','.iv-btn'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
 </body>
 </html>
