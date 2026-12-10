@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Configurator rows: commercial states and stress test</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="nsl/tokens.css">
+<link rel="stylesheet" href="nsl/bundle.css">
+<style>
+/* Test page for stage 2: every commercial state of ConfiguratorRow + the price stress matrix. Phones (<720) get the mobile row. */
+html, body { overflow-x: clip; } /* hidden tooltip bubbles near the right edge must not widen the page */
+body { margin: 0; background: var(--bg-default); color: var(--text-primary); font-family: var(--font-sans); }
+.wrap { max-width: 880px; margin: 0 auto; padding: 32px 24px 96px; }
+@media (max-width: 719px) { .wrap { padding: 24px 16px 64px; } .rows { margin-inline: -8px; } }
+h1 { font: 600 24px/32px var(--font-mono); margin: 0 0 8px; }
+.lead { margin: 0 0 32px; color: var(--text-secondary); font-size: 14px; line-height: 20px; }
+h2 { font: 600 14px/20px var(--font-mono); text-transform: uppercase; letter-spacing: .02em; margin: 40px 0 4px; }
+.note { margin: 0 0 12px; color: var(--text-secondary); font-size: 12px; line-height: 16px; }
+.rows { display: flex; flex-direction: column; }
+.back { font-size: 14px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script src="nsl/bundle.js"></script>
+<script>
+(function () {
+var h = React.createElement, N = window.NSL, useState = React.useState;
+function money(v) { return '$' + v.toLocaleString('en-US'); }
+function useMobile() {
+  var s = useState(innerWidth < 720);
+  React.useEffect(function () { function f() { s[1](innerWidth < 720); } addEventListener('resize', f); return function () { removeEventListener('resize', f); }; }, []);
+  return s[0];
+}
+/* a row with its own state: selected + quantity */
+function Row(p) {
+  var sel = useState(!!p.on), q = useState(p.q || 1);
+  return h(N.ConfiguratorRow, Object.assign({ selector: 'checkbox', selected: sel[0], onSelect: sel[1], quantity: q[0], onQuantityChange: q[1] }, p.row));
+}
+function Radios(p) {
+  var s = useState(p.value);
+  return h('div', { className: 'rows' }, p.items.map(function (x) {
+    return h(N.ConfiguratorRow, Object.assign({ key: x.id, selector: 'radio', name: p.name, mobile: p.mobile, stepper: false, selected: s[0] === x.id, onSelect: function () { s[1](x.id); } }, x));
+  }));
+}
+function reserveOf(list, maxQ) {
+  var u = 0, o = 0, t = 0;
+  list.forEach(function (x) { u = Math.max(u, x.price, x.oldPrice || 0); o = Math.max(o, x.oldPrice || 0); t = Math.max(t, x.price * maxQ); });
+  return { unit: money(u), total: money(t), old: o ? money(o) : null, qty: String(maxQ) };
+}
+/* stress values from the brief: $75 … $12,800 unit, up to 32 pcs = $409,600 */
+var STRESS = [
+  { id: 's1', label: 'HDD 4TB SAS 7.2K 3.5" 6Gb/s', price: 75, q: 1 },
+  { id: 's2', label: 'Broadcom 57412 (2 × 10GbE SFP+) PCIe', price: 800, q: 2 },
+  { id: 's3', label: 'Direct Liquid Cooling kit for 350W TDP processors, rear manifold and leak detection', price: 1450, oldPrice: 1900, q: 9, badges: [{ label: 'Sale 24%' }] },
+  { id: 's4', label: 'DELL SSD 2.5 30.72TB NVMe Gen4 with Tray Caddy', price: 12800, q: 16 },
+  { id: 's5', label: 'NVIDIA H100 80GB PCIe accelerator', price: 12800, oldPrice: 14900, q: 28, badges: [{ label: 'Sale 14%' }, { label: 'New' }] },
+  { id: 's6', label: 'NVIDIA H100 80GB SXM5 accelerator, liquid-cooled, with NVLink bridge and the mounting kit for the GPU tray', price: 12800, q: 32, badges: [{ label: 'Recommended for AI training', placement: 'block', icon: 'zap' }] }
+];
+var NOQTY = [
+  { id: 'n1', label: 'Regular price', price: 800 },
+  { id: 'n2', label: 'Discount: old price above', price: 800, oldPrice: 1000, badges: [{ label: 'Sale 20%' }] },
+  { id: 'n3', label: 'Zero price, included', price: 0, badges: [{ label: 'Included', variant: 'subtle', color: 'success' }] },
+  { id: 'n4', label: 'Price "From"', price: 110, pricePrefix: 'From' },
+  { id: 'n5', label: 'Price on request', priceText: 'Ask manager' },
+  { id: 'n6', label: 'With an info icon glued to the last word', price: 1450, info: 'A tooltip with the details of this option.' },
+  { id: 'n7', label: 'Dell PowerEdge FX2s 2x FC830 8×2.5"SFF with a long name that wraps onto a second line', price: 1700, oldPrice: 2830, badges: [{ label: 'Sale 40%' }] },
+  { id: 'n8', label: 'Miami 2 | FL | USA · 365 Data Centers', price: 110, pricePrefix: 'From', info: 'Data center details.', badges: [{ label: 'Fast deployment', placement: 'block', icon: 'zap' }] },
+  { id: 'n9', label: 'Several badges: inline + block', price: 12800, oldPrice: 14900, badges: [{ label: 'Sale 14%' }, { label: 'New' }, { label: 'Fast deployment', placement: 'block', icon: 'zap' }, { label: 'Recommended for databases', placement: 'block', icon: 'check' }] }
+];
+var STATES = [
+  { id: 'x1', label: 'Disabled (out of stock)', price: 800, oldPrice: 1000, disabled: true, badges: [{ label: 'Sale 20%' }] },
+  { id: 'x2', label: 'Incompatible with the current chassis', price: 1450, incompatible: 'Needs the 24SFF chassis.' },
+  { id: 'x3', label: 'Warning: needs High Performance fans', price: 2390, warning: 'High Performance fans are required with this card.' },
+  { id: 'x4', label: 'Error: more drives than bays', price: 75, error: '30 drives selected, the chassis has 28 bays.', on: true, q: 30, max: 32 }
+];
+function App() {
+  var mobile = useMobile();
+  var res = reserveOf(STRESS, 32);
+  return h('div', { className: 'wrap' },
+    h('h1', null, 'Configurator rows'),
+    h('p', { className: 'lead' }, 'Commercial states, badges and price arithmetic of NSL ConfiguratorRow + Price variant "line" (stage 2). ', h('a', { className: 'back', href: 'index.html' }, 'Back to the configurator')),
+
+    h('h2', null, 'Quantity: stress values'),
+    h('p', { className: 'note' }, 'All rows share one reserve: unit up to $14,900, total up to ' + res.total + ', quantity up to 32. The stepper, × and = stay in place from row to row and from 1 to 32.'),
+    h('div', { className: 'rows', id: 'stress' }, STRESS.map(function (x) {
+      return h(Row, { key: x.id, on: true, q: x.q, row: { label: x.label, price: x.price, oldPrice: x.oldPrice, badges: x.badges, max: 32, reserve: res, mobile: mobile, flash: true } });
+    }).concat([h(Row, { key: 'u', on: false, row: { label: 'Unselected: shows the unit price', price: 12800, oldPrice: 14900, badges: [{ label: 'Sale 14%' }], max: 32, reserve: res, mobile: mobile } })])),
+
+    h('h2', null, 'Without quantity'),
+    h('p', { className: 'note' }, 'Radio rows: one price per line, semibold; an old price sits above it.'),
+    h('div', { id: 'noqty' }, h(Radios, { name: 'nq', mobile: mobile, value: 'n2', items: NOQTY })),
+
+    h('h2', null, 'Checkbox without quantity'),
+    h('div', { className: 'rows', id: 'chk' },
+      h(Row, { on: true, row: { label: 'Rack rails kit (ReadyRails II)', price: 140, stepper: false, mobile: mobile } }),
+      h(Row, { row: { label: 'Cable management arm', price: 75, oldPrice: 95, stepper: false, mobile: mobile, badges: [{ label: 'Sale 21%' }] } })),
+
+    h('h2', null, 'States'),
+    h('div', { className: 'rows', id: 'states' }, STATES.map(function (x) {
+      return h(Row, { key: x.id, on: x.on, q: x.q, row: Object.assign({ mobile: mobile, max: x.max || 32, reserve: res }, x) });
+    }))
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+})();
+</script>
+</body>
+</html>
