@@ -837,10 +837,26 @@ function Lightbox(p) {
     return function () { document.body.style.overflow = ov; if (prev && prev.focus) prev.focus(); };
   }, []);
   var it = items[i] || {};
-  var el = h('div', { className: 'nsl-lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.title || 'Images', onClick: function (e) { if (e.target === e.currentTarget || e.target.classList.contains('nsl-lightbox__stage')) p.onClose(); } },
+  /* swipe on the stage (touch and pen; mouse drag too): the photo follows the finger, past 50px (or a quick flick) it changes,
+     otherwise it springs back. A swipe never counts as the click that closes the lightbox (Lisa 12-11). */
+  var sw = useRef(null), moved = useRef(false), dxS = useState(0), dx = dxS[0];
+  function pDown(e) { if (n < 2 || e.button > 0 || e.target.closest('button')) return; sw.current = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, dir: null }; moved.current = false; }
+  function pMove(e) {
+    var s0 = sw.current; if (!s0 || e.pointerId !== s0.id) return;
+    var ddx = e.clientX - s0.x, ddy = e.clientY - s0.y;
+    if (!s0.dir && (Math.abs(ddx) > 8 || Math.abs(ddy) > 8)) { s0.dir = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y'; if (s0.dir === 'x') { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} } }
+    if (s0.dir === 'x') { moved.current = true; dxS[1](ddx); }
+  }
+  function pUp(e) {
+    var s0 = sw.current; sw.current = null; if (!s0 || s0.dir !== 'x') { dxS[1](0); return; }
+    var ddx = e.clientX - s0.x, fast = Math.abs(ddx) > 20 && Date.now() - s0.t < 250;
+    dxS[1](0);
+    if (Math.abs(ddx) > 50 || fast) p.onChange(ddx < 0 ? (i + 1) % n : (i - 1 + n) % n);
+  }
+  var el = h('div', { className: 'nsl-lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.title || 'Images', onClick: function (e) { if (moved.current) { moved.current = false; return; } if (e.target === e.currentTarget || e.target.classList.contains('nsl-lightbox__stage')) p.onClose(); } },
     h('div', { className: 'nsl-lightbox__bar' }, h('div', { className: 'nsl-lightbox__brand' }, p.logo !== false && h(Logo, { height: 32, className: 'nsl-lightbox__logo' }), h('span', { className: 'nsl-lightbox__meta' }, p.title && h('span', { className: 'nsl-lightbox__title' }, p.title + ' · '), (i + 1) + ' / ' + n)),
       h('button', { type: 'button', className: 'nsl-lightbox__btn', ref: closeRef, 'aria-label': 'Close', onClick: p.onClose }, h(Icon, { name: 'x', size: 20 }))),
-    h('div', { className: 'nsl-lightbox__stage' }, it.src && h('img', { key: i, src: it.src, alt: it.alt || '' }),
+    h('div', { className: cx('nsl-lightbox__stage', dx && 'is-dragging'), onPointerDown: pDown, onPointerMove: pMove, onPointerUp: pUp, onPointerCancel: pUp }, it.src && h('img', { key: i, src: it.src, alt: it.alt || '', draggable: false, style: dx ? { transform: 'translateX(' + dx + 'px)' } : undefined }),
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--prev', 'aria-label': 'Previous image', onClick: function () { p.onChange((i - 1 + n) % n); } }, h(Icon, { name: 'chevron-left', size: 20 })),
       n > 1 && h('span', { className: 'nsl-lightbox__count', 'aria-hidden': 'true' }, (i + 1) + ' / ' + n), /* phones: counter between the bottom arrows (Lisa 12-10) */
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--next', 'aria-label': 'Next image', onClick: function () { p.onChange((i + 1) % n); } }, h(Icon, { name: 'chevron-right', size: 20 }))),
@@ -988,7 +1004,7 @@ function ConfiguratorRow(p) {
     else label = [h(Fragment, { key: 'l' }, label), h('span', { key: 'nw', className: 'nsl-crow__nowrap' }, tip)];
   }
   var text = h('span', { className: 'nsl-crow__text' },
-    h('span', { className: 'nsl-crow__name' }, label,
+    h('span', { className: 'nsl-crow__name' }, inl.length ? h('span', { className: 'nsl-crow__label' }, label) : label, /* the gap before inline badges sits on the text's end, so a badge that wraps starts flush left (Lisa 12-11) */
       inl.map(function (b, i) { return h(Tag, { key: 'b' + i, size: 'sm', variant: b.variant || 'filled', color: b.color || 'primary', icon: b.icon, className: 'nsl-crow__badge' }, b.label); })),
     blk.length > 0 && h('span', { className: 'nsl-crow__blocks' }, blk.map(function (b, i) { return h(Tag, { key: i, size: 'sm', variant: b.variant || 'text', color: b.color || 'secondary', icon: b.icon, className: 'nsl-crow__block' }, b.label); })),
     p.description && h('span', { className: 'nsl-crow__desc' }, p.description),
