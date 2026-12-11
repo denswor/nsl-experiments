@@ -688,9 +688,12 @@ span.nsl-tag--text:hover { background: transparent; color: var(--tc-text); }
   .nsl-cost__line .nsl-cost__qty { text-align: left !important; }
   .nsl-cost__total { padding-bottom: 0; }
 }
-.nsl-crow .nsl-tag.nsl-crow__badge { display: inline-flex; vertical-align: 1px; height: 16px; margin-inline-start: 6px; padding: 0 6px; border-radius: var(--radius-full); font: 600 9px/12px var(--font-sans); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+.nsl-crow .nsl-tag.nsl-crow__badge { display: inline-flex; vertical-align: 1px; height: 16px; margin-inline-start: 0; padding: 0 6px; border-radius: var(--radius-full); font: 600 9px/12px var(--font-sans); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
 /* block badge (FAST DEPLOYMENT, RECOMMENDED FOR …): its own line under the name */
-.nsl-crow .nsl-tag--text.nsl-crow__badge { height: auto; margin-inline-start: 12px; padding: 0; border-radius: 0; background: none; font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; display: inline; border: 0; vertical-align: baseline; } /* inline text badge (e.g. Fast deployment on one line with the name): plain inline so its text sits on the name's baseline */
+.nsl-crow .nsl-tag--text.nsl-crow__badge { height: auto; margin-inline-start: 0; padding: 0; border-radius: 0; background: none; font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; display: inline; border: 0; vertical-align: baseline; } /* inline text badge (e.g. Fast deployment on one line with the name): plain inline so its text sits on the name's baseline */
+.nsl-crow__label { margin-inline-end: 6px; } /* gap before inline badges, on the text side: a wrapped badge starts flush with the name */
+.nsl-crow__label:has(+ .nsl-tag--text) { margin-inline-end: 12px; }
+.nsl-crow .nsl-tag.nsl-crow__badge:has(+ .nsl-crow__badge) { margin-inline-end: 6px; }
 .nsl-crow .nsl-tag--text.nsl-crow__badge > .nsl-icon { display: inline-block; margin-inline-end: 4px; vertical-align: -2px; }
 .nsl-crow__blocks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); }
 .nsl-crow .nsl-tag.nsl-crow__block { font-size: 12px; line-height: 16px; }
@@ -1563,6 +1566,7 @@ a.nsl-navhead:focus-visible { outline: none; box-shadow: var(--shadow-focus); bo
 .nsl-lightbox__count { display: none; }
 @media (max-width: 719px) { .nsl-lightbox__bar { padding: 8px 16px; } .nsl-lightbox__logo { height: 32px; } .nsl-lightbox__brand > .nsl-lightbox__meta { display: none; } .nsl-lightbox__count { display: block; position: absolute; left: 50%; bottom: -60px; transform: translateX(-50%); font: 500 12px/44px var(--font-mono); color: var(--text-secondary); white-space: nowrap; } .nsl-lightbox__nav--prev { left: 16px; } .nsl-lightbox__nav--next { right: 16px; } }
 .nsl-lightbox__stage { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; padding: 0 88px; }
+.nsl-lightbox__stage { touch-action: pan-y pinch-zoom; } .nsl-lightbox__stage img { transition: transform .2s ease; user-select: none; -webkit-user-drag: none; } .nsl-lightbox__stage.is-dragging img { transition: none; } /* swipe (Lisa 12-11) */
 .nsl-lightbox__stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: nsl-lb-img .32s var(--nsl-gallery-ease, ease-out); }
 @keyframes nsl-lb-img { from { opacity: 0; transform: scale(.97); } }
 .nsl-lightbox__btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-default); color: var(--text-primary); box-shadow: var(--shadow-sm); cursor: pointer; transition: color .12s, border-color .12s; }
