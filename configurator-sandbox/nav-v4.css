@@ -1,0 +1,108 @@
+/* Catalog navigation v4 (header-nav "Popular" v4, 12-08), local to the sandbox, scoped to .nv4 (Lisa 12-11). Not in the DS yet. */
+/* brand tab labels: mono bold like DS tab labels (heading-xs). In the bundle they share .nsl-catmenu__bname with bestseller names and pick up sans 14/16 */
+.nsl-catmenu__brand .nsl-catmenu__bname{font:var(--text-heading-xs);letter-spacing:0;color:inherit;transition:color calc(160ms*var(--slow))}
+/* current brand = primary (the bestseller-name color on the shared class used to override it) */
+.nsl-catmenu__brand.is-active .nsl-catmenu__bname,.nsl-catmenu__brand:hover .nsl-catmenu__bname{color:var(--brand-default)}
+.nv4.dk .nsl-catmenu__brand.is-active .nsl-catmenu__bname,.nv4.dk .nsl-catmenu__brand:hover .nsl-catmenu__bname{color:#f77fb8}
+
+/* wide container from 1680: page and catalog panel content go 1530 */
+@media (min-width:1680px){
+  .nsl-catmenu__in{max-width:var(--container-wide)}
+}
+
+/* shared motion polish */
+.nsl-catmenu__cat{transition:background-color calc(160ms*var(--slow)),color calc(160ms*var(--slow)),border-color calc(160ms*var(--slow))}
+.nsl-catmenu__brand{transition:color calc(160ms*var(--slow)),border-color calc(160ms*var(--slow))}
+.cx-clone{position:fixed!important;left:0!important;top:0!important;right:auto!important;width:0;height:0;overflow:visible;z-index:41;pointer-events:none;background:transparent!important;box-shadow:none!important}
+.cx-clone>*{position:fixed!important;margin:0!important;box-sizing:border-box}
+
+/* ---------- Dark theme: only the catalog panel goes dark and fills the viewport ---------- */
+.nv4{--slow:1}
+.nv4.dk{--dk-panel:#140b22;--dk-raise:#1e1231;--dk-line:rgba(255,255,255,.12);--dk-glow:146,39,142}
+.nv4.dk .nsl-catmenu,.nv4.dk .cx-clone,.nv4.dk .cx-darktok{
+  --bg-default:var(--dk-panel);--bg-subtle:var(--dk-raise);--bg-muted:#2a1a42;
+  --text-primary:#f3eefb;--text-secondary:rgba(243,238,251,.62);--icon-default:rgba(243,238,251,.62);
+  --border-default:var(--dk-line);--border-secondary-subtle:rgba(255,255,255,.18);--border-strong:rgba(255,255,255,.4);
+  --secondary-default:#ff8fc8;--text-link:#ff8fc8;--neutral-400:rgba(243,238,251,.4);
+  color-scheme:dark}
+/* full-viewport panel in both themes; page scroll is not locked (no scrollbar jump), wheel over the panel is contained in JS */
+.nsl-catmenu{height:calc(100vh - var(--hb,112px));height:calc(100dvh - var(--hb,112px));overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.nsl-catmenu__in{min-height:calc(100% - 16px)}
+.nsl-catmenu__all{margin-bottom:24px}
+.nsl-catmenu__foot{margin-top:auto}
+.nv4.dk .nsl-catmenu{background:
+   radial-gradient(520px 320px at var(--mx,30%) var(--my,0%),rgba(var(--dk-glow),.30),transparent 70%),
+   radial-gradient(900px 260px at 50% 0,rgba(203,28,104,.10),transparent 70%),
+   var(--dk-panel);background-attachment:local;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;box-shadow:none}
+.nv4.dk .nsl-catmenu__logo svg{filter:brightness(0) invert(1);opacity:.7;transition:opacity .2s}
+.nv4.dk .nsl-catmenu__brand.is-active .nsl-catmenu__logo svg,.nv4.dk .nsl-catmenu__brand:hover .nsl-catmenu__logo svg{opacity:1}
+.nv4.dk .nsl-catmenu__brand{color:rgba(243,238,251,.7)}
+.nv4.dk .nsl-catmenu__brand.is-active,.nv4.dk .nsl-catmenu__brand:hover{color:#fff!important}
+.nsl-catmenu__brand.is-active{border-bottom-color:var(--brand-default)!important}
+.nv4.dk .nsl-catmenu__brand.is-active{border-bottom-color:#f77fb8!important}
+.nv4.dk .nsl-catmenu__cat{border-color:rgba(255,255,255,.18)!important;color:#f3eefb}
+.nv4.dk .nsl-catmenu__cat:hover{border-color:#ff8fc8!important;color:#ff8fc8}
+.nv4.dk .nsl-catmenu__cat.is-active{background:var(--brand-default)!important;border-color:var(--brand-default)!important;color:#fff!important}
+.nv4.dk .nsl-catmenu__foot{border-top-color:rgba(255,255,255,.14)}
+.nv4.dk .nsl-catmenu__help b{color:#fff}
+.nv4.dk .nsl-catmenu__contacts a.nsl-catmenu__tel{color:#fff}
+.nv4.dk .nsl-navhead:hover{border-bottom-color:rgba(247,127,184,.6)}
+.nv4.dk .nsl-navhead:hover .nsl-navhead__title{color:#ff8fc8}
+.nv4.dk .nsl-catmenu .nsl-mtag{color:rgba(243,238,251,.7)}
+.nv4.dk .nsl-mtag.nsl-mtag--discount{background:rgba(203,28,104,.22);border-color:#cb1c68!important;color:#ffb3d8;box-shadow:0 0 10px rgba(203,28,104,.35)}
+.nv4.dk .nsl-mtag.nsl-mtag--sale{border-color:#ff6b6b!important;color:#ff8a8a}
+
+
+/* ---------- Popular tab (star) ---------- */
+.nsl-catmenu__brand.mp-tab{position:relative}
+.bo-ic{display:block;position:relative;flex:none;width:72px;height:72px;pointer-events:none}
+.bo-ic img.bo-dk,.nv4:not(.dk) .bo-ic img.bo-lt{display:block}
+.bo-ic img.bo-lt,.nv4:not(.dk) .bo-ic img.bo-dk{display:none}
+/* light theme: Lisa's white-background star, multiply drops the white into the page */
+.bo-ic img.bo-lt{mix-blend-mode:multiply}
+.bo-ic img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:transform .35s cubic-bezier(.2,.7,.2,1),filter .35s}
+/* glints: a light band sweeps across the star (masked by the star's own alpha) every 6s; on hover it runs every 1.6s, brighter,
+   and the star lifts a little. Small four-point sparkles flash on the tips after each sweep. Pure CSS, off under reduced motion. */
+.bo-gl{position:absolute;inset:0;overflow:hidden;-webkit-mask:url(img/nav/star-still.webp) center/contain no-repeat;mask:url(img/nav/star-still.webp) center/contain no-repeat;mix-blend-mode:screen;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.bo-gl::before,.bo-gl::after{content:"";position:absolute;inset:-40%;background:linear-gradient(112deg,transparent 34%,rgba(255,255,255,.15) 41%,#fff 48%,rgba(255,255,255,.95) 50%,rgba(245,215,255,.25) 56%,transparent 62%,transparent 66%,rgba(255,255,255,.55) 68%,transparent 70%);transform:translateX(-60%)}
+.bo-gl::before{animation:bo-sweep 6s cubic-bezier(.4,0,.6,1) infinite 1.2s}
+.bo-gl::after{opacity:0;animation:bo-sweep-h 1.6s cubic-bezier(.4,0,.6,1) infinite;animation-play-state:paused}
+@keyframes bo-sweep{0%{transform:translateX(-60%)}25%{transform:translateX(60%)}100%{transform:translateX(60%)}}
+@keyframes bo-sweep-h{0%{transform:translateX(-60%)}60%{transform:translateX(60%)}100%{transform:translateX(60%)}}
+.mp-tab:hover .bo-gl::after,.mp-tab:focus-visible .bo-gl::after{opacity:1;animation-play-state:running}
+.mp-tab:hover .bo-gl::before,.mp-tab:focus-visible .bo-gl::before{opacity:0}
+.mp-tab:hover .bo-ic img,.mp-tab:focus-visible .bo-ic img{transform:scale(1.06) rotate(-4deg);filter:brightness(1.12) saturate(1.1)}
+.mp-tab:hover .bo-gl,.mp-tab:focus-visible .bo-gl{transform:scale(1.06) rotate(-4deg)}
+.bo-sp{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;background:#fff;clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);filter:drop-shadow(0 0 3px #e9b8ff);opacity:0;transform:scale(0);animation:bo-spark 6s ease-out infinite;pointer-events:none}
+.bo-sp1{left:54%;top:13%;animation-delay:2s}
+.bo-sp2{left:92%;top:44%;animation-delay:2.25s;width:14px;height:14px;margin:-7px 0 0 -7px}
+.bo-sp3{left:25%;top:89%;animation-delay:1.85s;width:12px;height:12px;margin:-6px 0 0 -6px}
+@keyframes bo-spark{0%{opacity:0;transform:scale(0) rotate(0)}4%{opacity:1;transform:scale(1) rotate(45deg)}11%{opacity:0;transform:scale(.2) rotate(90deg)}100%{opacity:0;transform:scale(0)}}
+.mp-tab:hover .bo-sp{animation-duration:1.6s}
+.mp-tab:hover .bo-sp1{animation-delay:.5s}.mp-tab:hover .bo-sp2{animation-delay:.65s}.mp-tab:hover .bo-sp3{animation-delay:.4s}
+.nv4:not(.dk) .bo-sp{filter:drop-shadow(0 0 2px #b14bd8) drop-shadow(0 0 4px #c77dff)}
+@media (prefers-reduced-motion:reduce){.bo-gl,.bo-sp{display:none}.mp-tab:hover .bo-ic img{transform:none}}
+.nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{display:none;filter:none!important;opacity:1!important}
+.nsl-catmenu__brand.mp-tab{color:var(--text-primary)}
+.nv4.dk .nsl-catmenu__brand.mp-tab{color:rgba(243,238,251,.8)}
+.nv4.dk .nsl-catmenu__brand.mp-tab.is-active,.nv4.dk .nsl-catmenu__brand.mp-tab:hover{color:#f77fb8!important}
+.nv4.dk .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg{color:rgba(255,255,255,.7);transition:color .2s}
+.nv4.dk .nsl-catmenu__brand.mp-tab.is-active .nsl-catmenu__logo svg,.nv4.dk .nsl-catmenu__brand.mp-tab:hover .nsl-catmenu__logo svg{color:#fff}
+.mp-hide{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* 1. star + BEST SELLERS wordmark: star 72px, wordmark 47.5px, top = brand logos top, SELLERS baseline 13px above the underline */
+.m-starwm .nsl-catmenu__brand.mp-tab{flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo{display:flex;align-items:flex-end;gap:6px;width:auto;height:72px;margin:-16px 0 -6px -4px;overflow:visible}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__logo svg.wm-big{display:block;height:47.5px;width:auto;margin-bottom:10.5px}
+.m-starwm .nsl-catmenu__brand.mp-tab .nsl-catmenu__bname{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nsl-catmenu__cols:has(> .mpc),.nsl-catmenu__cols:has(> .mpx){display:block}
+.nsl-catmenu__brands{gap:28px}
+.nsl-catmenu__brand .nsl-catmenu__bname{white-space:nowrap}
+/* ---------- Sale / discount badges: "Выгода зелёным" (variant 4) ---------- */
+.nv4 .nsl-header .nsl-mtag.nsl-mtag--sale,.nv4 .nsl-header .nsl-mtag.nsl-mtag--discount{height:18px;padding:0 6px;font:600 11px/16px var(--font-mono);border:0!important;border-radius:var(--radius-xs);box-shadow:none}
+.nv4 .nsl-header .nsl-mtag--sale{text-transform:uppercase;letter-spacing:.04em}
+.nv4 .nsl-header .nsl-mtag.nsl-mtag--sale{background:#b91c1c;color:#fff}
+.nv4 .nsl-header .nsl-mtag.nsl-mtag--discount{background:#047857;color:#fff}
+</style>
+</head>
+<body>
+<div id="app"></div>

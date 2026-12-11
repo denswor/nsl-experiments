@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="nsl/tokens.css">
 <link rel="stylesheet" href="nsl/bundle.css">
+<link rel="stylesheet" href="nav-v4.css">
 <style>
 /* Layout: 12-col page grid; configurator 8 cols + sticky summary 4 cols from 1024px, single column with section chips and a buy bar below. */
 :root {
@@ -475,6 +476,7 @@ button { font: inherit; }
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
 <script src="nsl/bundle.js"></script>
+<script src="nav-v4.js"></script>
 <script>
 (function () {
 var h = React.createElement, N = window.NSL;
@@ -1700,7 +1702,7 @@ function App() {
   function pickFromSheet(id) { sm[1](false); setTimeout(function () { spy.goTo(id); }, 80); }
 
   return h(HelpCtx.Provider, { value: openHelp },
-    desktop ? h('div', { className: 'hdr-sticky' + (stuck ? ' is-stuck' : ''), ref: hdrRef }, h(N.Header, { active: 'Hardware', cartCount: 0 })) : h('div', { className: 'mhead' }, h(N.MobileHeader, { tone: 'light', cartCount: 0 })),
+    desktop ? h('div', { className: 'hdr-sticky' + (stuck ? ' is-stuck' : ''), ref: hdrRef }, h(window.R760Nav.Header, { active: 'Hardware', cartCount: 0 })) : h('div', { className: 'mhead' }, h(N.MobileHeader, { tone: 'light', cartCount: 0 })),
     h('main', null,
       h('div', { className: 'nsl-container' },
         h('div', { className: 'crumbs' }, h(N.Breadcrumbs, { items: [{ label: 'Home', href: '#' }, { label: 'Configure', href: '#' }, { label: 'Dell', href: '#' }, { label: 'PowerEdge R760xd2', href: '#' }, { label: 'R760xd2 24LFF + 4LFF' }] })),
@@ -1831,6 +1833,19 @@ body:has(.buybar) .th-btn{bottom:calc(var(--bar-h, 64px) + 16px)}
 })();
 </script>
 
+<!-- Catalog menu panel light / dark (key M), localStorage r760-nav, hash #nav-light / #nav-dark: navigation v4 (Lisa 12-11) -->
+<button type="button" class="wv-btn nav-btn" title="Catalog menu: light / dark (M)">Menu <b>Light</b> <kbd>M</kbd></button>
+<script>
+(function(){
+  var b=document.querySelector('.nav-btn'),v='light';
+  try{var m=location.hash.match(/nav-(dark|light)/);v=m?m[1]:(localStorage.getItem('r760-nav')||'light');}catch(e){}
+  function show(){b.querySelector('b').textContent=v==='dark'?'Dark':'Light';}
+  function next(){v=v==='dark'?'light':'dark';try{localStorage.setItem('r760-nav',v);}catch(e){}show();window.dispatchEvent(new CustomEvent('r760-nav',{detail:v}));}
+  show();b.addEventListener('mousedown',function(e){e.stopPropagation();});b.addEventListener('click',next);
+  document.addEventListener('keydown',function(e){if(e.key!=='m'&&e.key!=='M')return;if(e.metaKey||e.ctrlKey||e.altKey)return;var a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;next();});
+})();
+</script>
+
 <!-- Quick filters look switch (key F), localStorage r760-qf, hash #qf-tags / #qf-menus: tags (chips) or dropdowns, CPU and drives together (Lisa 12-10) -->
 <button type="button" class="wv-btn qf-btn" title="Drive quick filters: tags / dropdowns (F)">Drive filters <b>Menus</b> <kbd>F</kbd></button>
 <script>
@@ -1945,7 +1960,7 @@ html.ui-orig .nsl-crow.is-selected:not(.is-error) .nsl-price__old { color: var(-
 </script>
 
 <!-- Review pills in one row (bottom-left), so they never overlap whatever their labels are -->
-<style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}@media (max-width:719px){html:not(.dev-on) .dev-pills{display:none}}</style>
-<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn):not(.ui-pill):not(.qf-btn):not(.stk-btn):not(.shr-btn)','.iv-btn','.qf-btn','.stk-btn','.shr-btn','.ui-pill'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
+<style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;flex-wrap:wrap;max-width:calc(100vw - 32px);gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}@media (max-width:719px){html:not(.dev-on) .dev-pills{display:none}}</style>
+<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn):not(.ui-pill):not(.qf-btn):not(.stk-btn):not(.shr-btn):not(.nav-btn)','.iv-btn','.qf-btn','.stk-btn','.shr-btn','.nav-btn','.ui-pill'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
 </body>
 </html>
