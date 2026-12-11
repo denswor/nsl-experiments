@@ -305,6 +305,17 @@ button { font: inherit; }
 .shr--inline { position: static; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-default); }
 .shr__row { display: flex; flex-wrap: wrap; gap: 8px; }
 .shr__row .nsl-btn { flex: 1 1 0; min-width: 0; }
+.shr__icons { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.shr__cap { font: var(--text-body-sm); color: var(--text-secondary); }
+.shr__ibtns { display: flex; gap: 8px; }
+.shr__ibtns .nsl-btn--icon-only { width: 40px; height: 40px; padding: 0; } /* 40px tap targets */
+.shr__links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; color: var(--text-secondary); }
+.shr__links > .nsl-icon { flex: none; }
+.shr__dot { color: var(--text-secondary); }
+.shr__link { min-height: 32px; padding: 0; border: 0; background: none; font: 500 14px/20px var(--font-sans); color: var(--secondary-default); cursor: pointer; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; }
+.shr__link:hover { text-decoration-color: currentColor; }
+.shr__link:focus-visible { outline: none; box-shadow: var(--shadow-focus); border-radius: var(--radius-xs, 2px); }
+.shr__link:disabled { color: var(--text-secondary); cursor: default; }
 .shr__toast { position: fixed; z-index: 120; left: 50%; bottom: 24px; transform: translateX(-50%); width: min(360px, calc(100vw - 32px)); }
 /* export sheet (off screen, drawn to PNG/PDF): A4 width at 96 dpi */
 .xs-host { position: fixed; left: -10000px; top: 0; pointer-events: none; }
@@ -1286,7 +1297,13 @@ function toPdf(r) {
     return pdf.output('blob');
   });
 }
+function useShrLook() {
+  var st = useState(function () { try { var m = location.hash.match(/shr-(a|b)/); if (m) return m[1]; return localStorage.getItem('r760-shr') || 'a'; } catch (e) { return 'a'; } });
+  useEffect(function () { function on(e) { st[1](e.detail); } window.addEventListener('r760-shr', on); return function () { window.removeEventListener('r760-shr', on); }; }, []);
+  return st[0];
+}
 function ShareMenu(p) {
+  var look = useShrLook();
   var o = useState(false), busy = useState(''), msg = useState(null);
   var canShare = !!(navigator.share && navigator.canShare && navigator.canShare({ files: [new File(['x'], 'x.pdf', { type: 'application/pdf' })] }));
   useEffect(function () { if (!msg[0]) return; var t = setTimeout(function () { msg[1](null); }, 3200); return function () { clearTimeout(t); }; }, [msg[0]]);
@@ -1320,9 +1337,15 @@ function ShareMenu(p) {
     return h('button', { key: it.k, type: 'button', role: 'menuitem', className: 'shr__item', onClick: function () { run(it.k); } }, h(N.Icon, { name: it.icon, size: 16 }), it.label);
   }));
   return h('div', { className: 'shr' + (p.inline ? ' shr--inline' : '') },
-    p.inline ? h('div', { className: 'shr__row' }, items.map(function (it) {
-      return h(N.Button, { key: it.k, variant: 'secondary-subtle', size: 'sm', iconLeft: busy[0] === it.k ? 'clock' : it.icon, disabled: !!busy[0], onClick: function () { run(it.k); } }, it.label.replace('Download ', '').replace('Copy as text', 'Text').replace('…', ''));
-    }))
+    /* phones (Lisa 12-11): A = caption + icon-only buttons; B = one download icon + text links. Switch "Share A/B" (key X) */
+    p.inline ? (look === 'b'
+      ? h('div', { className: 'shr__links' }, h(N.Icon, { name: 'download', size: 16 }), h('span', { className: 'shr__cap' }, 'Save as'),
+          items.map(function (it, i) { return h(React.Fragment, { key: it.k }, i ? h('span', { className: 'shr__dot', 'aria-hidden': true }, '·') : null,
+            h('button', { type: 'button', className: 'shr__link', disabled: !!busy[0], onClick: function () { run(it.k); } }, busy[0] === it.k ? 'Saving…' : ({ share: 'Share', pdf: 'PDF', png: 'PNG', text: 'Copy text' })[it.k])); }))
+      : h('div', { className: 'shr__icons' }, h('span', { className: 'shr__cap' }, 'Save or share'),
+          h('div', { className: 'shr__ibtns' }, items.map(function (it) {
+            return h(N.Button, { key: it.k, variant: 'secondary-subtle', size: 'md', iconLeft: busy[0] === it.k ? 'clock' : it.icon, disabled: !!busy[0], 'aria-label': it.label, title: it.label, onClick: function () { run(it.k); } });
+          }))))
     : h(N.Popover, { open: o[0], onOpenChange: o[1], placement: 'bottom', align: 'end', arrow: false, width: 200, label: 'Share or download', content: menu },
         h(N.Button, { variant: 'text', size: 'sm', iconLeft: busy[0] ? 'clock' : 'upload', disabled: !!busy[0], 'aria-label': 'Share or download summary', title: 'Share or download' })),
     msg[0] && ReactDOM.createPortal(h('div', { className: 'shr__toast' }, h(N.Toast, { type: msg[0].type, title: msg[0].text, onClose: function () { msg[1](null); } })), document.getElementById('cfg-layer') || document.body));
@@ -1544,7 +1567,7 @@ function Sections(p) {
       groupedMulti('shelves', SHELVES, 4, usedOf('shelves'), 'Up to 4 extension shelves per server.', 'shelves')),
 
     h(Section, { id: 'os', title: 'Operating system', flash: fl === 'os', status: st.os.status },
-      h(N.Notification, { type: 'info', compact: true, title: 'License packs are calculated automatically' }, 'Based on the physical cores in your selected CPUs.'),
+      h(InfoCard, { img: 'img/windows.svg', title: 'Windows Server is licensed per 16 cores' }, 'Your ' + d.cores + '-core build needs ' + Math.ceil(d.cores / 16) + (Math.ceil(d.cores / 16) === 1 ? ' license' : ' licenses') + '; our team confirms the exact quantity.'), /* back by Lisa 12-11 (replaces the info Notification) */
       h('div', { className: 'rows' }, OS.map(function (o) {
         if (o.lic) return h(OsEditionRow, { key: o.id, o: o, d: d, on: s.os === o.id, mobile: mobile, onSelect: function () { upd('os', o.id); } });
         return h(N.ConfiguratorRow, { key: o.id, selector: 'radio', name: 'os', mobile: mobile, label: o.label, selected: s.os === o.id, price: o.price, stepper: !!o.perUnit, reserve: o.perUnit ? RES.os : undefined, unit: ' ',
@@ -1795,6 +1818,19 @@ body:has(.buybar) .th-btn{bottom:calc(var(--bar-h, 64px) + 16px)}
 })();
 </script>
 
+<!-- Mobile summary share look (key X), localStorage r760-shr, hash #shr-a / #shr-b: A icons only, B one download icon + text (Lisa 12-11) -->
+<button type="button" class="wv-btn shr-btn" title="Mobile summary share: icons / text (X)">Share <b>A</b> <kbd>X</kbd></button>
+<script>
+(function(){
+  var b=document.querySelector('.shr-btn'),v='a';
+  try{var m=location.hash.match(/shr-(a|b)/);v=m?m[1]:(localStorage.getItem('r760-shr')||'a');}catch(e){}
+  function show(){b.querySelector('b').textContent=v.toUpperCase();}
+  function next(){v=v==='a'?'b':'a';try{localStorage.setItem('r760-shr',v);}catch(e){}show();window.dispatchEvent(new CustomEvent('r760-shr',{detail:v}));}
+  show();b.addEventListener('click',next);
+  document.addEventListener('keydown',function(e){if(e.key!=='x'&&e.key!=='X')return;if(e.metaKey||e.ctrlKey||e.altKey)return;var a=document.activeElement;if(a&&(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)||a.isContentEditable))return;next();});
+})();
+</script>
+
 <!-- Quick filters look switch (key F), localStorage r760-qf, hash #qf-tags / #qf-menus: tags (chips) or dropdowns, CPU and drives together (Lisa 12-10) -->
 <button type="button" class="wv-btn qf-btn" title="Drive quick filters: tags / dropdowns (F)">Drive filters <b>Menus</b> <kbd>F</kbd></button>
 <script>
@@ -1910,6 +1946,6 @@ html.ui-orig .nsl-crow.is-selected:not(.is-error) .nsl-price__old { color: var(-
 
 <!-- Review pills in one row (bottom-left), so they never overlap whatever their labels are -->
 <style>.dev-pills{position:fixed;left:16px;bottom:16px;z-index:9991;display:flex;gap:8px;align-items:center}.dev-pills>button{position:static!important}body:has(.buybar) .dev-pills{bottom:calc(var(--bar-h, 64px) + 16px)}@media print{.dev-pills{display:none}}@media (max-width:719px){html:not(.dev-on) .dev-pills{display:none}}</style>
-<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn):not(.ui-pill):not(.qf-btn):not(.stk-btn)','.iv-btn','.qf-btn','.stk-btn','.ui-pill'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
+<script>(function(){var w=document.createElement('div');w.className='dev-pills';['.gt-btn','.th-btn','.wv-btn:not(.iv-btn):not(.ui-pill):not(.qf-btn):not(.stk-btn):not(.shr-btn)','.iv-btn','.qf-btn','.stk-btn','.shr-btn','.ui-pill'].forEach(function(q){var b=document.querySelector(q);if(b)w.appendChild(b);});document.body.appendChild(w);/* phones: pills hidden unless the URL has #dev (Lisa 12-10) */function dv(){document.documentElement.classList.toggle('dev-on',/dev/.test(location.hash));}dv();addEventListener('hashchange',dv);})();</script>
 </body>
 </html>
