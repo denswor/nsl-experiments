@@ -150,6 +150,9 @@ html,body{margin:0;background:var(--bg-subtle);font-family:var(--font-sans);colo
 .dk .mp-banner{box-shadow:none}
 .dk .mp-banner .nsl-mtag{color:#5b6b7f!important;border-color:#d9dee6!important;background:transparent!important}
 .dk .mp-banner .nsl-navlink,.dk .mp-banner a{color:#18304c}
+.thm--soon{bottom:112px}
+/* Coming Soon models: muted, still links */
+.nsl-navlink.is-soon .nsl-navlink__name{color:var(--text-secondary)}
 .mp-hide{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 /* 1. star + BEST SELLERS wordmark: star 72px, wordmark 47.5px, top = brand logos top, SELLERS baseline 13px above the underline */
 .m-starwm .nsl-catmenu__brand.mp-tab,.m-starmp .nsl-catmenu__brand.mp-tab{flex-direction:row!important;align-items:flex-end!important;gap:8px!important}
@@ -559,6 +562,13 @@ var MP_CARDS = [
   { name: 'Lenovo ThinkSystem SR650', specs: [['ph-size', '2U · Lenovo'], ['ph-cpu', '2× Xeon Scalable 1st/2nd Gen'], ['ph-memory', 'Up to 3 TB DDR4']], price: 1450 }
 ];
 var MP_CARDS_BRAND = { title: 'Best Offers', logo: 'mp', categories: [{ title: 'Best Offers', all: { label: 'All best offers' }, columns: [] }] };
+/* Popular tab content (Lisa 12-15): Budget / Popular / High Performance; Coming Soon is an optional block under the third column */
+var POP_COLS = [
+  [{ title: 'Budget', tag: 'Value', items: [['Dell R640 10SFF', '1U', { price: 229 }], ['HPE DL360 Gen10 8SFF', '1U'], ['HPE DL360 Gen10 4LFF', '1U'], ['Dell R730 8LFF', '2U'], ['HPE DL380 Gen10 8SFF', '2U']] }],
+  [{ title: 'Popular', tag: 'Bestsellers', items: [['Dell R740xd 24SFF', '2U'], ['HPE DL360 Gen10 Plus 4LFF', '1U'], ['HPE DL360 Gen10 Plus 8SFF', '1U'], ['HPE DL360 Gen10 Premium 10 NVMe', '1U']] }],
+  [{ title: 'High Performance', tag: 'AMD EPYC · NVMe', items: [['Dell R750 16SFF + 8 NVMe', '2U'], ['Dell R6525 10SFF', '1U'], ['HPE DL385 Gen10 Plus 24SFF', '2U']] }]
+];
+var POP_SOON = [{ title: 'Coming Soon', tag: 'Soon', items: [['HPE DL385 Gen10 Plus v2 8SFF', '2U', { className: 'is-soon' }], ['Dell R6515 8SFF', '1U', { className: 'is-soon' }]] }];
 var TAB_MODES = [['starwm', 'Звезда + BEST SELLERS'], ['starmp', 'Звезда + MOST POPULAR'], ['tp', 'TOP PICKS'], ['startp', 'Звезда + TOP PICKS'], ['bs', 'Bestsellers'], ['starbs', 'Звезда + Bestsellers']];
 var MP_OPTS = [[1, '1 · Карточки'], [2, '2 · Карточки + ссылки'], [3, '3 · Ссылки'], [4, '4 · Карточки без фото']];
 /* layout 3: text links of all vendors mixed, grouped by form factor (the first Most popular variant) */
@@ -607,6 +617,8 @@ function App(){
   var o = useState(null), open = o[0], setOpenRaw = o[1];
   var icS = useState(function(){ try { var m = localStorage.getItem('nsl-hdr3-mode'); return TAB_MODES.some(function(x){ return x[0] === m; }) ? m : 'starwm'; } catch (e) { return 'starwm'; } }), boIcon = icS[0], setIcRaw = icS[1];
   function setIc(v){ try { localStorage.setItem('nsl-hdr3-mode', v); } catch (e) {} setIcRaw(v); }
+  var soonS = useState(function(){ try { return localStorage.getItem('nsl-hdr3-soon') === '1'; } catch (e) { return false; } }), soon = soonS[0], setSoonRaw = soonS[1];
+  function setSoon(v){ try { localStorage.setItem('nsl-hdr3-soon', v ? '1' : '0'); } catch (e) {} setSoonRaw(v); }
   var hostS = useState(null), host = hostS[0], setHost = hostS[1];
   useEffect(function(){
     var mo = new MutationObserver(function(){ var x = mpScan(); setHost(function(cur){ return cur === x ? cur : x; }); });
@@ -616,7 +628,8 @@ function App(){
   /* Popular tab: only the rackmount category (no Rackmount / NVMe / Storage chips), without the Tower + Storage column;
      its place holds the Dell 17th Gen banner (placeholder until Lisa's artwork) */
   var popCat = MP_LINKS.categories[0];
-  var catalog = [Object.assign({}, MP_LINKS, { title: boIcon === 'starwm' ? 'Best Sellers' : boIcon === 'starmp' ? 'Most Popular' : 'Popular Servers', categories: [Object.assign({}, popCat, { columns: popCat.columns.slice(0, 3) })] })].concat(BASE_CATALOG);
+  var popCols = [POP_COLS[0], POP_COLS[1], soon ? POP_COLS[2].concat(POP_SOON) : POP_COLS[2]];
+  var catalog = [Object.assign({}, MP_LINKS, { title: boIcon === 'starwm' ? 'Best Sellers' : boIcon === 'starmp' ? 'Most Popular' : 'Popular Servers', categories: [Object.assign({}, popCat, { columns: popCols })] })].concat(BASE_CATALOG);
   var openRef = useRef(null), busy = useRef(false);
   S.concept = cfg.concept; S.theme = cfg.theme; S.slow = cfg.slow; S.rm = cfg.rm;
   document.documentElement.style.setProperty('--slow', cfg.slow);
@@ -671,6 +684,9 @@ function App(){
     host ? ReactDOM.createPortal(h('div', { className: 'mp-banner' },
       h('a', { href: '#', className: 'mp-banner__img', 'aria-label': 'The new Dell generation: PowerEdge 17th Gen', onClick: function(e){ e.preventDefault(); } }, h('img', { src: 'img/banner-17g.webp', alt: '' })),
       h('ul', { className: 'mp-banner__links' }, [['DELL PowerEdge R670', '1U'], ['DELL PowerEdge R770', '2U']].map(function(x){ return h('li', { key: x[0] }, h(N.NavModelLink, { name: x[0], tag: x[1] })); }))), host) : null,
+    h('div', { className: 'thm thm--soon', role: 'group', 'aria-label': 'Coming Soon block', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, [[false, 'Без Coming Soon'], [true, 'С Coming Soon']].map(function(o){
+      return h('button', { key: String(o[0]), className: soon === o[0] ? 'on' : '', 'aria-pressed': soon === o[0], onClick: function(){ setSoon(o[0]); } }, o[1]);
+    })),
     h('div', { className: 'thm thm--ic', role: 'group', 'aria-label': 'Popular tab style', onMouseDown: function(e){ e.stopPropagation(); }, onPointerDown: function(e){ e.stopPropagation(); }, onClick: function(e){ e.stopPropagation(); } }, TAB_MODES.map(function(o){
       return h('button', { key: o[0], className: boIcon === o[0] ? 'on' : '', 'aria-pressed': boIcon === o[0], onClick: function(){ setIc(o[0]); } }, o[1]);
     })),
