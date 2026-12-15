@@ -663,6 +663,7 @@ function StarRating(p) {
   return h('span', { className: 'nsl-stars', role: 'img', 'aria-label': v + ' out of ' + max + ' stars' }, Array.from({ length: max }, function (_, i) { return h('span', { key: i, className: cx('nsl-star', i < Math.round(v) && 'is-on'), dangerouslySetInnerHTML: { __html: '<svg width="' + (p.size || 16) + '" height="' + (p.size || 16) + '" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" fill="currentColor"/></svg>' } }); }));
 }
 function Price(p) {
+  if (p.variant === 'line') return h(LinePrice, p);
   var txt = typeof p.value === 'string' && p.value.charAt(0) !== '$';
   return h('div', { className: cx('nsl-price', 'nsl-price--' + (p.size || 'lg'), txt && 'nsl-price--text', p.className) },
     p.prefix && h('span', { className: 'nsl-price__prefix' }, p.prefix),
@@ -670,11 +671,52 @@ function Price(p) {
     p.oldValue && h('s', { className: 'nsl-price__old' }, money(p.oldValue)),
     p.unit && h('span', { className: 'nsl-price__unit' }, p.unit));
 }
+/* Price variant="line" (2026-12-10, stage 2): the commercial block of a configurator / cart line.
+   Shows data, computes nothing but qty × value; quantity is controlled elsewhere (NumberStepper).
+   - no qty: one price; an old price sits ABOVE it (struck, muted, smaller). `prefix` ("From"), `unit` ("/mo"),
+     a string value ("Ask manager") is shown as text. `emphasis` makes the price semibold (a selected line).
+   - qty: layout "inline"  × $unit = $total   (the stepper in front is the first factor)
+          layout "stacked" [old] / qty × $unit / $total   (phones, when the inline form does not fit)
+   - reserve { unit, total, old, qty }: strings for the widest value the column can hold. They are laid under the
+     real values as invisible ghosts, so the block keeps one width while the quantity changes and rows that share a
+     reserve line up. Without it the block sizes to its own content.
+   - flash: the total changes color for 400 ms when it changes (no motion; off under prefers-reduced-motion). */
+function LinePrice(p) {
+  var r = p.reserve || {}, calc = p.qty !== undefined && p.qty !== null;
+  var hasOld = p.oldValue !== undefined && p.oldValue !== null && p.oldValue !== p.value;
+  var total = calc ? p.value * p.qty : null;
+  var prev = useRef(total), fl = useState(0);
+  useEffect(function () { if (calc && prev.current !== null && prev.current !== total && p.flash !== false) fl[1](function (n) { return n + 1; }); prev.current = total; }, [total]);
+  function cell(cls, ghost, el) { return h('span', { className: cx('nsl-price__cell', cls) }, ghost && h('span', { className: 'nsl-price__ghost', 'aria-hidden': true }, ghost), el); }
+  var oldEl = hasOld && h('s', { className: 'nsl-price__old' }, h('span', { className: 'nsl-sr' }, 'was '), money(p.oldValue));
+  if (!calc) {
+    var isText = typeof p.value === 'string';
+    return h('span', { className: cx('nsl-price', 'nsl-price--line', 'is-single', p.emphasis && 'is-strong', hasOld && 'has-old', p.className) },
+      oldEl,
+      h('span', { className: 'nsl-price__now' },
+        p.prefix && h('span', { className: 'nsl-price__prefix' }, p.prefix),
+        h('span', { className: cx('nsl-price__value', isText && 'is-text') }, money(p.value)),
+        p.unit && h('span', { className: 'nsl-price__unit' }, p.unit)));
+  }
+  var totalEl = h('b', { key: fl[0], className: cx('nsl-price__total', fl[0] > 0 && 'is-flash') }, money(total));
+  var label = p.qty + ' × ' + money(p.value) + ' = ' + money(total) + (hasOld ? ' (was ' + money(p.oldValue) + ' each)' : '');
+  if (p.layout === 'stacked') {
+    return h('span', { className: cx('nsl-price', 'nsl-price--line', 'is-calc', 'is-stacked', hasOld && 'has-old', p.className), role: 'group', 'aria-label': label },
+      hasOld && cell('nsl-price__oldcell', r.old, h('s', { className: 'nsl-price__old', 'aria-hidden': true }, money(p.oldValue))),
+      cell('nsl-price__formulacell', r.unit && (r.qty || '99') + ' × ' + r.unit, h('span', { className: 'nsl-price__formula', 'aria-hidden': true }, p.qty, h('span', { className: 'nsl-price__op' }, ' × '), money(p.value))),
+      cell('nsl-price__totalcell', r.total, h('span', { 'aria-hidden': true }, totalEl)));
+  }
+  return h('span', { className: cx('nsl-price', 'nsl-price--line', 'is-calc', 'is-inline', hasOld && 'has-old', p.className), role: 'group', 'aria-label': label },
+    h('span', { className: 'nsl-price__op', 'aria-hidden': true }, '×'),
+    cell('nsl-price__eachcell', r.unit, h('span', { className: 'nsl-price__each', 'aria-hidden': true }, hasOld && h('s', { className: 'nsl-price__old' }, money(p.oldValue)), money(p.value))),
+    h('span', { className: 'nsl-price__op', 'aria-hidden': true }, '='),
+    cell('nsl-price__totalcell', r.total, h('span', { 'aria-hidden': true }, totalEl)));
+}
 var NOTE_ICON = { 'default': 'bell', success: 'check-circle', warning: 'alert-triangle', error: 'alert-circle', info: 'info' };
 function Notification(p) {
   var t = p.type || 'default'; var s = useState(true);
   if (!s[0]) return null;
-  return h('div', { className: cx('nsl-note', 'nsl-note--' + t, p.className), role: t === 'error' || t === 'warning' ? 'alert' : 'status' },
+  return h('div', { className: cx('nsl-note', 'nsl-note--' + t, p.compact && 'nsl-note--compact', p.className), role: p.role || (t === 'error' || t === 'warning' ? 'alert' : 'status') },
     h(Icon, { name: p.icon || NOTE_ICON[t], size: 20 }),
     h('div', { className: 'nsl-note__body' }, p.title && h('strong', null, p.title), h('div', null, p.children)),
     p.dismissible && h(CloseButton, { label: 'Dismiss', onClick: function () { s[1](false); if (p.onDismiss) p.onDismiss(); } }));
@@ -795,10 +837,26 @@ function Lightbox(p) {
     return function () { document.body.style.overflow = ov; if (prev && prev.focus) prev.focus(); };
   }, []);
   var it = items[i] || {};
-  var el = h('div', { className: 'nsl-lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.title || 'Images', onClick: function (e) { if (e.target === e.currentTarget || e.target.classList.contains('nsl-lightbox__stage')) p.onClose(); } },
+  /* swipe on the stage (touch and pen; mouse drag too): the photo follows the finger, past 50px (or a quick flick) it changes,
+     otherwise it springs back. A swipe never counts as the click that closes the lightbox (Lisa 12-11). */
+  var sw = useRef(null), moved = useRef(false), dxS = useState(0), dx = dxS[0];
+  function pDown(e) { if (n < 2 || e.button > 0 || e.target.closest('button')) return; sw.current = { x: e.clientX, y: e.clientY, t: Date.now(), id: e.pointerId, dir: null }; moved.current = false; }
+  function pMove(e) {
+    var s0 = sw.current; if (!s0 || e.pointerId !== s0.id) return;
+    var ddx = e.clientX - s0.x, ddy = e.clientY - s0.y;
+    if (!s0.dir && (Math.abs(ddx) > 8 || Math.abs(ddy) > 8)) { s0.dir = Math.abs(ddx) > Math.abs(ddy) ? 'x' : 'y'; if (s0.dir === 'x') { try { e.currentTarget.setPointerCapture(e.pointerId); } catch (err) {} } }
+    if (s0.dir === 'x') { moved.current = true; dxS[1](ddx); }
+  }
+  function pUp(e) {
+    var s0 = sw.current; sw.current = null; if (!s0 || s0.dir !== 'x') { dxS[1](0); return; }
+    var ddx = e.clientX - s0.x, fast = Math.abs(ddx) > 20 && Date.now() - s0.t < 250;
+    dxS[1](0);
+    if (Math.abs(ddx) > 50 || fast) p.onChange(ddx < 0 ? (i + 1) % n : (i - 1 + n) % n);
+  }
+  var el = h('div', { className: 'nsl-lightbox', role: 'dialog', 'aria-modal': 'true', 'aria-label': p.title || 'Images', onClick: function (e) { if (moved.current) { moved.current = false; return; } if (e.target === e.currentTarget || e.target.classList.contains('nsl-lightbox__stage')) p.onClose(); } },
     h('div', { className: 'nsl-lightbox__bar' }, h('div', { className: 'nsl-lightbox__brand' }, p.logo !== false && h(Logo, { height: 32, className: 'nsl-lightbox__logo' }), h('span', { className: 'nsl-lightbox__meta' }, p.title && h('span', { className: 'nsl-lightbox__title' }, p.title + ' · '), (i + 1) + ' / ' + n)),
       h('button', { type: 'button', className: 'nsl-lightbox__btn', ref: closeRef, 'aria-label': 'Close', onClick: p.onClose }, h(Icon, { name: 'x', size: 20 }))),
-    h('div', { className: 'nsl-lightbox__stage' }, it.src && h('img', { key: i, src: it.src, alt: it.alt || '' }),
+    h('div', { className: cx('nsl-lightbox__stage', dx && 'is-dragging'), onPointerDown: pDown, onPointerMove: pMove, onPointerUp: pUp, onPointerCancel: pUp }, it.src && h('img', { key: i, src: it.src, alt: it.alt || '', draggable: false, style: dx ? { transform: 'translateX(' + dx + 'px)' } : undefined }),
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--prev', 'aria-label': 'Previous image', onClick: function () { p.onChange((i - 1 + n) % n); } }, h(Icon, { name: 'chevron-left', size: 20 })),
       n > 1 && h('span', { className: 'nsl-lightbox__count', 'aria-hidden': 'true' }, (i + 1) + ' / ' + n), /* phones: counter between the bottom arrows (Lisa 12-10) */
       n > 1 && h('button', { type: 'button', className: 'nsl-lightbox__btn nsl-lightbox__nav nsl-lightbox__nav--next', 'aria-label': 'Next image', onClick: function () { p.onChange((i + 1) % n); } }, h(Icon, { name: 'chevron-right', size: 20 }))),
@@ -930,32 +988,113 @@ function ConfiguratorRow(p) {
     if (dis || e.defaultPrevented || e.target.closest('label, input, button, a, select, textarea, [tabindex], [role="dialog"], .nsl-crow__qty, .nsl-tip, .nsl-pop')) return;
     c[1](p.selector === 'radio' ? true : !on);
   }
-  var hasQty = on && !dis && p.stepper !== false;
+  var qtyRow = p.stepper !== false, hasQty = on && !dis && qtyRow;
   var lvl = p.error ? 'error' : p.warning ? 'warning' : p.incompatible ? 'incompatible' : null;
   var lvlText = lvl && (typeof p[lvl] === 'string' ? p[lvl] : (lvl === 'error' ? (p.errorText || 'Not compatible with the current configuration.') : lvl === 'warning' ? 'Check this option.' : 'Not compatible with the current configuration.'));
-  var statusEl = lvl && h(Tooltip, { content: lvlText, placement: 'top', tone: 'dark' }, h('span', { className: 'nsl-crow__warn nsl-crow__warn--' + lvl, tabIndex: 0, role: 'img', 'aria-label': (lvl === 'warning' ? 'Warning: ' : lvl === 'error' ? 'Error: ' : 'Incompatible: ') + lvlText }, h(Icon, { name: lvl === 'incompatible' ? 'info' : 'alert-triangle', size: 16 })));
-  /* name + inline tail (info icon, legacy tag pill); the last word and the tail never break apart */
-  var tail = [p.info && h(Tooltip, { key: 'i', content: p.info, className: 'nsl-crow__info' }), p.tag && h('span', { key: 't', className: 'nsl-crow__tag' }, p.tag)].filter(Boolean);
+  var statusEl = lvl && h(Tooltip, { content: lvlText, placement: 'top', align: p.mobile ? 'end' : 'center' /* phones: the icon sits near the right edge, so the bubble opens to the left */, tone: p.statusTone || 'light' }, /* light bubble over the status icon (Lisa 12-10) */ h('span', { className: 'nsl-crow__warn nsl-crow__warn--' + lvl, tabIndex: 0, role: 'img', 'aria-label': (lvl === 'warning' ? 'Warning: ' : lvl === 'error' ? 'Error: ' : 'Incompatible: ') + lvlText }, h(Icon, { name: lvl === 'incompatible' ? 'info' : 'alert-triangle', size: 16 })));
+
+  /* badges belong to the text block. inline (SALE, NEW): after the name, in the text flow, wrap as a whole;
+     block (FAST DEPLOYMENT, RECOMMENDED FOR …): a line under the name. `tag` (legacy string) = one inline badge. */
+  var badges = (p.badges || []).slice(); if (p.tag) badges.push({ label: p.tag });
+  var inl = badges.filter(function (b) { return b.placement !== 'block'; }), blk = badges.filter(function (b) { return b.placement === 'block'; });
   var label = p.label;
-  if (tail.length) {
-    if (typeof label === 'string' && label.indexOf(' ') > 0) { var k = label.lastIndexOf(' '); label = [label.slice(0, k + 1), h('span', { key: 'nw', className: 'nsl-crow__nowrap' }, label.slice(k + 1), tail)]; }
-    else label = [h(Fragment, { key: 'l' }, label), h('span', { key: 'nw', className: 'nsl-crow__nowrap' }, tail)];
+  if (p.info) { /* the info icon stays glued to the last word */
+    var tip = h(Tooltip, { key: 'i', content: p.info, className: 'nsl-crow__info' });
+    if (typeof label === 'string' && label.indexOf(' ') > 0) { var k = label.lastIndexOf(' '); label = [label.slice(0, k + 1), h('span', { key: 'nw', className: 'nsl-crow__nowrap' }, label.slice(k + 1), tip)]; }
+    else label = [h(Fragment, { key: 'l' }, label), h('span', { key: 'nw', className: 'nsl-crow__nowrap' }, tip)];
   }
+  var text = h('span', { className: 'nsl-crow__text' },
+    h('span', { className: 'nsl-crow__name' }, inl.length ? h('span', { className: 'nsl-crow__label' }, label) : label, /* the gap before inline badges sits on the text's end, so a badge that wraps starts flush left (Lisa 12-11) */
+      inl.map(function (b, i) { return h(Tag, { key: 'b' + i, size: 'sm', variant: b.variant || 'filled', color: b.color || 'primary', icon: b.icon, className: 'nsl-crow__badge' }, b.label); })),
+    blk.length > 0 && h('span', { className: 'nsl-crow__blocks' }, blk.map(function (b, i) { return h(Tag, { key: i, size: 'sm', variant: b.variant || 'text', color: b.color || 'secondary', icon: b.icon, className: 'nsl-crow__block' }, b.label); })),
+    p.description && h('span', { className: 'nsl-crow__desc' }, p.description),
+    p.meta && h('span', { className: 'nsl-crow__meta' }, p.meta));
+
+  /* price: Price variant="line". With a quantity: [stepper] × $unit = $total on one axis; the reserve (widest
+     unit / total for the group) keeps the stepper and the signs in place from row to row and from 1 to max. */
   var itemLabel = p.itemLabel || (typeof p.label === 'string' ? p.label : undefined);
+  var reserve = p.reserve || { unit: money(Math.max(p.price || 0, p.oldPrice || 0)), total: typeof p.price === 'number' ? money(p.price * (p.max || 99)) : null, old: money(p.oldPrice), qty: String(p.max || 99) };
+  var hasOld = p.oldPrice !== undefined && p.oldPrice !== null && p.oldPrice !== p.price;
+  /* phones: inline when it fits the second line, stacked when not, and under the stepper as a last resort.
+     Measured on invisible probes built from the reserve, so the choice does not flip as the quantity changes. */
+  var sideRef = useRef(null), lay = useState(hasOld ? 'stacked' : 'inline');
+  var mobileQty = p.mobile && hasQty;
+  React.useLayoutEffect(function () {
+    if (!mobileQty) return;
+    var side = sideRef.current; if (!side) return;
+    function pick() {
+      var st = side.querySelector('.nsl-crow__qty'), pi = side.querySelector('.nsl-crow__probe--inline'), ps = side.querySelector('.nsl-crow__probe--stacked');
+      if (!st || !ps) return;
+      var cs = getComputedStyle(side), full = side.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+      var gap = parseFloat(cs.columnGap) || 12, room = full;
+      /* everything on the line except the price: the stepper, a status icon */
+      Array.prototype.forEach.call(side.children, function (el) { if (el.classList.contains('nsl-price--line') || el.classList.contains('nsl-crow__probes')) return; room -= el.getBoundingClientRect().width + gap; });
+      room -= 4; /* breathing room so the choice does not sit on the edge */
+      var wi = pi ? pi.getBoundingClientRect().width : Infinity, ws = ps.getBoundingClientRect().width;
+      var next = (!hasOld && wi <= room) ? 'inline' : ws <= room ? 'stacked' : 'wrap';
+      lay[1](function (cur) { return cur === next ? cur : next; });
+    }
+    pick();
+    var ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(pick) : null; if (ro) ro.observe(side);
+    return function () { if (ro) ro.disconnect(); };
+  }, [mobileQty, hasOld, reserve.unit, reserve.total, reserve.old]);
+  var mode = p.mobile ? lay[0] : 'inline';
+
   var stepper = hasQty && h('span', { className: 'nsl-crow__qty' }, h(NumberStepper, { size: p.stepperSize || (p.mobile ? 'lg' : 'auto'), value: qty[0], min: p.min !== undefined ? p.min : 1, max: p.max, maxHint: p.maxHint, minHint: p.minHint, itemLabel: itemLabel, onChange: qty[1] }));
-  var sub = (p.description || p.meta) && h('div', { className: 'nsl-crow__sub' }, p.description && h('div', { className: 'nsl-crow__desc' }, p.description), p.meta && h('div', { className: 'nsl-crow__meta' }, p.meta));
-  return h('div', { className: cx('nsl-crow', p.mobile && 'nsl-crow--mobile', hasQty && 'has-qty', on && 'is-selected', lvl && 'is-' + lvl, dis && 'is-disabled', sub && 'has-sub', p.className), onClick: rowClick, 'aria-disabled': dis || undefined },
+  var priceEl = hasQty
+    ? h(Price, { variant: 'line', value: p.price, oldValue: p.oldPrice, qty: qty[0], layout: mode === 'inline' ? 'inline' : 'stacked', reserve: reserve, flash: p.flash })
+    : h(Price, { variant: 'line', value: p.priceText || p.price, oldValue: p.priceText ? undefined : p.oldPrice, prefix: p.pricePrefix, unit: !qtyRow && p.unit && String(p.unit).trim() ? p.unit : null, emphasis: !qtyRow && !dis }); /* a line without quantity shows its amount (semibold); a quantity line shows the unit price (regular) until selected */
+  var probes = mobileQty && h('span', { className: 'nsl-crow__probes', 'aria-hidden': true },
+    !hasOld && h('span', { className: 'nsl-crow__probe nsl-crow__probe--inline' }, h(Price, { variant: 'line', value: p.price, qty: 1, layout: 'inline', reserve: reserve, flash: false })),
+    h('span', { className: 'nsl-crow__probe nsl-crow__probe--stacked' }, h(Price, { variant: 'line', value: p.price, oldValue: p.oldPrice, qty: 1, layout: 'stacked', reserve: reserve, flash: false })));
+
+  var hasPanel = !!(p.panel && on && !dis);
+  var row = h('div', { className: cx('nsl-crow', p.mobile && 'nsl-crow--mobile', hasQty && 'has-qty', hasOld && 'has-old', on && 'is-selected', hasPanel && 'has-panel', lvl && 'is-' + lvl, dis && 'is-disabled', p.className), onClick: rowClick, 'aria-disabled': dis || undefined },
     h('div', { className: 'nsl-crow__main' },
-      h(C, { size: 'sm', checked: on, name: p.name, value: p.value, disabled: dis, onChange: function (v) { c[1](p.selector === 'radio' ? true : v); }, label: label, error: p.error }),
-      sub),
-    h('div', { className: 'nsl-crow__side' },
+      h(C, { size: 'sm', checked: on, name: p.name, value: p.value, disabled: dis, onChange: function (v) { c[1](p.selector === 'radio' ? true : v); }, label: text, error: p.error })),
+    h('div', { ref: sideRef, className: cx('nsl-crow__side', mobileQty && 'is-' + mode) },
       !p.mobile && statusEl,
       stepper,
       p.mobile && statusEl,
-      h('span', { className: 'nsl-crow__amount' },
-        p.oldPrice !== undefined && p.oldPrice !== null && h('s', { className: 'nsl-crow__old' }, money(p.oldPrice)),
-        h('b', { className: 'nsl-crow__price' }, money(p.price)), h('span', { className: 'nsl-crow__unit' }, p.unit !== undefined ? p.unit : '/ ea.'))));
+      priceEl,
+      probes));
+  /* panel: a linked block under the selected row (e.g. a licence calculation). It is a sibling of the row, never inside the
+     control's label, so links, disclosures and other controls in it stay their own tab stops. Shown only while selected. */
+  if (!hasPanel) return row;
+  return h(Fragment, null, row, h(ConfiguratorPanel, Object.assign({ mobile: p.mobile, label: typeof p.label === 'string' ? p.label : p.itemLabel }, p.panelProps || {}), p.panel));
 }
+/* ConfiguratorPanel: the calculation / details block joined to a selected ConfiguratorRow. Quiet surface, light dividers,
+   compact padding, content aligned with the row's name. `title` = mono caps eyebrow ("Your configuration").
+   `live` = a short sentence announced politely to screen readers when it changes (e.g. after an automatic recalculation). */
+function ConfiguratorPanel(p) {
+  var id = useId(p.id);
+  return h('div', { className: cx('nsl-cpanel', p.mobile && 'nsl-cpanel--mobile', p.tone && 'nsl-cpanel--' + p.tone, p.className), role: 'group', 'aria-labelledby': p.title ? id : undefined, 'aria-label': p.title ? undefined : (p.label ? p.label + ': details' : undefined) },
+    h('div', { className: 'nsl-cpanel__card' }, /* an island on a lighter surface inside the tinted panel (Lisa 12-11) */
+      p.title && h('div', { className: 'nsl-cpanel__title', id: id }, p.title),
+      p.children),
+    p.live !== undefined && h('div', { className: 'nsl-sr', 'aria-live': 'polite', 'aria-atomic': 'true' }, p.live));
+}
+/* CostBreakdown: how an automatic amount is made up. Lines = item | qty × unit | amount; a total line; an optional note.
+   No steppers: quantities here are calculated, not chosen. Below 480px of its own width each line stacks (label, then qty × unit
+   left and amount right), so there is never a sideways scroll. */
+function CostBreakdown(p) {
+  var lines = p.lines || [];
+  return h('div', { className: cx('nsl-cost', p.className) },
+    h('table', { className: 'nsl-cost__table' },
+      p.caption && h('caption', { className: 'nsl-sr' }, p.caption),
+      h('thead', { className: 'nsl-sr' }, h('tr', null, h('th', { scope: 'col' }, p.itemHeader || 'Item'), h('th', { scope: 'col' }, p.qtyHeader || 'Quantity × price'), h('th', { scope: 'col' }, p.amountHeader || 'Amount'))),
+      h('tbody', null, lines.map(function (l, i) {
+        return h('tr', { key: l.key || i, className: 'nsl-cost__line' },
+          h('th', { scope: 'row', className: 'nsl-cost__item' }, l.label),
+          h('td', { className: 'nsl-cost__qty' }, l.qty != null ? h(Fragment, null, h('span', null, l.qty), h('span', { className: 'nsl-cost__sign' }, ' × '), h('span', null, fmtMoney(l.unit))) : l.detail),
+          h('td', { className: 'nsl-cost__amt' }, fmtMoney(l.amount)));
+      })),
+      p.total && h('tfoot', null, h('tr', { className: 'nsl-cost__total' },
+        h('th', { scope: 'row', colSpan: 2 }, p.total.label),
+        h('td', { className: 'nsl-cost__amt' }, p.total.text || fmtMoney(p.total.amount))))),
+    p.note && h('p', { className: cx('nsl-cost__note', p.noteTone && 'nsl-cost__note--' + p.noteTone) }, p.noteIcon !== false && h(Icon, { name: p.noteIcon || 'check', size: 16 }), h('span', null, p.note)));
+}
+function fmtMoney(v) { return typeof v === 'number' ? '$' + v.toLocaleString('en-US', { maximumFractionDigits: v % 1 ? 2 : 0, minimumFractionDigits: v % 1 ? 2 : 0 }) : v; }
 function CartLineItem(p) {
   return h('div', { className: 'nsl-cline' }, h('div', { className: 'nsl-cline__text' }, h('div', { className: 'nsl-cline__title' }, p.title), p.meta && h('div', { className: 'nsl-cline__meta' }, p.meta)),
     h('span', { className: 'nsl-cline__price' }, money(p.price)),
@@ -1158,7 +1297,7 @@ function StepProgress(p) {
 function Disclosure(p) {
   var c = useCtl(p.open, !!p.defaultOpen, p.onToggle);
   var id = useId(p.id);
-  return h('div', { className: cx('nsl-disc', c[0] && 'is-open', p.className) },
+  return h('div', { className: cx('nsl-disc', p.variant === 'inline' && 'nsl-disc--inline', c[0] && 'is-open', p.className) },
     h('button', { type: 'button', className: 'nsl-disc__head', 'aria-expanded': !!c[0], 'aria-controls': id, onClick: function () { c[1](!c[0]); } },
       p.icon && h(Icon, { name: p.icon, size: 20 }),
       h('span', { className: 'nsl-disc__text' }, h('span', { className: 'nsl-disc__title' }, p.title), p.description && h('span', { className: 'nsl-disc__desc' }, p.description)),
@@ -1474,5 +1613,5 @@ function PageNav(p) {
         p.backToTop && h('button', { type: 'button', className: 'nsl-pagenav__top', 'aria-label': 'Back to top', onClick: function () { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); } }, h(Icon, { name: 'arrow-up', size: 16 })))));
 }
 
-window.NSL = Object.assign(window.NSL || {}, {Icon: Icon, Logo: Logo, Button: Button, ButtonGroup: ButtonGroup, CatalogButton: CatalogButton, Link: Link, CloseButton: CloseButton, Input: Input, SearchField: SearchField, PredictiveSearch: PredictiveSearch, Select: Select, Checkbox: Checkbox, Radio: Radio, Toggle: Toggle, CheckboxGroup: CheckboxGroup, RadioGroup: RadioGroup, NumberStepper: NumberStepper, Slider: Slider, PriceRange: PriceRange, Tabs: Tabs, Pagination: Pagination, Breadcrumbs: Breadcrumbs, TopNavItem: TopNavItem, TopNav: TopNav, CloudDropdown: CloudDropdown, StatusIndicator: StatusIndicator, Header: Header, SamRegistered: SamRegistered, SamApproved: SamApproved, CatalogMenu: CatalogMenu, NavHeading: NavHeading, NavModelLink: NavModelLink, MiniTag: MiniTag, MobileHeader: MobileHeader, MobileNav: MobileNav, HeaderCart: HeaderCart, HeaderAccount: HeaderAccount, Footer: Footer, Tag: Tag, ProductBadge: ProductBadge, CountBadge: CountBadge, Avatar: Avatar, StarRating: StarRating, Price: Price, Notification: Notification, Toast: Toast, SpecList: SpecList, Tooltip: Tooltip, Popover: Popover, Skeleton: Skeleton, EmptyState: EmptyState, Accordion: Accordion, Table: Table, ImageFrame: ImageFrame, Lightbox: Lightbox, ProductGallery: ProductGallery, ProductCard: ProductCard, ModelCard: ModelCard, ConfiguratorRow: ConfiguratorRow, CartLineItem: CartLineItem, CartDropdown: CartDropdown, ReviewCard: ReviewCard, ArticleCard: ArticleCard, Modal: Modal, FilterPanel: FilterPanel, SearchSummary: SearchSummary, SectionHeader: SectionHeader, SearchResult: SearchResult, FilterChip: FilterChip, Textarea: Textarea, FileAttach: FileAttach, ChipGroup: ChipGroup, StepProgress: StepProgress, Disclosure: Disclosure, ContextCard: ContextCard, DescriptionList: DescriptionList, Drawer: Drawer, EdgeTab: EdgeTab, BottomSheet: BottomSheet, LayoutGrid: LayoutGrid, CompareTable: CompareTable, CompareName: CompareName, ComparePrice: ComparePrice, FilterSelect: FilterSelect, FilterBar: FilterBar, DriveBays: DriveBays, DriveBaysLegend: DriveBaysLegend, PageNav: PageNav, icons: Object.keys(ICONS)});
+window.NSL = Object.assign(window.NSL || {}, {Icon: Icon, Logo: Logo, Button: Button, ButtonGroup: ButtonGroup, CatalogButton: CatalogButton, Link: Link, CloseButton: CloseButton, Input: Input, SearchField: SearchField, PredictiveSearch: PredictiveSearch, Select: Select, Checkbox: Checkbox, Radio: Radio, Toggle: Toggle, CheckboxGroup: CheckboxGroup, RadioGroup: RadioGroup, NumberStepper: NumberStepper, Slider: Slider, PriceRange: PriceRange, Tabs: Tabs, Pagination: Pagination, Breadcrumbs: Breadcrumbs, TopNavItem: TopNavItem, TopNav: TopNav, CloudDropdown: CloudDropdown, StatusIndicator: StatusIndicator, Header: Header, SamRegistered: SamRegistered, SamApproved: SamApproved, CatalogMenu: CatalogMenu, NavHeading: NavHeading, NavModelLink: NavModelLink, MiniTag: MiniTag, MobileHeader: MobileHeader, MobileNav: MobileNav, HeaderCart: HeaderCart, HeaderAccount: HeaderAccount, Footer: Footer, Tag: Tag, ProductBadge: ProductBadge, CountBadge: CountBadge, Avatar: Avatar, StarRating: StarRating, Price: Price, Notification: Notification, Toast: Toast, SpecList: SpecList, Tooltip: Tooltip, Popover: Popover, Skeleton: Skeleton, EmptyState: EmptyState, Accordion: Accordion, Table: Table, ImageFrame: ImageFrame, Lightbox: Lightbox, ProductGallery: ProductGallery, ProductCard: ProductCard, ModelCard: ModelCard, ConfiguratorRow: ConfiguratorRow, CartLineItem: CartLineItem, CartDropdown: CartDropdown, ReviewCard: ReviewCard, ArticleCard: ArticleCard, Modal: Modal, FilterPanel: FilterPanel, SearchSummary: SearchSummary, SectionHeader: SectionHeader, SearchResult: SearchResult, FilterChip: FilterChip, Textarea: Textarea, FileAttach: FileAttach, ChipGroup: ChipGroup, StepProgress: StepProgress, Disclosure: Disclosure, ContextCard: ContextCard, DescriptionList: DescriptionList, ConfiguratorPanel: ConfiguratorPanel, CostBreakdown: CostBreakdown, Drawer: Drawer, EdgeTab: EdgeTab, BottomSheet: BottomSheet, LayoutGrid: LayoutGrid, CompareTable: CompareTable, CompareName: CompareName, ComparePrice: ComparePrice, FilterSelect: FilterSelect, FilterBar: FilterBar, DriveBays: DriveBays, DriveBaysLegend: DriveBaysLegend, PageNav: PageNav, icons: Object.keys(ICONS)});
 })();

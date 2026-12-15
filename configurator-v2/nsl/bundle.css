@@ -1,7 +1,5 @@
-/* NSL DS bundle.css (DS artifact v 1796895580-60bc), @font-face removed (Google Fonts in index.html). Do not edit here: change the DS, then re-copy. */
+/* NSL DS bundle.css (DS v1.5.0 = artifact v 1797015186-01e2), @font-face removed (Google Fonts in index.html). Do not edit here: change the DS, then re-copy. */
 /* IBM Plex, from the font files uploaded to this system (fonts/). */
-
-
 /* NSL components. Every color, radius, spacing and shadow comes from tokens.css. */
 .nsl-on-dark { --on-surface-primary: var(--on-dark-primary); --on-surface-secondary: var(--on-dark-secondary); --on-surface-tertiary: var(--on-dark-tertiary); --nav-text-default: var(--on-dark-primary); --nav-text-active: var(--on-dark-primary); color: var(--on-surface-primary); }
 .nsl-gradient { background: linear-gradient(90deg, var(--gradient-blue) 0%, var(--gradient-sky) 25%, var(--gradient-violet) 75%, var(--gradient-magenta) 100%); }
@@ -483,6 +481,8 @@ span.nsl-tag--text:hover { background: transparent; color: var(--tc-text); }
 .nsl-note--warning { background: var(--tag-warning-subtle-bg); color: var(--tag-warning-text); }
 .nsl-note--error { background: var(--tag-error-subtle-bg); color: var(--tag-error-text); }
 .nsl-note--info { background: var(--note-info-bg); color: var(--tag-info-text); box-shadow: inset 0 0 0 1px var(--note-info-border); }
+.nsl-note--compact { gap: var(--space-8); padding: var(--space-8) var(--space-12); }
+.nsl-note--compact .nsl-note__body { gap: 0; }
 .nsl-toast { background: var(--bg-default); color: var(--text-primary); box-shadow: var(--shadow-lg); border: 1px solid var(--border-default); max-width: 420px; }
 .nsl-toast > .nsl-icon { margin-top: 0; }
 .nsl-toast--success > .nsl-icon { color: var(--status-success); } .nsl-toast--warning > .nsl-icon { color: var(--status-warning); } .nsl-toast--error > .nsl-icon { color: var(--status-error); } .nsl-toast--info > .nsl-icon { color: var(--secondary-500); } .nsl-toast--default > .nsl-icon { color: var(--icon-default); }
@@ -609,6 +609,28 @@ span.nsl-tag--text:hover { background: transparent; color: var(--tc-text); }
 .nsl-mcard__tags { display: flex; flex-wrap: wrap; gap: var(--space-4); }
 .nsl-mcard__buy { display: flex; flex-direction: column; gap: var(--space-12); }
 .nsl-price--stack { flex-direction: column; align-items: flex-start; }
+/* Price variant="line" (stage 2): configurator / cart line. Unit price regular, total semibold, old price struck and
+   muted (text-secondary, 12px) above the price it belongs to, × and = secondary. Tabular figures throughout. */
+.nsl-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.nsl-price--line { display: inline-flex; flex-wrap: nowrap; align-items: center; gap: var(--space-8); color: var(--text-primary); font: 400 14px/20px var(--font-sans); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.nsl-price--line .nsl-price__op { color: var(--text-secondary); font-weight: 400; }
+.nsl-price--line .nsl-price__old { color: var(--text-secondary); font: 400 12px/16px var(--font-sans); font-variant-numeric: tabular-nums; text-decoration: line-through; opacity: 1; }
+.nsl-price--line .nsl-price__cell { display: inline-grid; justify-items: end; align-items: center; }
+.nsl-price--line .nsl-price__cell > * { grid-area: 1 / 1; }
+.nsl-price--line .nsl-price__ghost { visibility: hidden; }
+.nsl-price--line .nsl-price__totalcell .nsl-price__ghost, .nsl-price--line .nsl-price__total { font-weight: 600; }
+.nsl-price--line .nsl-price__each { position: relative; }
+.nsl-price--line.is-inline .nsl-price__each .nsl-price__old { position: absolute; right: 0; bottom: 100%; } /* above the unit price, off the axis */
+.nsl-price--line.is-single, .nsl-price--line.is-stacked { flex-direction: column; align-items: flex-end; gap: 0; }
+.nsl-price--line.is-single .nsl-price__now { display: inline-flex; align-items: baseline; gap: var(--space-4); }
+.nsl-price--line .nsl-price__value { font: inherit; letter-spacing: 0; }
+.nsl-price--line.is-strong .nsl-price__value { font-weight: 600; }
+.nsl-price--line .nsl-price__prefix, .nsl-price--line .nsl-price__unit { color: var(--text-secondary); font-size: 12px; }
+.nsl-price--line .nsl-price__value.is-text { color: var(--text-secondary); }
+.nsl-price--line.is-stacked .nsl-price__cell { justify-items: end; }
+.nsl-price__total.is-flash { animation: nsl-price-flash 400ms ease-out; }
+@keyframes nsl-price-flash { from { color: var(--brand-default); } } /* ends on the element's own colour */
+@media (prefers-reduced-motion: reduce) { .nsl-price__total.is-flash { animation: none; } }
 .nsl-mcard--mobile { width: 100%; max-width: 360px; box-sizing: border-box; padding: var(--space-16); }
 .nsl-mcard--mobile .nsl-mcard__in { grid-template-columns: 1fr; }
 .nsl-mcard__toggle { display: inline-flex; align-items: center; gap: var(--space-8); padding: var(--space-8) 0; border: 0; background: transparent; font: 700 14px/20px var(--font-mono); color: var(--text-secondary); cursor: pointer; }
@@ -624,19 +646,62 @@ span.nsl-tag--text:hover { background: transparent; color: var(--tc-text); }
 .nsl-crow::after { content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 1px; background: var(--border-default); pointer-events: none; opacity: 0; }
 .nsl-crow:not(.is-selected):not(.is-warning):not(.is-error):has(+ .nsl-crow:not(.is-selected):not(.is-warning):not(.is-error))::after { opacity: 1; }
 .nsl-crow__main { flex: 1 1 auto; display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
-.nsl-crow .nsl-check { align-items: flex-start; max-width: 100%; }
+.nsl-crow .nsl-check { align-items: center; max-width: 100%; } /* stage 2: control centered on the whole text block (name, badges, lines under it) */
 .nsl-crow .nsl-check--sm { font-size: 14px; line-height: 20px; } /* option name: 14/20 on desktop */
-.nsl-crow .nsl-check--sm .nsl-check__box { margin-top: 2px; } /* on the first text line */
+.nsl-crow .nsl-check--sm .nsl-check__box { margin-top: 0; }
 .nsl-crow .nsl-check__label { min-width: 0; overflow-wrap: break-word; }
 .nsl-crow__nowrap { white-space: nowrap; }
 .nsl-crow__nowrap > .nsl-tip, .nsl-crow__nowrap > .nsl-pop { margin-left: var(--space-4); vertical-align: -3px; }
 .nsl-crow__nowrap > .nsl-crow__tag { margin-left: var(--space-8); vertical-align: 1px; }
+.nsl-crow__text { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.nsl-crow__name { min-width: 0; overflow-wrap: break-word; }
+/* inline badge (SALE, NEW): DS Tag in the text flow after the last word; wraps to the next line as a whole */
+/* ConfiguratorRow + panel: the selected row and its panel read as one framed block */
+.nsl-crow.is-selected.has-panel, .nsl-crow.is-selected.has-panel:hover { border-radius: var(--radius-sm) var(--radius-sm) 0 0; box-shadow: inset 1px 0 0 var(--border-brand), inset -1px 0 0 var(--border-brand), inset 0 1px 0 var(--border-brand); } /* frame continues into the panel; no bottom edge, no line between (Lisa 12-11) */
+.nsl-cpanel { position: relative; display: block; padding: var(--space-4) var(--space-12) var(--space-12) 36px; border-radius: 0 0 var(--radius-sm) var(--radius-sm); background: var(--cp-bg, var(--brand-subtle)); /* one surface with the selected row (Lisa 12-11) */ box-shadow: inset 1px 0 0 var(--cp-frame, var(--border-brand)), inset -1px 0 0 var(--cp-frame, var(--border-brand)), inset 0 -1px 0 var(--cp-frame, var(--border-brand)); color: var(--text-primary); font: 400 14px/20px var(--font-sans); box-sizing: border-box; cursor: auto; }
+.nsl-cpanel--mobile { padding: var(--space-4) var(--space-8) var(--space-8) 32px; } /* the card starts at the row's name (Lisa 12-11) */
+.nsl-cpanel__card { display: flex; flex-direction: column; gap: var(--space-12); padding: var(--space-16) var(--space-24); border-radius: var(--radius-md); background: var(--bg-default); }
+.nsl-cpanel--mobile .nsl-cpanel__card { padding: var(--space-12) var(--space-16); }
+.nsl-cpanel + .nsl-crow { margin-top: var(--space-4); }
+.nsl-cpanel__title { font: 600 12px/16px var(--font-mono); letter-spacing: .04em; text-transform: uppercase; color: var(--text-secondary); }
+/* CostBreakdown: item | qty × unit | amount, total, note. Stacks under 480px of its own width */
+.nsl-cost { container-type: inline-size; display: flex; flex-direction: column; gap: var(--space-8); font: 400 14px/20px var(--font-sans); color: var(--text-primary); }
+.nsl-cost__table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.nsl-cost__table th, .nsl-cost__table td { padding: var(--space-8) 0; border-top: 1px solid var(--border-default); text-align: left; font-weight: 400; vertical-align: baseline; }
+.nsl-cost__table tbody tr:first-child > * { border-top: 0; padding-top: 0; }
+.nsl-cost__qty { width: 1%; padding-left: var(--space-24) !important; white-space: nowrap; text-align: right !important; color: var(--text-secondary); }
+.nsl-cost__sign { color: var(--text-secondary); }
+.nsl-cost__amt { width: 1%; padding-left: var(--space-24) !important; white-space: nowrap; text-align: right !important; }
+.nsl-cost__total > * { padding-bottom: 0 !important; font: 600 16px/24px var(--font-sans) !important; }
+.nsl-cost__note { display: flex; align-items: flex-start; gap: var(--space-8); margin: 0; font: 400 14px/20px var(--font-sans); color: var(--text-secondary); }
+.nsl-cost__note > .nsl-icon { flex: none; margin-top: 2px; color: var(--icon-default); }
+.nsl-cost__note--success > .nsl-icon { color: var(--status-success); }
+.nsl-cost__note--warning > .nsl-icon { color: var(--status-warning); }
+@container (max-width: 479px) {
+  .nsl-cost__table, .nsl-cost__table tbody, .nsl-cost__table tfoot { display: block; }
+  .nsl-cost__line, .nsl-cost__total { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-16); border-top: 1px solid var(--border-default); padding: var(--space-8) 0; }
+  .nsl-cost__table tbody .nsl-cost__line:first-child { border-top: 0; padding-top: 0; }
+  .nsl-cost__line > *, .nsl-cost__total > * { display: block; width: auto !important; padding: 0 !important; border: 0 !important; }
+  .nsl-cost__item { grid-column: 1 / -1; }
+  .nsl-cost__line .nsl-cost__qty { text-align: left !important; }
+  .nsl-cost__total { padding-bottom: 0; }
+}
+.nsl-crow .nsl-tag.nsl-crow__badge { display: inline-flex; vertical-align: 1px; height: 16px; margin-inline-start: 0; padding: 0 6px; border-radius: var(--radius-full); font: 600 9px/12px var(--font-sans); letter-spacing: 0.02em; text-transform: uppercase; white-space: nowrap; }
+/* block badge (FAST DEPLOYMENT, RECOMMENDED FOR …): its own line under the name */
+.nsl-crow .nsl-tag--text.nsl-crow__badge { height: auto; margin-inline-start: 0; padding: 0; border-radius: 0; background: none; font: 400 12px/16px var(--font-sans); letter-spacing: 0; text-transform: none; display: inline; border: 0; vertical-align: baseline; } /* inline text badge (e.g. Fast deployment on one line with the name): plain inline so its text sits on the name's baseline */
+.nsl-crow__label { margin-inline-end: 6px; } /* gap before inline badges, on the text side: a wrapped badge starts flush with the name */
+.nsl-crow__label:has(+ .nsl-tag--text) { margin-inline-end: 12px; }
+.nsl-crow .nsl-tag.nsl-crow__badge:has(+ .nsl-crow__badge) { margin-inline-end: 6px; }
+.nsl-crow .nsl-tag--text.nsl-crow__badge > .nsl-icon { display: inline-block; margin-inline-end: 4px; vertical-align: -2px; }
+.nsl-crow__blocks { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-12); }
+.nsl-crow .nsl-tag.nsl-crow__block { font-size: 12px; line-height: 16px; }
 .nsl-crow__tag { display: inline-flex; align-items: center; height: 16px; padding: 0 6px; border-radius: var(--radius-full); background: var(--brand-default); color: var(--text-on-brand); font: 600 8px/10px var(--font-sans); text-transform: uppercase; }
 .nsl-crow__sub { display: flex; flex-direction: column; gap: var(--space-4); padding-left: 24px; } /* 16px control + 8px gap: under the name */
 .nsl-crow__desc { color: var(--text-secondary); font: 400 12px/16px var(--font-sans); }
 .nsl-crow__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-8); }
 .nsl-crow__side { display: flex; align-items: center; gap: var(--space-12); flex: none; white-space: nowrap; }
-.nsl-crow.has-sub:not(.has-qty) { align-items: flex-start; } /* a tag or spec line under the name: the price stays on the first line */
+/* stage 2: every main block on one vertical axis; a struck unit price above the inline formula gets its own room */
+.nsl-crow.has-old.has-qty:not(.nsl-crow--mobile) { padding-block: var(--space-12); }
 .nsl-crow__qty { display: inline-flex; align-items: center; cursor: default; }
 .nsl-crow__amount { display: inline-flex; align-items: baseline; gap: var(--space-4); }
 .nsl-crow__old { color: var(--text-secondary); font-size: 12px; }
@@ -654,26 +719,41 @@ span.nsl-tag--text:hover { background: transparent; color: var(--tc-text); }
 .nsl-crow.is-selected:hover { box-shadow: inset 0 0 0 1px var(--brand-hover); }
 .nsl-crow.is-warning { background: var(--tag-warning-subtle-bg); box-shadow: inset 0 0 0 1px var(--status-warning); border-radius: var(--radius-sm); }
 .nsl-crow.is-error { background: var(--tag-error-subtle-bg); box-shadow: inset 0 0 0 1px var(--status-error); border-radius: var(--radius-sm); }
+.nsl-crow.is-warning.has-panel { box-shadow: inset 1px 0 0 var(--status-warning), inset -1px 0 0 var(--status-warning), inset 0 1px 0 var(--status-warning); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.nsl-crow.is-error.has-panel { box-shadow: inset 1px 0 0 var(--status-error), inset -1px 0 0 var(--status-error), inset 0 1px 0 var(--status-error); border-radius: var(--radius-sm) var(--radius-sm) 0 0; }
+.nsl-crow.is-warning.has-panel + .nsl-cpanel { --cp-frame: var(--status-warning); --cp-bg: var(--tag-warning-subtle-bg); }
+.nsl-crow.is-error.has-panel + .nsl-cpanel { --cp-frame: var(--status-error); --cp-bg: var(--tag-error-subtle-bg); }
 .nsl-crow.is-error .nsl-check { color: var(--text-primary); }
 .nsl-crow.is-error .nsl-check__box.is-checked { background: var(--status-error); border-color: var(--status-error); }
 .nsl-crow.is-error .nsl-crow__tag { background: var(--status-error); color: var(--neutral-white); }
 .nsl-crow:has(.nsl-check input:focus-visible) { box-shadow: inset 0 0 0 2px var(--brand-focused); border-radius: var(--radius-sm); }
 .nsl-crow.is-error:has(.nsl-check input:focus-visible) { box-shadow: inset 0 0 0 2px var(--status-error); }
 .nsl-crow.is-disabled { cursor: not-allowed; background: none; }
-.nsl-crow.is-disabled .nsl-crow__price, .nsl-crow.is-disabled .nsl-crow__unit, .nsl-crow.is-disabled .nsl-crow__old { color: var(--text-disabled); }
+.nsl-crow.is-disabled .nsl-tag.nsl-crow__badge { background: var(--bg-muted); color: var(--text-disabled); }
+.nsl-crow.is-disabled .nsl-crow__price, .nsl-crow.is-disabled .nsl-crow__unit, .nsl-crow.is-disabled .nsl-crow__old, .nsl-crow.is-disabled .nsl-price--line, .nsl-crow.is-disabled .nsl-price--line .nsl-price__old { color: var(--text-disabled); }
 @media (hover: none) { .nsl-crow:not(.is-selected):not(.is-warning):not(.is-error):hover { background: none; } }
 @media (prefers-reduced-motion: reduce) { .nsl-crow { transition: none; } }
 /* Phone layout: control + name, price at the top right; when selected with a quantity the stepper (44px) and the
    price share a second line under the name. Inner padding 8px; the page decides the outer inset. */
 .nsl-crow--mobile { flex-wrap: wrap; align-items: flex-start; row-gap: var(--space-8); column-gap: var(--space-8); padding: var(--space-8); }
 .nsl-crow--mobile .nsl-check--sm { font-size: 12px; line-height: 16px; } /* 12/16 in the phone layout, as before */
+.nsl-crow--mobile .nsl-check { align-items: flex-start; } /* phones: the control stays on the first line of the name */
 .nsl-crow--mobile .nsl-check--sm .nsl-check__box { margin-top: 0; }
 .nsl-crow--mobile .nsl-crow__main { flex: 1 1 0; }
 .nsl-crow--mobile .nsl-crow__price { line-height: 16px; }
 .nsl-crow--mobile .nsl-crow__nowrap > .nsl-tip, .nsl-crow--mobile .nsl-crow__nowrap > .nsl-pop { vertical-align: -4px; }
 .nsl-crow--mobile.has-qty .nsl-crow__main { flex-basis: 100%; }
-.nsl-crow--mobile.has-qty .nsl-crow__side { flex: 1 0 100%; box-sizing: border-box; min-width: 0; padding-left: 24px; align-items: center; }
+.nsl-crow--mobile.has-qty .nsl-crow__side { position: relative; flex: 1 0 100%; box-sizing: border-box; min-width: 0; padding-left: 24px; align-items: center; justify-content: space-between; }
 .nsl-crow--mobile.has-qty .nsl-crow__amount { margin-left: auto; }
+.nsl-crow--mobile .nsl-price--line { font-size: 14px; line-height: 16px; }
+.nsl-crow--mobile .nsl-price--line .nsl-price__old { font-size: 11px; line-height: 14px; }
+.nsl-crow--mobile .nsl-price--line.is-stacked .nsl-price__formula { font-size: 12px; line-height: 16px; }
+.nsl-crow--mobile .nsl-price--line.is-stacked .nsl-price__total { font-size: 14px; line-height: 18px; }
+/* level 3: the price drops under the stepper, right-aligned, rather than squeeze or overflow */
+.nsl-crow--mobile .nsl-crow__side.is-wrap { flex-wrap: wrap; row-gap: var(--space-8); }
+.nsl-crow--mobile .nsl-crow__side.is-wrap > .nsl-price--line { margin-left: auto; }
+.nsl-crow__probes { position: absolute; left: 0; top: 0; width: 0; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.nsl-crow__probe { position: absolute; left: 0; top: 0; white-space: nowrap; }
 
 .nsl-cline { display: flex; align-items: flex-start; gap: var(--space-12); font: 400 16px/24px var(--font-sans); color: var(--text-primary); }
 .nsl-cline__text { flex: 1; min-width: 0; }
@@ -905,6 +985,13 @@ a.nsl-sres__media { display: block; color: inherit; text-decoration: none; }
 .nsl-disc__chev { flex: none; color: var(--icon-default); transition: transform .15s; }
 .nsl-disc.is-open .nsl-disc__chev { transform: rotate(180deg); }
 .nsl-disc__panel { padding: var(--space-16) var(--space-16); border-top: 1px solid var(--border-default); display: flex; flex-direction: column; gap: var(--space-24); }
+
+.nsl-disc--inline { border: 0; border-radius: 0; background: none; }
+.nsl-disc--inline .nsl-disc__head { display: inline-flex; width: auto; min-height: 0; gap: var(--space-4); padding: 2px 0; border-radius: var(--radius-xs, 2px); background: none; }
+.nsl-disc--inline .nsl-disc__title { font: 500 14px/20px var(--font-sans); letter-spacing: 0; }
+.nsl-disc--inline .nsl-disc__head:hover .nsl-disc__title { color: var(--brand-default); }
+.nsl-disc--inline .nsl-disc__chev { width: 16px; height: 16px; }
+.nsl-disc--inline .nsl-disc__panel { padding: var(--space-8) 0 0; border-top: 0; gap: var(--space-8); font: 400 14px/20px var(--font-sans); color: var(--text-secondary); }
 
 /* ContextCard: what is attached automatically (current build, order, quote) */
 .nsl-ctx { display: flex; align-items: flex-start; gap: var(--space-12); padding: var(--space-12) var(--space-16); border-radius: var(--radius-md); background: var(--bg-subtle); color: var(--icon-default); }
@@ -1477,6 +1564,7 @@ a.nsl-navhead:focus-visible { outline: none; box-shadow: var(--shadow-focus); bo
 .nsl-lightbox__count { display: none; }
 @media (max-width: 719px) { .nsl-lightbox__bar { padding: 8px 16px; } .nsl-lightbox__logo { height: 32px; } .nsl-lightbox__brand > .nsl-lightbox__meta { display: none; } .nsl-lightbox__count { display: block; position: absolute; left: 50%; bottom: -60px; transform: translateX(-50%); font: 500 12px/44px var(--font-mono); color: var(--text-secondary); white-space: nowrap; } .nsl-lightbox__nav--prev { left: 16px; } .nsl-lightbox__nav--next { right: 16px; } }
 .nsl-lightbox__stage { position: relative; display: grid; place-items: center; min-height: 0; min-width: 0; padding: 0 88px; }
+.nsl-lightbox__stage { touch-action: pan-y pinch-zoom; } .nsl-lightbox__stage img { transition: transform .2s ease; user-select: none; -webkit-user-drag: none; } .nsl-lightbox__stage.is-dragging img { transition: none; } /* swipe (Lisa 12-11) */
 .nsl-lightbox__stage img { max-width: 100%; max-height: 100%; object-fit: contain; animation: nsl-lb-img .32s var(--nsl-gallery-ease, ease-out); }
 @keyframes nsl-lb-img { from { opacity: 0; transform: scale(.97); } }
 .nsl-lightbox__btn { display: inline-grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 1px solid var(--border-default); border-radius: var(--radius-full); background: var(--bg-default); color: var(--text-primary); box-shadow: var(--shadow-sm); cursor: pointer; transition: color .12s, border-color .12s; }

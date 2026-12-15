@@ -1014,7 +1014,11 @@ function Sections(p) {
   var st = d.st;
   var cpuGroups = ['Silver', 'Gold', 'Platinum'];
   var df = s.driveFilter || [];
-  var driveItems = DRIVES.filter(function (x) { return !df.length || df.every(function (t) { return x.tags.indexOf(t) >= 0; }); });
+  /* quick filters: OR inside a facet (Caddy or HDD), AND between facets (HDD and SAS) — Lisa 12-10 */
+  var DF_FACETS = [['Caddy', 'HDD', 'SSD'], ['SAS', 'SATA', 'NVMe'], ['New']];
+  var driveItems = DRIVES.filter(function (x) {
+    return DF_FACETS.every(function (fc) { var on = df.filter(function (t) { return fc.indexOf(t) >= 0; }); return !on.length || on.some(function (t) { return x.tags.indexOf(t) >= 0; }); });
+  });
 
   return h('div', null,
     h(Section, { id: 'chassis', title: 'Chassis', flash: fl === 'chassis' }, h('div', { className: 'rows' }, CHASSIS.map(function (c) { return radio('chassis', c); }))),
