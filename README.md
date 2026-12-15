@@ -75,6 +75,7 @@ header-catalog/   Header catalog menu, motion concept A (curtain), full-viewport
                   (star + BEST SELLERS, TOP PICKS / Bestsellers logo +- star), star speed and theme switches
   popular-v4/     v4: v3 with a still star (light / dark renders) and CSS glints (every 6s, faster on hover);
                   dark theme: tab SVG white on hover / active like vendor logos
+  popular-v5/     v5: v4 with 3 link columns + Dell 17th Gen banner (no category chips), star + MOST POPULAR tab style
   review/         the same page with the review toolbar: concepts A/B/C, theme, slow-mo, reduced motion, Sale / discount badge variants
 ```
 
