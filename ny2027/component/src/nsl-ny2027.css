@@ -1,0 +1,116 @@
+/* nsl-ny2027 — New Year 2027 banner for newserverlife.com.
+   Everything is scoped under .nsl-ny. Coordinates are in "stage" pixels:
+   desktop stage 1920×160, mobile stage 390×160 (it widens on bigger phones).
+   nsl-ny2027.js scales the stage to the banner width and switches the layout. */
+
+.nsl-ny{position:relative;display:block;width:100%;height:160px;overflow:hidden;background:#5a0709;
+  contain:layout paint;touch-action:pan-y;-webkit-tap-highlight-color:transparent;
+  font-family:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+@media (max-width:1229px){.nsl-ny{height:calc(100vw*160/1230)}}
+@media (max-width:699px){.nsl-ny{height:calc(100vw*160/390)}}
+.nsl-ny *,.nsl-ny *::before,.nsl-ny *::after{box-sizing:border-box}
+
+.nsl-ny__stage{position:absolute;left:50%;top:0;margin-left:-960px;width:1920px;height:160px;transform-origin:0 0}
+.nsl-ny--js .nsl-ny__stage{left:0;margin-left:0}
+.nsl-ny__layer{position:absolute;inset:0;pointer-events:none;will-change:transform}
+.nsl-ny img{position:absolute;display:block;max-width:none;margin:0;border:0;user-select:none;-webkit-user-drag:none}
+.nsl-ny canvas{position:absolute;left:0;top:0;pointer-events:none}
+.nsl-ny__bg{left:0;top:0;width:1920px;height:160px}
+.nsl-ny__right{left:1650px;top:0;width:270px;height:160px}
+.nsl-ny__bulbs{position:absolute;inset:0}
+
+/* glow sprites: garland bulbs and LEDs in the ornaments */
+.nsl-ny__led{position:absolute;width:var(--s);height:var(--s);margin:calc(var(--s)/-2) 0 0 calc(var(--s)/-2);border-radius:50%;
+  background:radial-gradient(circle,rgba(var(--c),.95) 0,rgba(var(--c),.55) 18%,rgba(var(--c),.18) 42%,rgba(var(--c),0) 70%);
+  mix-blend-mode:screen;opacity:.15;animation:nsl-ny-tw var(--d) ease-in-out var(--dl) infinite alternate}
+@keyframes nsl-ny-tw{0%{opacity:.1;transform:scale(.7)}55%{opacity:.55}100%{opacity:1;transform:scale(1.15)}}
+.nsl-ny--no-lights .nsl-ny__led{display:none}
+
+/* ornaments: pivot (transform-origin) is above the banner on desktop, far below it on mobile */
+.nsl-ny__orn{position:absolute;will-change:transform}
+.nsl-ny__orn img{inset:0;width:100%;height:100%}
+.nsl-ny__leds{position:absolute;inset:0}
+.nsl-ny__orn--glass{left:15px;top:0;width:158px;height:155px;transform-origin:79px -3px}
+.nsl-ny__orn--red{left:1092px;top:0;width:310px;height:160px;transform-origin:155px -50px}
+.nsl-ny__orn--green{left:1242px;top:0;width:234px;height:160px;transform-origin:117px -16px}
+
+/* 2027: <img> is the fallback, WebGL canvas replaces it when available */
+.nsl-ny__y27{position:absolute;left:795px;top:8px;width:418px;height:152px}
+.nsl-ny__y27 img,.nsl-ny__y27 canvas{inset:0;width:100%;height:100%}
+.nsl-ny__y27 canvas{filter:drop-shadow(0 0 5px rgba(255,190,110,.28))}
+.nsl-ny--gl .nsl-ny__y27 img{visibility:hidden}
+
+/* text */
+.nsl-ny__text{position:absolute;left:375px;top:16px;color:#fff;text-shadow:0 2px 10px rgba(40,0,0,.55),0 1px 2px rgba(0,0,0,.35)}
+.nsl-ny__title{margin:0;font-weight:700;white-space:nowrap;color:#fff}
+.nsl-ny__l1{display:block;font-size:48px;line-height:46px;letter-spacing:-1.2px}
+.nsl-ny__l2{display:block;font-size:54px;line-height:52px;margin-top:-2px;letter-spacing:-1.1px}
+.nsl-ny__sub{margin:4px 0 0 3px;font-weight:700;font-size:22px;line-height:30px;letter-spacing:-.1px;white-space:nowrap;color:#fff}
+.nsl-ny__w{display:inline-block}
+.nsl-ny--js .nsl-ny__w{opacity:0;transform:translateY(14px);filter:blur(4px)}
+.nsl-ny--go .nsl-ny__w{animation:nsl-ny-w .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*70ms + 150ms)}
+@keyframes nsl-ny-w{to{opacity:1;transform:none;filter:none}}
+
+/* CTA: the background is its own layer, so it can grow on hover while the label stays put */
+.nsl-ny__cta{position:absolute;left:1310px;top:44px;width:235px;height:80px;border-radius:8px;color:#fff;text-decoration:none;
+  display:flex;align-items:center;justify-content:center;gap:14px;font-weight:600;font-size:20px;line-height:1;
+  z-index:5}
+.nsl-ny--js .nsl-ny__cta{opacity:0;transform:scale(.9)}
+.nsl-ny__cta:hover,.nsl-ny__cta:focus,.nsl-ny__cta:visited{color:#fff;text-decoration:none}
+.nsl-ny__cta>*{position:relative}
+.nsl-ny__cta .nsl-ny__cta-bg{position:absolute;inset:0;border-radius:8px;background:#b91f69;overflow:hidden;
+  box-shadow:0 6px 18px rgba(60,0,20,.35);
+  transition:inset .35s cubic-bezier(.2,1.3,.4,1),border-radius .35s,background .25s,box-shadow .35s}
+.nsl-ny--go .nsl-ny__cta{animation:nsl-ny-cta .6s cubic-bezier(.2,1.4,.4,1) .9s forwards}
+@keyframes nsl-ny-cta{to{opacity:1;transform:none}}
+.nsl-ny__cta-bg::after{content:"";position:absolute;top:-20%;bottom:-20%;left:-60%;width:40%;transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:nsl-ny-shine 5s ease-in-out 2.2s infinite}
+@keyframes nsl-ny-shine{0%{left:-60%}22%,100%{left:130%}}
+.nsl-ny__cta:hover .nsl-ny__cta-bg,.nsl-ny__cta:focus-visible .nsl-ny__cta-bg{inset:-8px -12px;border-radius:12px;background:#c9246f;
+  box-shadow:0 10px 30px rgba(185,31,105,.55),0 0 0 1px rgba(255,255,255,.18) inset}
+.nsl-ny__cta:focus-visible{outline:none}
+.nsl-ny__cta:focus-visible .nsl-ny__cta-bg{outline:3px solid #fff;outline-offset:3px}
+.nsl-ny__cta svg{width:32px;height:32px;overflow:visible;flex:none}
+.nsl-ny__lid{transform-origin:16px 11px;transform-box:view-box}
+.nsl-ny__cta:hover .nsl-ny__lid{animation:nsl-ny-lid .6s cubic-bezier(.3,1.6,.5,1)}
+@keyframes nsl-ny-lid{0%{transform:none}35%{transform:translateY(-6px) rotate(-12deg)}100%{transform:none}}
+
+.nsl-ny__spark{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;pointer-events:none;
+  box-shadow:0 0 6px 2px rgba(255,220,160,.8);animation:nsl-ny-spark .7s ease-out forwards}
+@keyframes nsl-ny-spark{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+
+/* ---------- mobile layout: stage 390×160 (design @1x), widens up to 699 px ---------- */
+.nsl-ny--m .nsl-ny__bg{left:auto;right:-337.5px;top:-24px;width:2400px;height:200px}
+.nsl-ny--m .nsl-ny__right,.nsl-ny--m .nsl-ny__bulbs,.nsl-ny--m .nsl-ny__bokeh,.nsl-ny--m .nsl-ny__orn--green{display:none}
+.nsl-ny--m .nsl-ny__y27{left:auto;right:10px;top:12px;width:140px;height:51px}
+.nsl-ny--m .nsl-ny__y27 canvas{filter:drop-shadow(0 0 3px rgba(255,190,110,.3))}
+.nsl-ny--m .nsl-ny__layer--red{z-index:2}
+.nsl-ny--m .nsl-ny__layer--front{z-index:1}
+.nsl-ny--m .nsl-ny__layer--text{z-index:3}
+.nsl-ny--m .nsl-ny__snow{z-index:4}
+.nsl-ny--m .nsl-ny__orn--red{left:-59px;top:-14.5px;transform-origin:155px 320px}
+.nsl-ny--m .nsl-ny__orn--glass{left:-61px;top:5px;transform-origin:79px 310px}
+.nsl-ny--m .nsl-ny__text{left:10px;top:9px}
+.nsl-ny--m .nsl-ny__l1{font-size:26px;line-height:26px;letter-spacing:-.9px}
+.nsl-ny--m .nsl-ny__l2{font-size:28px;line-height:28px;letter-spacing:-.9px;margin-top:0}
+.nsl-ny--m .nsl-ny__sub{font-size:20px;line-height:24px;margin:7px 0 0 0;letter-spacing:0}
+.nsl-ny--m .nsl-ny__dot{display:none}
+.nsl-ny--m .nsl-ny__cta{left:auto;right:8.5px;top:107px;width:148.5px;height:39.5px;font-size:14px;gap:8px}
+.nsl-ny--m .nsl-ny__cta svg{width:18px;height:18px}
+.nsl-ny--m .nsl-ny__cta:hover .nsl-ny__cta-bg{inset:-3px -5px;border-radius:10px}
+
+/* ---------- still version: prefers-reduced-motion, or data-static="true" ---------- */
+.nsl-ny--js.nsl-ny--static .nsl-ny__w{opacity:1;transform:none;filter:none;animation:none}
+.nsl-ny--js.nsl-ny--static .nsl-ny__cta{opacity:1;transform:none;animation:none}
+.nsl-ny--static .nsl-ny__led{animation:none;opacity:.6}
+.nsl-ny--static .nsl-ny__cta-bg::after{display:none}
+.nsl-ny--static .nsl-ny__cta-bg{transition:none}
+.nsl-ny--static .nsl-ny__lid{animation:none!important}
+@media (prefers-reduced-motion:reduce){
+  .nsl-ny--js .nsl-ny__w{opacity:1;transform:none;filter:none;animation:none!important}
+  .nsl-ny--js .nsl-ny__cta{opacity:1;transform:none;animation:none!important}
+  .nsl-ny__led{animation:none;opacity:.6}
+  .nsl-ny__cta-bg::after{display:none}
+  .nsl-ny__cta-bg{transition:none}
+  .nsl-ny__lid{animation:none!important}
+}

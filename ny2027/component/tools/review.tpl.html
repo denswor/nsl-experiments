@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Новогодний баннер 2027 — NSL Experiments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="component/dist/nsl-ny2027.css">
+<script src="component/dist/nsl-ny2027.js" defer></script>
+<style>
+:root{--ink:#ECEAF0;--muted:#9C98A6;--line:#2A2731;--bg:#141217}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+.pv{margin:0 auto;overflow:hidden;transition:max-width .4s ease}
+.pv.framed{border-left:1px dashed #4a4552;border-right:1px dashed #4a4552}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 24px 60px}
+h1{font:700 22px/1.3 "IBM Plex Sans",sans-serif;margin:0 0 4px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:760px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 8px}
+.bar span{color:var(--muted);font-size:14px;margin-right:4px}
+.bar button{font:600 13px/1 "IBM Plex Sans",sans-serif;color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:9px 12px;cursor:pointer;min-height:36px}
+.bar button[aria-pressed=true]{background:#B91F69;border-color:#B91F69;color:#fff}
+.bar button:focus-visible,.tg:focus-within{outline:2px solid #fff;outline-offset:2px}
+.info{color:var(--muted);font-size:13px;margin:0 0 14px}
+.panel{display:flex;flex-wrap:wrap;gap:8px 10px;margin:4px 0 24px}
+.tg{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);border-radius:999px;cursor:pointer;user-select:none;font-size:14px}
+.tg input{accent-color:#C9246F;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:0 0 22px}
+.card{border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card b{display:block;margin-bottom:4px}
+.card b small{font-weight:400;color:var(--muted)}
+.card p{margin:0;color:var(--muted);font-size:14px}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+.links a{color:#fff;background:#B91F69;text-decoration:none;font-weight:600;font-size:14px;padding:10px 14px;border-radius:8px}
+.links a.ghost{background:none;border:1px solid var(--line)}
+</style>
+</head>
+<body>
+
+<div class="pv" id="pv">
+<!--BANNER-->
+</div>
+
+<div class="wrap">
+  <h1>Новогодний баннер 2027</h1>
+  <p class="lead">Поводите мышью по баннеру, потолкайте шары курсором, кликните по шару, наведите на кнопку. Эффекты выключаются по одному, ширина превью переключается кнопками. Страница собрана из того же компонента nsl-ny2027 __VERSION__, что идёт в архив для сайта.</p>
+
+  <div class="bar" id="wbar" role="group" aria-label="Ширина превью"><span>Ширина превью:</span>
+    <button data-w="0" aria-pressed="true">Вся ширина</button><button data-w="1440">1440</button><button data-w="1170">1170</button><button data-w="1024">1024</button><button data-w="768">768</button><button data-w="430">430</button><button data-w="375">375</button><button data-w="320">320</button></div>
+  <p class="info" id="info"></p>
+
+  <div class="panel" id="panel">
+    <label class="tg"><input type="checkbox" data-fx="parallax" checked>Параллакс</label>
+    <label class="tg"><input type="checkbox" data-fx="swing" checked>Качание шаров</label>
+    <label class="tg"><input type="checkbox" data-fx="circuit" checked>Импульсы и LED в «2027» (WebGL)</label>
+    <label class="tg"><input type="checkbox" data-fx="lights" checked>Мерцание огоньков</label>
+    <label class="tg"><input type="checkbox" data-fx="snow" checked>Снег</label>
+    <label class="tg"><input type="checkbox" data-fx="bokeh" checked>Боке</label>
+    <label class="tg"><input type="checkbox" data-fx="static">Как при prefers-reduced-motion</label>
+  </div>
+
+  <div class="grid">
+    <div class="card"><b>Десктоп <small>от 1230 px</small></b><p>Высота 160 px. Контентная зона 1170 px по центру, на узком экране края с ветками и шарами обрезаются. Шире 1920 px баннер пропорционально растёт.</p></div>
+    <div class="card"><b>Планшет <small>700–1229 px</small></b><p>Зона 1170 px с полями по 30 px пропорционально уменьшается. Компоновка и эффекты те же.</p></div>
+    <div class="card"><b>Мобильный <small>до 699 px</small></b><p>Макет 390×160: заголовок и подзаголовок во всю ширину, «2027» справа от заголовка, кнопка справа внизу, прозрачный и красный шары снизу слева. Параллакс и боке выключены.</p></div>
+  </div>
+
+  <div class="links">
+    <a href="component/nsl-ny2027-__VERSION__.zip" download>Скачать nsl-ny2027-__VERSION__.zip</a>
+    <a class="ghost" href="component/demo/">Демо компонента</a>
+    <a class="ghost" href="https://github.com/denswor/nsl-experiments/tree/main/ny2027/component">README и исходники на GitHub</a>
+  </div>
+</div>
+
+<script>
+{
+  const nb = document.querySelector('[data-nsl-ny]'), pv = document.getElementById('pv'), info = document.getElementById('info');
+  const report = () => {
+    if (!nb.nslNy) return;
+    const cw = Math.round(nb.clientWidth), m = nb.nslNy.mode();
+    const name = m === 'mob' ? 'мобильная компоновка' : cw >= 1230 ? (cw > 1920 ? 'десктоп, растянут' : 'десктоп, края обрезаются') : 'планшет, уменьшен';
+    info.textContent = `Сейчас ${cw} px: ${name}, высота ${Math.round(nb.getBoundingClientRect().height)} px.`;
+  };
+  new ResizeObserver(() => requestAnimationFrame(report)).observe(nb);
+  document.getElementById('wbar').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    for (const x of document.querySelectorAll('#wbar button')) x.setAttribute('aria-pressed', x === b);
+    const w = +b.dataset.w; pv.style.maxWidth = w ? w + 'px' : ''; pv.classList.toggle('framed', !!w);
+  });
+  document.getElementById('panel').addEventListener('change', e => {
+    const k = e.target.dataset.fx; if (!k || !nb.nslNy) return;
+    nb.nslNy.set({ [k]: e.target.checked });
+  });
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  document.querySelector('[data-fx=static]').checked = mq.matches;
+  addEventListener('load', report);
+}
+</script>
+</body>
+</html>
