@@ -46,6 +46,10 @@ black-friday/     Black Friday home hero, variant C (dark band, mark with rim li
   landing/        full Black Friday landing: review shell, desktop.html (dark) and light.html (light), each responsive:
                   desktop board + mobile board in one page, switched at 720px (src/*.dc.html → tools/build.js; src/landing.js);
                   dist/ + nsl-bf-landing-<version>.zip — the same pages for developers: HTML, CSS, vanilla JS, no React
+ny2027/           New Year 2027 site banner (1920×160 desktop, scaled tablet, 390×160 mobile)
+  index.html      review page: effect switches, preview widths (built from component/tools/review.tpl.html)
+  component/      nsl-ny2027 — the banner in vanilla JS for the live site: CSS, JS (WebGL "2027" with image fallback), WebP layers,
+                  HTML snippet, Bitrix include, demo, ZIP for developers (tools/build.js)
 dell-pillar/      Refurbished Dell PowerEdge Servers pillar page, wide 1680 (static HTML + NSL components mounted with React 18;
                   own copy of the NSL bundle, tokens and IBM Plex fonts in ds/nsl/, React UMD in vendor/)
   a2/            full page with Hero A2: edge lights on the hex grilles, DELL badge pass, parallax, sections over the hero
