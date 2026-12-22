@@ -42,7 +42,9 @@
   function clamp(x, a, b) { return x < a ? a : x > b ? b : x; }
 
   var CSS =
-    '.ny27{position:absolute;pointer-events:none;aspect-ratio:' + W + '/' + H + ';z-index:0}' +
+    // isolation + own layer: the screen blending stays inside this block and does not make the whole page
+    // a blend group (that made fixed widgets such as the HubSpot chat flicker in time with the pulses)
+    '.ny27{position:absolute;pointer-events:none;aspect-ratio:' + W + '/' + H + ';z-index:0;isolation:isolate;contain:layout paint style;transform:translateZ(0)}' +
     '.ny27 img{position:absolute;inset:0;width:100%;height:100%;display:block;user-select:none}' +
     '.ny27 svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}' +
     '.ny27 .ny27-fx{mix-blend-mode:screen}' +

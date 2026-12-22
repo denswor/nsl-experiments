@@ -1,7 +1,9 @@
 /* NSL /sale: fire percent instead of the static flame next to "Special Offers" */
-.so-fire{position:relative;flex:none;display:block;width:64px;height:64px;margin:-4px 0}
+.so-fire{position:relative;flex:none;display:block;width:64px;height:64px;margin:-4px 0;isolation:isolate;contain:layout paint style;background:#fff}
 .so-fire__video,.so-fire__img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-/* video and PNG have a white background: multiply makes white disappear on a light page */
+/* video and PNG have a white background: multiply makes white disappear on a light page.
+   isolation keeps the blending inside .so-fire, so the page is not one big blend group
+   (that made fixed widgets such as the HubSpot chat flicker); the box is white like the page. */
 .so-fire__video,.so-fire__img{mix-blend-mode:multiply;background:transparent}
 .so-fire__img{display:none}
 /* PNG fallback: reduced motion, no autoplay (iOS Low Power Mode), video error */
