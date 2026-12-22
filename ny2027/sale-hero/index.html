@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NSL /sale: New Year 2027 hero</title>
+<meta name="claude:search" content="Demo of the NewServerLife Special Offers hero with an animated New Year 2027 picture: a stack of Dell servers, glass 2027 digits and glass Christmas trees with glowing electronics. The section markup copies the live site and a single script drops the picture and its effects into the existing image block. LEDs twinkle, light pulses run along circuit traces, and the digits glow when the cursor is over them.">
+<link rel="stylesheet" href="so-fire/so-fire.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:#1c2333;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.note{background:#1c2333;color:#fff;font-size:14px;padding:10px 16px;text-align:center}
+.note b{color:#ffb35c;font-weight:600}
+.tools{position:fixed;right:16px;bottom:16px;z-index:5;display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end;max-width:calc(100% - 32px)}.tools span{font:500 14px "IBM Plex Sans",sans-serif;color:#5b6170}.tools button{font:500 14px/1 "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #d7dbe3;background:#fff;color:#1c2333;cursor:pointer;box-shadow:0 4px 16px rgba(20,30,60,.12)}.tools button[aria-pressed=true]{background:#1c2333;color:#fff}
+.container{max-width:1530px;margin:0 auto;padding:0 16px}
+.home-hero{position:relative;min-height:540px;padding:76px 0 60px}
+.home-hero_text,.home-hero_features{position:relative;z-index:1;max-width:750px}
+.home-hero_text-title{display:flex;align-items:center;gap:16px;margin:0 0 20px}
+.home-hero_text h1{font:600 56px/64px "IBM Plex Mono",monospace;margin:0}
+@media (max-width:1249px){.home-hero_text h1{font-size:32px;line-height:40px}}
+@media (max-width:1023px){.home-hero_text h1{font-size:28px;line-height:32px}}
+.home-hero_text p{font-size:clamp(18px,1.6vw,24px);line-height:1.35;color:#5b6170;margin:0 0 28px}
+.home-hero_features{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px}
+.home-hero_features div{background:#fff;border-radius:8px;box-shadow:0 6px 24px rgba(20,30,60,.08);padding:20px 22px}
+.home-hero_features b{display:block;font-size:18px;font-weight:600}
+.home-hero_features span{color:#3c4250;font-size:15px}
+/* copied from the live site */
+.home-hero_picture.home-hero_picture-so-v2{position:absolute;top:-30px;left:722px;width:1329px;height:auto;aspect-ratio:135/58;z-index:0;
+  background:linear-gradient(#fff 7.18%,rgba(255,255,255,0) 15.76%),linear-gradient(0deg,#fff 6.3%,rgba(255,255,255,0) 24.17%),linear-gradient(90deg,#fff 3.01%,rgba(255,255,255,0) 11.14%),#d9dde6}
+.home-hero-ratings{position:absolute;bottom:20px;right:0;display:flex;gap:16px;z-index:1}
+.home-hero-ratings div{width:240px;min-height:96px;background:#fff;border-radius:8px;box-shadow:0 6px 24px rgba(20,30,60,.10);padding:18px 20px;font-size:14px;color:#3c4250}
+.home-hero-ratings b{display:block;font-size:22px;color:#1c2333}
+@media (max-width:1549px){.home-hero_picture.home-hero_picture-so-v2{width:1136px;top:15px;left:495px}.home-hero-ratings div{width:220px;min-height:76px}}
+@media (max-width:1249px){.home-hero_features,.home-hero-ratings{max-width:570px}.home-hero_text{max-width:670px}.home-hero-ratings{position:relative;bottom:auto;right:auto;max-width:570px;margin-top:24px}.home-hero-ratings div{flex:1 0 0;width:auto}}
+@media (max-width:767px){.home-hero{padding-top:300px}.home-hero_picture.home-hero_picture-so-v2{width:876px;top:-72px;left:calc(50% + 120px);transform:translateX(-50%);max-width:none}.home-hero_features{grid-template-columns:minmax(0,1fr)}.home-hero_features,.home-hero-ratings{margin:auto}}
+</style>
+<div class="note">Demo: the section copies the layout of newserverlife.com/sale. The picture is added by <b>ny2027.js</b>, the fire percent replaces the static flame. Hover over 2027.</div>
+<div class="tools"><span>Fire speed</span><button class="sp" data-r="1">1×</button><button class="sp" data-r="1.5" aria-pressed="true">1.5×</button><button class="sp" data-r="2">2×</button><button class="sp" data-r="2.5">2.5×</button><button id="fb" aria-pressed="false">Show PNG fallback</button></div>
+<div class="container">
+  <section class="home-hero">
+    <div class="home-hero_picture home-hero_picture-so-v2"></div>
+    <div class="home-hero_text">
+      <div class="home-hero_text-title">
+        <span class="so-fire" data-rate="1.5" aria-hidden="true">
+          <video class="so-fire__video" muted autoplay loop playsinline preload="auto" disablepictureinpicture poster="so-fire/fire-percent.png">
+            <source src="so-fire/fire-percent-light.webm" type="video/webm">
+            <source src="so-fire/fire-percent-light.mp4" type="video/mp4">
+          </video>
+          <img class="so-fire__img" src="so-fire/fire-percent.png" alt="" width="256" height="256">
+        </span>
+        <h1>Special Offers</h1>
+      </div>
+      <p>Refurbished enterprise servers from top brands — same performance, a fraction of the cost.</p>
+    </div>
+    <div class="home-hero_features">
+      <div><b>1-year Warranty</b><span>Included with every server. Extended options available.</span></div>
+      <div><b>Flexible Configs</b><span>CPU, RAM &amp; Storage custom built to your workload.</span></div>
+      <div><b>Proven Quality</b><span>Rigorous stress-testing and refurbishment process.</span></div>
+      <div><b>0% Installment Plan</b><span>12 equal monthly payments. No credit check required.</span></div>
+    </div>
+    <div class="home-hero-ratings">
+      <div>Trustpilot Rating<b>4.7 ★★★★★</b></div>
+      <div>Google Rating<b>4.9 ★★★★★</b></div>
+    </div>
+  </section>
+</div>
+<script src="ny2027/ny2027.js" defer></script>
+<script src="so-fire/so-fire.js" defer></script>
+<script>{document.querySelectorAll(".sp").forEach(x=>x.onclick=()=>{const r=+x.dataset.r,f=document.querySelector(".so-fire");f.dataset.rate=r;f.soFireRate&&f.soFireRate(r);document.querySelectorAll(".sp").forEach(y=>y.setAttribute("aria-pressed",y===x))});const b=document.getElementById("fb");b.onclick=()=>{const on=document.querySelector(".so-fire").classList.toggle("so-fire--static");b.setAttribute("aria-pressed",on);b.textContent=on?"Show video":"Show PNG fallback"}}</script>
+</body>
+</html>

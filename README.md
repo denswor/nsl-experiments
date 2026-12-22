@@ -51,6 +51,10 @@ ny2027/           New Year 2027 site banner (1920×160 desktop, scaled tablet, 3
   component/      nsl-ny2027 — the banner in vanilla JS for the live site: CSS, JS (WebGL "2027" with image fallback), WebP layers,
                   HTML snippet, Bitrix include, demo, ZIP for developers (tools/build.js)
   v2/             version 2 from the "ny2027 Wide" 1920×200 and "ny2027 mobile" frames: review page + nsl-ny2027 2.0.0 component
+  sale-hero/      /sale first screen for the holidays (drop-in, no markup changes): Blender render of four Dell generations with glass 2027
+                  and glass trees + ny2027.js (SVG layer: LED twinkle, circuit pulses, glints; livelier near 2027, inner glow on hover;
+                  keeps the main part on screen at every width) and so-fire/ (fire percent video for light backgrounds, PNG fallback,
+                  data-rate speed); demo + nsl-sale-ny2027-1.0.0.zip
 dell-pillar/      Refurbished Dell PowerEdge Servers pillar page, wide 1680 (static HTML + NSL components mounted with React 18;
                   own copy of the NSL bundle, tokens and IBM Plex fonts in ds/nsl/, React UMD in vendor/)
   a2/            full page with Hero A2: edge lights on the hex grilles, DELL badge pass, parallax, sections over the hero
