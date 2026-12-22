@@ -1,0 +1,13 @@
+/* NSL /sale: fire percent instead of the static flame next to "Special Offers" */
+.so-fire{position:relative;flex:none;display:block;width:64px;height:64px;margin:-4px 0}
+.so-fire__video,.so-fire__img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+/* video and PNG have a white background: multiply makes white disappear on a light page */
+.so-fire__video,.so-fire__img{mix-blend-mode:multiply;background:transparent}
+.so-fire__img{display:none}
+/* PNG fallback: reduced motion, no autoplay (iOS Low Power Mode), video error */
+.so-fire--static .so-fire__video{display:none}
+.so-fire--static .so-fire__img{display:block}
+@media (prefers-reduced-motion:reduce){.so-fire__video{display:none}.so-fire__img{display:block}}
+@media (max-width:1249px){.so-fire{width:44px;height:44px;margin:-2px 0}}
+@media (max-width:1023px){.so-fire{width:38px;height:38px}}
+@media (max-width:767px){.so-fire{width:36px;height:36px;margin:0}}
