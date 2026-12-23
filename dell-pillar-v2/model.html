@@ -7,7 +7,7 @@
 <title>Dell PowerEdge R760 | NewServerLife (prototype)</title>
 <meta name="claude:search" content="Prototype model page for the Dell PowerEdge R760: photo gallery, key specs, price box and a list of drive-cage chassis to choose from, with cards and a comparison table.">
 <link rel="stylesheet" href="ds/nsl/tokens.css">
-<link rel="stylesheet" href="ds/nsl/components/bundle.css">
+<link rel="stylesheet" href="ds/nsl/components/bundle.css?v=72eb453e">
 <style>
 /* Model page R760 on NSL DS. Container = NSL grid: 1170 (margin 35), wide 1530 from 1680, fluid below 1024. */
 body{margin:0;background:var(--bg-default);color:var(--text-primary);font-family:var(--font-sans)}
@@ -274,37 +274,8 @@ html{scroll-behavior:smooth}
 /* Trust row: under the specs on small screens; from 1024 it sits under the price box */
 .trust--r{display:none}
 @media (min-width:1024px){.hero .trust--l{display:none}.hero .trust--r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px;padding:4px 20px 0 !important}}
-/* Hero gallery: taller stage with air, swipe/scroll-snap, arrows on hover.
-   Two ways to show how many photos there are (switch in the review shell): thumbs (DS ProductGallery) or dots (DS MiniGallery). */
-.gal{display:flex;flex-direction:column;gap:12px}
-.gal__stage{position:relative}
-.gal__track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;border-radius:var(--radius-md)}
-.gal__track::-webkit-scrollbar{display:none}
-.gal__track:focus-visible{outline:2px solid var(--brand-default);outline-offset:2px}
-.gal__slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:center;aspect-ratio:2.35;display:flex;padding:6% 8%;box-sizing:border-box}
-.gal__slide img{display:block;width:100%;height:100%;min-width:0;object-fit:contain;filter:drop-shadow(0 18px 18px rgba(16,24,40,.16));transition:transform .5s cubic-bezier(.2,0,0,1);user-select:none}
-.gal__stage:hover .gal__slide img{transform:scale(1.02)}
-.gal__nav{position:absolute;top:50%;translate:0 -50%;width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:var(--radius-full);border:1px solid var(--border-default);background:var(--bg-default);color:var(--text-primary);box-shadow:var(--shadow-sm);cursor:pointer;opacity:0;transition:opacity .2s,color .12s}
-.gal__nav--prev{left:8px}.gal__nav--next{right:8px}
-.gal__stage:hover .gal__nav,.gal__nav:focus-visible{opacity:1}
-.gal__nav:hover{color:var(--brand-default)}
-.gal__nav:focus-visible,.gal__dot:focus-visible,.gal__thumb:focus-visible{outline:none;box-shadow:var(--shadow-focus)}
-/* thumbs: DS ProductGallery thumb, no captions, white instead of bg-subtle (no grey under photos) */
-.gal__thumbs{display:flex;gap:8px;justify-content:center}
-.gal__thumb{flex:none;width:72px;height:48px;padding:4px;display:grid;place-items:center;border:1px solid var(--border-default);border-radius:var(--radius-sm);background:var(--bg-default);cursor:pointer;transition:border-color .12s}
-.gal__thumb img{width:100%;height:100%;object-fit:contain}
-.gal__thumb:hover{border-color:var(--control-border-hover,var(--brand-default))}
-.gal__thumb.is-on{border:2px solid var(--brand-default);padding:3px}
-/* dots: DS MiniGallery dots (6px, active 16px pill in brand), always visible here, inside the stage's bottom padding */
-.gal__dots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:6px}
-.gal__dot{width:6px;height:6px;padding:0;border:0;border-radius:var(--radius-full);background:var(--neutral-300);cursor:pointer;transition:width .15s,background .15s}
-.gal__dot.is-on{width:16px;background:var(--brand-default)}
-.gal__dot:hover:not(.is-on){background:var(--neutral-400)}
-html[data-gal="dots"] .gal__thumbs{display:none}
-html:not([data-gal="dots"]) .gal__dots{display:none}
-@media (hover:none){.gal__nav{display:none}}
-@media (max-width:1023px){.gal{order:3}.gal__slide{aspect-ratio:2.1;padding:4% 6%}}
-@media (prefers-reduced-motion:reduce){.gal__slide img,.gal__dot{transition:none}}
+/* Hero gallery = DS ProductGallery (Lisa 12-09: one carousel on all pages): ratio 2.35:1, dots, no counter, bezel shot first. */
+@media (max-width:1023px){.gal{order:3}}
 /* Phones: compact cage cards, two fit with ~1/5 of the third peeking (Lisa 12-07) */
 @media (max-width:719px){
   .groups{gap:8px}
@@ -379,7 +350,7 @@ if(m!=='R760'){var n=document.querySelector('.v2bar__note');n.hidden=false;n.inn
 <div id="app"></div>
 <script src="vendor/react.production.min.js"></script>
 <script src="vendor/react-dom.production.min.js"></script>
-<script src="ds/nsl/components/bundle.js"></script>
+<script src="ds/nsl/components/bundle.js?v=fbd7b19c"></script>
 <script>
 (function () {
   const h = React.createElement, N = NSL;
@@ -457,25 +428,7 @@ if(m!=='R760'){var n=document.querySelector('.v2bar__note');n.hidden=false;n.inn
     { src: 'assets/r760-angle.webp', label: '3/4 view', alt: 'Dell PowerEdge R760 24 SFF, three-quarter front view without bezel' },
     { src: 'assets/r760-rear.webp', label: 'Rear', alt: 'Dell PowerEdge R760, rear view: PCIe risers, network ports, iDRAC, two PSUs' }
   ];
-  function Gallery() {
-    const [i, setI] = React.useState(0);
-    const track = React.useRef(null);
-    const go = (n) => { const k = (n + SHOTS.length) % SHOTS.length; setI(k); const t = track.current; if (t) t.scrollTo({ left: k * t.clientWidth, behavior: 'smooth' }); };
-    const onScroll = (e) => { const t = e.currentTarget; const k = Math.round(t.scrollLeft / t.clientWidth); if (k !== i) setI(k); };
-    const onKey = (e) => { if (e.key === 'ArrowRight') { e.preventDefault(); go(i + 1); } if (e.key === 'ArrowLeft') { e.preventDefault(); go(i - 1); } };
-    return h('div', { className: 'gal', role: 'region', 'aria-roledescription': 'carousel', 'aria-label': 'Photos of the Dell PowerEdge R760', onKeyDown: onKey },
-      h('div', { className: 'gal__stage' },
-        h('div', { className: 'gal__track', ref: track, onScroll, tabIndex: 0 },
-          SHOTS.map((s, k) => h('figure', { key: s.src, className: 'gal__slide', 'aria-roledescription': 'slide', 'aria-label': (k + 1) + ' of ' + SHOTS.length + ': ' + s.label, 'aria-hidden': k !== i },
-            h('img', { src: s.src, alt: s.alt, loading: k ? 'lazy' : 'eager', draggable: false })))),
-        h('button', { type: 'button', className: 'gal__nav gal__nav--prev', 'aria-label': 'Previous photo', onClick: () => go(i - 1) }, h(N.Icon, { name: 'chevron-left', size: 20 })),
-        h('button', { type: 'button', className: 'gal__nav gal__nav--next', 'aria-label': 'Next photo', onClick: () => go(i + 1) }, h(N.Icon, { name: 'chevron-right', size: 20 })),
-        h('div', { className: 'gal__dots', role: 'tablist', 'aria-label': 'Choose a photo' },
-          SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__dot' + (k === i ? ' is-on' : ''), onClick: () => go(k) })))),
-      h('div', { className: 'gal__thumbs', role: 'tablist', 'aria-label': 'Choose a photo' },
-        SHOTS.map((s, k) => h('button', { key: s.src, type: 'button', role: 'tab', 'aria-selected': k === i, 'aria-label': s.label, className: 'gal__thumb' + (k === i ? ' is-on' : ''), onClick: () => go(k) },
-          h('img', { src: s.src, alt: '' })))));
-  }
+  const Gallery = () => h(N.ProductGallery, { className: 'gal', images: SHOTS, ratio: '2.35:1', indicator: 'dots', counter: false, title: 'Dell PowerEdge R760' });
 
   function Hero(p) {
     return h('section', { className: 'hero', id: 'overview', 'aria-labelledby': 'h1' },
