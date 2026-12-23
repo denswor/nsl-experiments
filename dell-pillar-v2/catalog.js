@@ -305,6 +305,8 @@
     const [gp, setGpS] = React.useState(readGP);
     const setGp = (v) => { setGpS(v); try { localStorage.setItem('nsl-v2-gp', v); } catch (e) {} };
     React.useEffect(() => { document.querySelector('section.cat').style.setProperty('--gp', gp + 'px'); }, [gp]);
+    /* How to choose (guide.js) sends its answers as a filter set */
+    React.useEffect(() => { const f = (e) => { setSel(Object.assign({}, empty, e.detail)); setShown(PAGE); const el = document.querySelector('section.cat'); if (el) el.scrollIntoView({ behavior: 'smooth' }); }; addEventListener('nsl-cat-filter', f); return () => removeEventListener('nsl-cat-filter', f); }, []);
     const any = GROUPS.some((g) => sel[g.k].length);
     const toggle = (k, v) => { setSel((s0) => { const a = s0[k]; return Object.assign({}, s0, { [k]: a.includes(v) ? a.filter((x) => x !== v) : a.concat([v]) }); }); setShown(PAGE); };
     const reset = (k) => { setSel((s0) => Object.assign({}, s0, { [k]: [] })); setShown(PAGE); };
