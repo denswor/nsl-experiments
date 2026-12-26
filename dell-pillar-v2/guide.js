@@ -178,19 +178,19 @@
     const tb = useCount(Math.round(n * per), 1100);
     const W = 300, x0 = 20 + 18, iw = W - 36;
     const bays = lff
-      ? Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4, cw = (iw - 9) / 4; return h('rect', { key: 'l' + i, x: x0 + c * (cw + 3), y: 30 + r * 26, width: cw, height: 23, rx: 2, fill: COL.lff, className: 'gv-bay', style: { animationDelay: i * 60 + 'ms' } }); })
+      ? Array.from({ length: 12 }, (_, i) => { const r = Math.floor(i / 4), c = i % 4, cw = (iw - 9) / 4; return h('rect', { key: 'l' + i, x: x0 + c * (cw + 3), y: 28 + r * 17, width: cw, height: 15, rx: 2, fill: COL.lff, className: 'gv-bay', style: { animationDelay: i * 60 + 'ms' } }); })
       // SFF <-> NVMe: same 24 bays recolour one by one (Lisa 12-23): NVMe runs left to right, SFF right to left
-      : Array.from({ length: 24 }, (_, i) => { const sw = (iw - 23 * 1.5) / 24; return h('rect', { key: 's' + i, x: x0 + i * (sw + 1.5), y: 30, width: sw, height: 74, rx: 1, fill: nv ? COL.nvme : COL.sas, className: 'gv-bay gv-bay--rc', style: { animationDelay: i * 35 + 'ms', transitionDelay: (nv ? i : 23 - i) * 40 + 'ms' } }); });
-    const svg = h('svg', { viewBox: '0 0 340 210', className: 'gv' },
-      h('rect', { x: 20, y: 24, width: W, height: 86, rx: 4, fill: COL.face }),
-      h('rect', { x: 23, y: 28, width: 12, height: 78, rx: 2, fill: COL.ear }), h('rect', { x: 20 + W - 15, y: 28, width: 12, height: 78, rx: 2, fill: COL.ear }),
+      : Array.from({ length: 24 }, (_, i) => { const sw = (iw - 23 * 1.5) / 24; return h('rect', { key: 's' + i, x: x0 + i * (sw + 1.5), y: 28, width: sw, height: 50, rx: 1, fill: nv ? COL.nvme : COL.sas, className: 'gv-bay gv-bay--rc', style: { animationDelay: i * 35 + 'ms', transitionDelay: (nv ? i : 23 - i) * 40 + 'ms' } }); });
+    const svg = h('svg', { viewBox: '0 0 340 182', className: 'gv' }, // the face keeps a real 2U ratio (482 × 88 mm), ~64 px tall (Lisa 12-26: it read much taller than 2U)
+      h('rect', { x: 20, y: 24, width: W, height: 58, rx: 4, fill: COL.face }),
+      h('rect', { x: 23, y: 28, width: 12, height: 50, rx: 2, fill: COL.ear }), h('rect', { x: 20 + W - 15, y: 28, width: 12, height: 50, rx: 2, fill: COL.ear }),
       bays,
-      T(20, 140, n + (lff ? ' × 3.5" LFF' : nv ? ' × NVMe' : ' × 2.5" SFF'), { className: 'gv-t gv-t--s' }),
-      T(320, 140, tb + ' TB', { className: 'gv-t gv-t--big', textAnchor: 'end' }),
+      T(20, 112, n + (lff ? ' × 3.5" LFF' : nv ? ' × NVMe' : ' × 2.5" SFF'), { className: 'gv-t gv-t--s' }),
+      T(320, 112, tb + ' TB', { className: 'gv-t gv-t--big', textAnchor: 'end' }),
       nv ? h('g', null,
-        T(20, 170, 'NVMe', { className: 'gv-t gv-t--xs' }), h('rect', { x: 64, y: 161, width: 256, height: 10, rx: 5, fill: COL.nvme, className: 'gv-bar' }), T(320, 186, '≈ 7 GB/s', { className: 'gv-t gv-t--xs', textAnchor: 'end' }),
-        T(20, 200, 'SATA', { className: 'gv-t gv-t--xs' }), h('rect', { x: 64, y: 191, width: 20, height: 10, rx: 5, fill: COL.mute, className: 'gv-bar' }), T(92, 200, '0.55 GB/s', { className: 'gv-t gv-t--xs' }))
-      : T(20, 176, lff ? 'Lowest cost per TB: backup, archive, CCTV' : 'SSD or SAS: the common choice', { className: 'gv-t gv-t--xs' }));
+        T(20, 142, 'NVMe', { className: 'gv-t gv-t--xs' }), h('rect', { x: 64, y: 133, width: 256, height: 10, rx: 5, fill: COL.nvme, className: 'gv-bar' }), T(320, 158, '≈ 7 GB/s', { className: 'gv-t gv-t--xs', textAnchor: 'end' }),
+        T(20, 172, 'SATA', { className: 'gv-t gv-t--xs' }), h('rect', { x: 64, y: 163, width: 20, height: 10, rx: 5, fill: COL.mute, className: 'gv-bar' }), T(92, 172, '0.55 GB/s', { className: 'gv-t gv-t--xs' }))
+      : T(20, 146, lff ? 'Lowest cost per TB: backup, archive, CCTV' : 'SSD or SAS: the common choice', { className: 'gv-t gv-t--xs' }));
     // real drive photo: 2.5" vs 3.5" caddy side by side, the picked size gets a brand frame (NVMe = 2.5")
     const big = p.o === 'lff';
     return h('div', { className: 'gv-drv' }, svg,
