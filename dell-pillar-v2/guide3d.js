@@ -135,7 +135,7 @@ function mount(host) {
     gpu: { cam: V3(844, 668, -872), look: V3(110, 70, -94) },
     gpux: { cam: V3(900, 820, 1260), look: V3(-60, 40, 200) }
   };
-  let xsWas = false, cur = 'size', sel = null, prev = null, started = false, dtype = null, gans = null, xaOn = false, keepBezel = false;
+  let shotKey = 'size', phOff = null, xsWas = false, cur = 'size', sel = null, prev = null, started = false, dtype = null, gans = null, xaOn = false, keepBezel = false;
   const camPos = SHOT.size.cam.clone(), camLook = SHOT.size.look.clone(), look = camLook.clone();
   cam.position.copy(camPos);
   let t0 = performance.now();
@@ -145,6 +145,7 @@ function mount(host) {
     // variant D (scroll story, host data-view="d"): size from the right side, wider shots so the text column stays clear
     xaOn = cur === 'gpu' && gans === 'many'; if (xaOn) needXa();
     const xs = xaOn && mx.ready, sk = xs ? 'gpux' : cur; // the R760xa stands in for the R760 once it has loaded
+    shotKey = sk;
     const dv = host.dataset.view === 'd', s = Object.assign({}, SHOT[sk] || SHOT.size, dv ? SHOT_D[sk] : null), size = cur === 'size';
 
     // 1U: stacked over the 2U for size (same look as the 2U, Lisa 12-23), lifted away otherwise
@@ -213,6 +214,7 @@ function mount(host) {
   el.addEventListener('pointerup', () => { drag = null; el.classList.remove('is-drag'); });
   function rotate(on) { canRot = !!on; if (!canRot) { yawTo = 0; drag = null; } wake(); }
 
+  const PHONE_D = { size: [.8, -.3], drv: [.6, -.04], cpu: [.5, 0], gpu: [.9, 0], gpux: [.9, 0] };
   let aspect = 1.4;
   // the canvas runs edge to edge of the window (no crop by the column, Lisa 12-23); the camera still frames the picture box
   const box = host.parentElement; let pw = 1, ph = 1, pl = 0;
@@ -223,7 +225,7 @@ function mount(host) {
     cw = bleed ? vw : pw; cl = bleed ? -pl : 0;
     host.style.left = cl + 'px'; host.style.width = cw + 'px';
     renderer.setSize(cw, ph, false); aspect = pw / ph; cam.aspect = aspect;
-    if (bleed) cam.setViewOffset(pw, ph, -pl, 0, vw, ph); else cam.clearViewOffset(); cam.updateProjectionMatrix();
+    if (bleed) cam.setViewOffset(pw, ph, -pl, 0, vw, ph); else cam.clearViewOffset(); cam.updateProjectionMatrix(); phOff = null;
     const hint = host.querySelector('.gx3__hint'); if (hint) { hint.style.right = 'auto'; hint.style.left = (-cl + pw - hint.offsetWidth - 12) + 'px'; }
     wake();
   };
@@ -258,7 +260,11 @@ function mount(host) {
     MODELS.forEach((m) => { if (!m.ready) { m.root.visible = false; return; } m.root.visible = m.it.opNow > .02; Object.values(m.parts).forEach((g) => setOp(g, m.it.opNow * g.userData.it.opNow)); m.root.children.forEach((c) => { if (!m.parts[c.name]) setOp(c, m.it.opNow); }); });
     yaw += (yawTo - yaw) * .15; if (Math.abs(yawTo - yaw) > .0005) moving = true;
     // narrow boxes (phones): pull the camera back so the server still fits
-    const far = Math.max(1, 1.45 / aspect);
+    // D on phones (Lisa 12-26): closer shots instead of pulling back to fit the whole server; the far end may leave the screen.
+    // PHONE_D[shot] = [distance factor, horizontal shift of the picture as a share of the width (negative = to the right)]
+    const phD = host.dataset.view === 'd' && pw < 600, pd = phD ? (PHONE_D[shotKey] || PHONE_D.size) : null;
+    const far = pd ? pd[0] : Math.max(1, 1.45 / aspect);
+    const off2 = pd ? pd[1] : 0; if (off2 !== phOff) { phOff = off2; if (pd) cam.setViewOffset(pw, ph, off2 * pw, 0, pw, ph); else if (host.dataset.view === 'd') cam.clearViewOffset(); cam.updateProjectionMatrix(); }
     off.copy(camPos).sub(camLook).multiplyScalar(far).applyAxisAngle(THREE.Object3D.DEFAULT_UP, yaw).add(camLook);
     if (cam.position.distanceToSquared(off) > .25) { cam.position.lerp(off, RM ? 1 : .06); moving = true; }
     if (look.distanceToSquared(camLook) > .25) { look.lerp(camLook, RM ? 1 : .06); moving = true; }

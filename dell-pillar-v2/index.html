@@ -1122,6 +1122,8 @@ html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,ht
   .gx-d__stage{grid-column:1 / -1;top:var(--dtop,0px);height:36vh;z-index:3;background:var(--gx-d-bg)}
   .gx-d__steps{grid-column:1 / -1;grid-row:2}
   .gx-d__step{min-height:60vh;justify-content:flex-start;padding-top:var(--space-24);opacity:1}
+  .gx-d__prog{display:none} /* step links under the title: hidden behind the sticky stage anyway (Lisa 12-26) */
+  .gx-d__step:last-child{padding-bottom:0} /* the section's own 48 is enough under the GPU switch */
 }
 .gx-d__facts{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-8)}
 .gx-d__facts div{padding:12px 14px;border-radius:var(--radius-md);background:var(--bg-default)}
