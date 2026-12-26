@@ -139,8 +139,12 @@ html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,ht
 .gx-spot.is-on span::before{background:var(--text-on-brand,#fff)}
 .gx3-canvas{cursor:default}.gx3[data-rot="1"] .gx3-canvas{cursor:grab}.gx3[data-rot="1"] .gx3-canvas.is-drag{cursor:grabbing}
 .gx3[data-rot="0"] .gx3__hint{display:none}
-.gx3-dim{position:absolute;translate:-100% -50%;padding-right:10px;font:600 13px/16px var(--font-mono);color:var(--brand-default);white-space:nowrap;pointer-events:none;transition:opacity .3s}
-.gx3-dim.is-out{opacity:0}
+/* size rulers: a straight bar from the bottom to the top edge of each server, caps at both ends, label beside it (JS sets left/top/height) */
+.gx3-dim{position:absolute;width:2px;margin-left:-1px;background:var(--brand-default);pointer-events:none}
+.gx3-dim::before,.gx3-dim::after{content:"";position:absolute;left:-5px;width:12px;height:2px;background:var(--brand-default)}
+.gx3-dim::before{top:0}.gx3-dim::after{bottom:0}
+.gx3-dim em{position:absolute;top:50%;left:10px;translate:0 -50%;font:600 13px/16px var(--font-mono);font-style:normal;color:var(--brand-default);white-space:nowrap}
+.gx3-dim.is-out{visibility:hidden}
 .gv-drv{display:flex;flex-direction:column;gap:var(--space-12)}
 .gv-dsz{position:relative}
 .gv-dsz img{display:block;width:100%;height:auto}
@@ -186,3 +190,12 @@ html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,ht
 .gx-d__facts b{display:block;font:600 20px/28px var(--font-mono);color:var(--text-primary)}
 .gx-d__facts span{font:var(--text-body-sm);color:var(--text-secondary)}
 .gx-d__viz{margin-top:var(--space-8)}
+/* D: model names link to their model pages (Lisa 12-25) */
+.gx-d__m{color:var(--text-link);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,currentColor 40%,transparent)}
+.gx-d__m:hover{text-decoration-color:currentColor}
+.gx-d__step .gx-seg{align-self:flex-start}
+.gx3[data-view="d"] .gx3-dim em{left:auto;right:10px}
+@media (max-width:599px){.gx3-dim em{font-size:11px;line-height:14px}.gx3[data-view="d"] .gx3-dim em{right:8px}}
+/* D: placeholder still until the 2U and 1U models are loaded; it covers the stage like the canvas does (Lisa 12-26) */
+.gx3__ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .5s}
+.gx3[data-full] .gx3__ph{opacity:0}
