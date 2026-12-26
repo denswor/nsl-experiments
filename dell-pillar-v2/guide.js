@@ -13,9 +13,9 @@
     { k: 'gpu', icon: 'layers', q: 'GPU', ask: 'Do you need GPUs?', opts: [
       { id: 'no', t: 'No GPU', note: 'Virtualization, databases, file servers. Any model fits.', f: {},
         vis: 'Open chassis from above: riser slots stay empty; a hint shows they can take NICs or HBAs instead.' },
-      { id: 'one', t: '1–2 GPUs', note: 'Inference, VDI, rendering. A 2U server with full-height risers.', f: { u: ['2U'] },
+      { id: 'one', t: '1–2 GPUs', note: 'Inference, VDI, rendering. R760: up to 2 double-width GPUs in the rear risers.', f: { u: ['2U'] },
         vis: 'A full-size GPU card slides into the riser of a 2U chassis; airflow arrows switch on. In a 1U outline the same card does not fit (red outline).' },
-      { id: 'many', t: '4+ GPUs', note: 'Training and heavy AI. GPU-optimized models (XE, R760xa).', f: { kind: ['GPU'] },
+      { id: 'many', t: '4+ GPUs', note: 'Training and heavy AI. R760xa: 4 double-width GPUs in two front cages.', f: { kind: ['GPU'] },
         vis: 'Four cards drop into a GPU chassis in sequence; a power meter fills up to show the PSU budget.' }
     ] },
     { k: 'drv', icon: 'storage', q: 'Drives', ask: 'How many drives, which type?', opts: [
@@ -57,7 +57,9 @@
   }
   function Seg(p) {
     return h('div', { className: 'nsl-bgroup gx-seg', role: 'radiogroup', 'aria-label': p.q.ask },
-      p.q.opts.map((o) => h('button', { key: o.id, type: 'button', role: 'radio', 'aria-checked': p.ans[p.q.k] === o.id, className: 'nsl-bgroup__item' + (p.ans[p.q.k] === o.id ? ' is-active' : ''), onClick: () => p.set(p.q.k, o.id) }, o.t)));
+      // with no answer yet, the option whose text the panel shows is lit too (shown, Lisa 12-25), so the switch matches the content
+      p.q.opts.map((o) => { const on = p.ans[p.q.k] ? p.ans[p.q.k] === o.id : p.shown === o.id;
+        return h('button', { key: o.id, type: 'button', role: 'radio', 'aria-checked': on, className: 'nsl-bgroup__item' + (on ? ' is-active' : ''), onClick: () => p.set(p.q.k, o.id) }, o.t); }));
   }
 
   /* A · Explorer: 4 triggers as a vertical list on the left (question + picked answer), the stage on the right shows the visual for the picked answer */
@@ -147,11 +149,11 @@
     const defs = h('defs', null, h('marker', { id: 'gv-arr', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, h('path', { d: 'M0 0L10 5L0 10z', fill: COL.nvme })));
     if (p.o === 'many') return h('svg', { viewBox: '0 0 340 210', className: 'gv' }, defs,
       h('rect', { x: 40, y: 20, width: 200, height: 150, rx: 6, fill: 'none', stroke: COL.ink, strokeWidth: 2 }),
-      T(46, 186, 'GPU chassis (4U class)', { className: 'gv-t gv-t--xs' }),
+      T(46, 186, 'R760xa · 2U GPU chassis', { className: 'gv-t gv-t--xs' }),
       [0, 1, 2, 3].map((i) => card(70 + i * 40, 40, 112, i)),
       h('rect', { x: 270, y: 20, width: 24, height: 150, rx: 4, fill: 'none', stroke: COL.line }),
       h('rect', { x: 272, y: 22, width: 20, height: 146, rx: 3, fill: COL.brand, className: 'gv-meter' }),
-      T(258, 186, 'PSU load', { className: 'gv-t gv-t--xs' }), T(40, 204, 'Up to 4–8 full-size GPUs', { className: 'gv-t gv-t--s' }));
+      T(258, 186, 'PSU load', { className: 'gv-t gv-t--xs' }), T(40, 204, '4 double-width or 8 single-width GPUs', { className: 'gv-t gv-t--s' }));
     // 2U and 1U seen from the rear: full-height GPUs lie flat in the risers (parallel to the board, Lisa 12-23); a double-wide card is taller than 1U
     const has = p.o === 'one';
     const flat = (x, y, w, hh, i, bad) => h('g', { key: x + '-' + y, className: bad ? '' : 'gv-drop', style: { animationDelay: (i || 0) * 140 + 'ms' } },
@@ -250,13 +252,19 @@
     const ref = React.useRef(null), api = React.useRef(null);
     const [failed, setFailed] = React.useState(false);
     React.useEffect(() => {
-      const go = () => { if (api.current || !ref.current) return; api.current = window.NSL3D.mount(ref.current); if (!api.current) setFailed(true); else { api.current.focus(p.cur, p.sel, p.drv); api.current.rotate(!!p.rot); } };
-      if (window.NSL3D) go(); else addEventListener('nsl3d-ready', go, { once: true });
-      return () => { removeEventListener('nsl3d-ready', go); if (api.current) api.current.destroy(); api.current = null; };
+      const go = () => { if (api.current || !ref.current) return; api.current = window.NSL3D.mount(ref.current); if (!api.current) setFailed(true); else { const q = last.current; api.current.focus(q.cur, q.sel, q.drv, q.gpu); api.current.rotate(!!q.rot); } };
+      // lazy: WebGL and the model files (about 5 MB) start only when the section comes near the viewport
+      let near = false, io = null;
+      const start = () => { if (window.NSL3D) go(); else addEventListener('nsl3d-ready', go, { once: true }); };
+      if ('IntersectionObserver' in window && ref.current) { io = new IntersectionObserver((e) => { if (!near && e.some((x) => x.isIntersecting)) { near = true; io.disconnect(); start(); } }, { rootMargin: '600px 0px' }); io.observe(ref.current); } else start();
+      return () => { if (io) io.disconnect(); removeEventListener('nsl3d-ready', go); if (api.current) api.current.destroy(); api.current = null; };
     }, []);
-    React.useEffect(() => { if (api.current) api.current.focus(p.cur, p.sel, p.drv); }, [p.cur, p.sel, p.drv]);
+    const last = React.useRef(p); last.current = p;
+    React.useEffect(() => { if (api.current) api.current.focus(p.cur, p.sel, p.drv, p.gpu); }, [p.cur, p.sel, p.drv, p.gpu]);
     React.useEffect(() => { if (api.current) api.current.rotate(!!p.rot); }, [p.rot]);
-    return failed ? h(ServerMap, { cur: p.cur }) : h('div', { className: 'gx3', 'data-rot': p.rot ? '1' : '0', 'data-view': p.view || null, ref }, h('span', { className: 'gx3__hint' }, 'Drag to turn'));
+    return failed ? h(ServerMap, { cur: p.cur }) : h('div', { className: 'gx3', 'data-rot': p.rot ? '1' : '0', 'data-view': p.view || null, ref }, h('span', { className: 'gx3__hint' }, 'Drag to turn'),
+      // D: a still of the opening shot (1U over 2U with rulers) holds the place until both models are in (Lisa 12-26)
+      p.view === 'd' && h('img', { className: 'gx3__ph', src: 'assets/htc-d-size.webp', alt: '', 'aria-hidden': true, decoding: 'async' }));
   }
 
   /* C · Hotspots: one big server picture with 4 numbered points (chassis height, GPU riser, drive bays, CPU socket); a click zooms to that part and opens the panel */
@@ -271,12 +279,12 @@
         h('div', { className: 'gx-c__pic' + (p.dim === '2d' ? '' : ' gx-c__pic--3d'), 'data-zoom': cur },
           // part switch, top-left of the scene, no numbers (Lisa 12-23: "1 Size" read like 1U)
           h('div', { className: 'gx-c__tabs nsl-bgroup', role: 'group', 'aria-label': 'Parts' }, Q.map((x) => h('button', { key: x.k, type: 'button', className: 'nsl-bgroup__item' + (cur === x.k ? ' is-active' : ''), 'aria-pressed': cur === x.k, onClick: () => setCur(x.k) }, x.q))),
-          p.dim === '2d' ? h(ServerMap, { cur }) : h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, cpu: p.ans.cpu, rot: p.rot }),
+          p.dim === '2d' ? h(ServerMap, { cur }) : h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, gpu: p.ans.gpu, cpu: p.ans.cpu, rot: p.rot }),
           Q.map((x, i) => { const d3 = p.dim !== '2d', sp = d3 ? null : spotPos(x.k, camOf(cur)); return h('button', { key: x.k + (d3 ? '3' : '2'), 'data-k': d3 ? x.k : undefined, type: 'button', tabIndex: d3 || sp ? 0 : -1, className: 'gx-spot' + (cur === x.k ? ' is-on' : '') + (d3 || sp ? '' : ' is-out'), style: sp ? { left: sp[0] + '%', top: sp[1] + '%' } : null, 'aria-label': x.ask, onClick: () => setCur(x.k) },
             h('span', null), h('em', null, x.q)); })),
         h('div', { className: 'gx-c__panel', key: cur },
           h('span', { className: 'gx-k' }, q.q), h('h3', { className: 'heading-md' }, q.ask),
-          h(Seg, { q, ans: p.ans, set: p.set }),
+          h(Seg, { q, ans: p.ans, set: p.set, shown: o.id }),
           h('p', { className: 'gx-c__note' }, h('b', null, o.t + '. '), o.note),
           h('div', { className: 'gx-c__viz', key: q.k + o.id }, h(VIZ[q.k], { o: o.id })),
           h(Result, p))));
@@ -285,7 +293,7 @@
 
   /* D · Scroll story (Lisa 12-23): sticky title, text on the left scrolls step by step (Size → Drives → CPU → GPU), the 3D server on the right
      stays pinned and changes with the step. No rotation, no hotspots. Each step keeps its answer buttons; the last one ends with the result. */
-  const D_TXT = { // copy and figures are Claude's drafts (Lisa to check with sales)
+  const D_TXT = { // copy is Claude's draft; GPU figures checked against the Dell R760 / R760xa service manuals (12-25), CPU and rack figures still to check with sales
     size: { lead: 'Rack servers are measured in units: 1U is 44.45 mm (1.75 in) of height. Every model here is 19 inches wide and slides into a standard rack on rails, so the real question is how many units it takes.',
       pts: [['1U · 44.5 mm', 'Web, VDI and virtualization nodes where rack space costs money. Colocation is billed per U, so a 1U server rents half the space of a 2U.'], ['2U · 88.9 mm', 'Room for up to 24 drives, more PCIe slots and GPUs, and bigger, quieter fans. Storage, databases and anything that may grow.']],
       facts: [['42U', 'full rack: 42 × 1U or 21 × 2U servers'], ['22U', 'half rack or office cabinet: 22 × 1U or 11 × 2U'], ['482.6 mm', 'the 19-inch rack width every Dell rack model fits'], ['1000 mm+', 'rack depth to plan for: the servers are 0.7–0.8 m deep, plus cables']] },
@@ -294,10 +302,13 @@
     cpu: { lead: 'Under the heatsinks sit one or two processors. Both families run the same software; they differ in cores, memory channels and licensing.',
       pts: [['Intel Xeon', 'Friendly to per-core licensing, the widest choice of models and generations, software often tuned for Intel.'], ['AMD EPYC', 'More cores, memory channels and PCIe lanes per socket: dense virtualization and fewer servers for the same load.']],
       facts: [['64 cores', 'top Intel Xeon per socket (5th Gen)'], ['96 cores', 'top AMD EPYC 9004 per socket'], ['8 vs 12', 'DDR5 memory channels per socket, Intel vs AMD'], ['2 sockets', 'in most 1U and 2U models; AMD also has 1-socket R6615 / R7615']] },
-    gpu: { lead: 'GPUs go into the risers at the back. In a 2U server a full-height card lies flat, parallel to the board; heavy AI training needs a GPU-optimized chassis.',
-      pts: [['No GPU', 'Most workloads: file, web, databases, virtualization. Any model fits.'], ['1–2 GPUs', 'Inference, VDI and rendering in a 2U server such as the R760 or R7625.'], ['4+ GPUs', 'Training and heavy AI: R760xa with four cards, XE9680 with eight.']],
-      facts: [['1U', 'low-profile single-slot cards only'], ['2 × DW', 'double-width GPUs in a 2U R760 or R7625'], ['4 × DW', 'R760xa, the GPU-optimized 2U'], ['8 GPUs', 'XE9680, 6U, for model training']] }
+    gpu: { lead: 'In the R760 the GPUs go into risers 1 and 4 at the back and lie flat, parallel to the board. They need the GPU kit: L-shaped heatsinks, an air shroud and high-performance fans. Heavy AI training needs a GPU-optimized chassis.',
+      pts: [['No GPU', 'Most workloads: file, web, databases, virtualization. Any model fits.'], ['1–2 GPUs', 'Inference, VDI and rendering: the R760 takes 2 double-width or 6 single-width cards.'], ['4+ GPUs', 'Training and heavy AI: the R760xa holds 4 double-width or 8 single-width GPUs in two front cages; the XE9680 takes eight.']],
+      facts: [['2 × DW', 'R760: risers 1 and 4, slots 2 and 7'], ['6 × SW', 'single-width cards in an R760'], ['4 × DW', 'R760xa front cages, or 8 single-width'], ['2.5" only', 'R760 with GPUs: no 3.5" drives, no rear drives']], seg: true }
   };
+  // model names in the D copy link to their model pages (Lisa 12-25), same URLs as the catalog cards
+  const MODEL_RX = /\b(XE9680|R760xa|R760|R660|R6615|R7615)\b/g;
+  const lk = (s) => s.split(MODEL_RX).map((x, i) => i % 2 ? h('a', { key: i, className: 'gx-d__m', href: 'model.html?m=' + x.toLowerCase() }, x) : x);
   const D_ORDER = ['size', 'drv', 'cpu', 'gpu'];
   function D(p) {
     const [cur, setCur] = React.useState('size');
@@ -323,14 +334,14 @@
       h('div', { className: 'gx-d__head' }, h('h2', { className: 'heading-2xl gx-h' }, 'How to choose a Dell PowerEdge server'),
         h('div', { className: 'gx-d__prog', 'aria-hidden': true }, D_ORDER.map((k) => { const q = Q.find((x) => x.k === k); return h('span', { key: k, className: cur === k ? 'is-on' : '' }, q.q); }))),
       h('div', { className: 'gx-d__body' },
-        h('div', { className: 'gx-d__stage' }, h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, cpu: p.ans.cpu, rot: false, view: 'd' })),
+        h('div', { className: 'gx-d__stage' }, h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, gpu: p.ans.gpu, cpu: p.ans.cpu, rot: false, view: 'd' })),
         h('div', { className: 'gx-d__steps' }, D_ORDER.map((k, i) => { const q = Q.find((x) => x.k === k), t = D_TXT[k];
           return h('section', { key: k, 'data-k': k, className: 'gx-d__step' + (cur === k ? ' is-on' : '') },
             h('span', { className: 'gx-k' }, '0' + (i + 1) + ' · ' + q.q), h('h3', { className: 'heading-lg' }, q.ask),
-            h('p', { className: 'gx-d__lead' }, t.lead),
-            t.pts.length > 0 && h('ul', { className: 'gx-d__pts' }, t.pts.map(([a, b]) => h('li', { key: a }, h('b', null, a), h('span', null, b)))),
-            t.facts && h('div', { className: 'gx-d__facts' }, t.facts.map(([a, b]) => h('div', { key: a }, h('b', null, a), h('span', null, b)))),
-            t.viz && h(Seg, { q, ans: p.ans, set: p.set }),
+            h('p', { className: 'gx-d__lead' }, lk(t.lead)),
+            t.pts.length > 0 && h('ul', { className: 'gx-d__pts' }, t.pts.map(([a, b]) => h('li', { key: a }, h('b', null, a), h('span', null, lk(b))))),
+            t.facts && h('div', { className: 'gx-d__facts' }, t.facts.map(([a, b]) => h('div', { key: a }, h('b', null, a), h('span', null, lk(b))))),
+            (t.viz || t.seg) && h(Seg, { q, ans: p.ans, set: p.set, shown: k === 'drv' ? 'sff' : null }),
             t.viz && h('div', { className: 'gx-d__viz' }, h(DrvViz, { o: p.ans.drv || 'sff' })),
             null); }))));
   }
