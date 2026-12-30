@@ -248,6 +248,7 @@
   }
 
   /* 3D view host (guide3d.js, module): mounts once, focus follows the picked part; null = fallback to the flat map */
+  const G3D_SRC = (document.querySelector('script[src*="guide.js"]') || {}).src ? document.querySelector('script[src*="guide.js"]').src.replace('guide.js', 'guide3d.js') : 'guide3d.js';
   function Server3D(p) {
     const ref = React.useRef(null), api = React.useRef(null);
     const [failed, setFailed] = React.useState(false);
@@ -255,7 +256,9 @@
       const go = () => { if (api.current || !ref.current) return; api.current = window.NSL3D.mount(ref.current); if (!api.current) setFailed(true); else { const q = last.current; api.current.focus(q.cur, q.sel, q.drv, q.gpu); api.current.rotate(!!q.rot); } };
       // lazy: WebGL and the model files (about 5 MB) start only when the section comes near the viewport
       let near = false, io = null;
-      const start = () => { if (window.NSL3D) go(); else addEventListener('nsl3d-ready', go, { once: true }); };
+      // three.js + guide3d.js load only when a 3D view is about to show (E with stills never loads them)
+      const start = () => { if (window.NSL3D) return go(); addEventListener('nsl3d-ready', go, { once: true });
+        if (!document.querySelector('script[data-g3d]')) { const sc = document.createElement('script'); sc.type = 'module'; sc.src = G3D_SRC; sc.dataset.g3d = '1'; document.head.appendChild(sc); } };
       if ('IntersectionObserver' in window && ref.current) { io = new IntersectionObserver((e) => { if (!near && e.some((x) => x.isIntersecting)) { near = true; io.disconnect(); start(); } }, { rootMargin: '600px 0px' }); io.observe(ref.current); } else start();
       return () => { if (io) io.disconnect(); removeEventListener('nsl3d-ready', go); if (api.current) api.current.destroy(); api.current = null; };
     }, []);
@@ -310,6 +313,15 @@
   const MODEL_RX = /\b(XE9680|R760xa|R760|R660|R6615|R7615)\b/g;
   const lk = (s) => s.split(MODEL_RX).map((x, i) => i % 2 ? h('a', { key: i, className: 'gx-d__m', href: 'model.html?m=' + x.toLowerCase() }, x) : x);
   const D_ORDER = ['size', 'drv', 'cpu', 'gpu'];
+  /* E = D with still frames instead of live 3D (Lisa 12-29, for comparison): 8 shots taken from the same 3D scene, desktop and phone
+     framings (assets/htc-d/<key>[-m].webp, ~0.5 MB + ~0.25 MB, lazy), stacked and cross-faded. No three.js, no GLB. */
+  const STILLS = ['size', 'drv-sff', 'drv-lff', 'drv-nvme', 'cpu', 'gpu-one', 'gpu-no', 'gpu-many'];
+  const stillKey = (cur, ans) => cur === 'drv' ? 'drv-' + (ans.drv || 'sff').toLowerCase() : cur === 'gpu' ? 'gpu-' + (ans.gpu || 'one') : cur;
+  function Stills(p) {
+    const k = stillKey(p.cur, p.ans);
+    return h('div', { className: 'gx-st' }, STILLS.map((n) => h('picture', { key: n, className: 'gx-st__f' + (n === k ? ' is-on' : '') },
+      h('img', { src: 'assets/htc-d/' + n + '.webp', alt: n === k ? 'Dell PowerEdge server: ' + n.replace('-', ' ') : '', loading: 'lazy', decoding: 'async' }))));
+  }
   function D(p) {
     const [cur, setCur] = React.useState('size');
     const root = React.useRef(null);
@@ -334,7 +346,7 @@
       h('div', { className: 'gx-d__head' }, h('h2', { className: 'heading-2xl gx-h' }, 'How to choose a Dell PowerEdge server'),
         h('div', { className: 'gx-d__prog', 'aria-hidden': true }, D_ORDER.map((k) => { const q = Q.find((x) => x.k === k); return h('span', { key: k, className: cur === k ? 'is-on' : '' }, q.q); }))),
       h('div', { className: 'gx-d__body' },
-        h('div', { className: 'gx-d__stage' }, h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, gpu: p.ans.gpu, cpu: p.ans.cpu, rot: false, view: 'd' })),
+        h('div', { className: 'gx-d__stage' }, p.still ? h(Stills, { cur, ans: p.ans }) : h(Server3D, { cur, sel: p.ans.size, drv: p.ans.drv, gpu: p.ans.gpu, cpu: p.ans.cpu, rot: false, view: 'd' })),
         h('div', { className: 'gx-d__steps' }, D_ORDER.map((k, i) => { const q = Q.find((x) => x.k === k), t = D_TXT[k];
           return h('section', { key: k, 'data-k': k, className: 'gx-d__step' + (cur === k ? ' is-on' : '') },
             h('span', { className: 'gx-k' }, '0' + (i + 1) + ' · ' + q.q), h('h3', { className: 'heading-lg' }, q.ask),
@@ -346,9 +358,9 @@
             null); }))));
   }
 
-  const V = ['0', 'a', 'b', 'c', 'd'];
-  const V_NAME = { 0: '0 · Сейчас (бенто)', a: 'A · Explorer', b: 'B · Квиз', c: 'C · Хотспоты', d: 'D · Скролл-история' };
-  const readV = () => { const m = /^#htc-([0abcd])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-htc'); if (V.includes(v)) return v; } catch (e) {} return 'a'; };
+  const V = ['0', 'a', 'b', 'c', 'd', 'e'];
+  const V_NAME = { 0: '0 · Сейчас (бенто)', a: 'A · Explorer', b: 'B · Квиз', c: 'C · Хотспоты', d: 'D · Скролл-история', e: 'E · Скролл на картинках' };
+  const readV = () => { const m = /^#htc-([0abcde])$/.exec(location.hash); if (m) return m[1]; try { const v = localStorage.getItem('nsl-v2-htc'); if (V.includes(v)) return v; } catch (e) {} return 'a'; };
 
   function Guide() {
     const [v, setVS] = React.useState(readV);
@@ -366,7 +378,7 @@
     React.useEffect(() => { const el = document.querySelector('.guide'); if (!el || !window.IntersectionObserver) return; const io = new IntersectionObserver((e) => setVis(e[0].isIntersecting), { threshold: 0.15 }); io.observe(el); return () => io.disconnect(); }, []);
     const p = { ans, set, reset, dim, rot };
     return h(React.Fragment, null,
-      v === 'a' ? h(A, p) : v === 'b' ? h(B, p) : v === 'c' ? h(C, p) : v === 'd' ? h(D, p) : null,
+      v === 'a' ? h(A, p) : v === 'b' ? h(B, p) : v === 'c' ? h(C, p) : v === 'd' ? h(D, p) : v === 'e' ? h(D, Object.assign({}, p, { still: true })) : null,
       vis && ReactDOM.createPortal(h('div', { className: 'fv fv--g', role: 'group', 'aria-label': 'Вариант How to choose' },
         h('span', { className: 'fv__t' }, 'Guide'),
         V.map((x) => h('button', { key: x, type: 'button', className: 'fv__b' + (v === x ? ' is-on' : ''), 'aria-pressed': v === x, title: V_NAME[x], onClick: () => setV(x) }, x.toUpperCase())),

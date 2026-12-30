@@ -937,7 +937,7 @@ body{overflow-x:clip}
 </style>
 <style>
 /* How to choose — interactive variants (guide.js). 0 keeps the bento; A/B/C hide it. */
-html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,html[data-htc=d] .hc-grid,html[data-htc=a] .hc-sketch,html[data-htc=b] .hc-sketch,html[data-htc=c] .hc-sketch,html[data-htc=d] .hc-sketch{display:none}
+html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,html[data-htc=d] .hc-grid,html[data-htc=e] .hc-grid,html[data-htc=e] .hc-sketch,html[data-htc=a] .hc-sketch,html[data-htc=b] .hc-sketch,html[data-htc=c] .hc-sketch,html[data-htc=d] .hc-sketch{display:none}
 .fv--g{bottom:144px}
 .gx{position:relative;z-index:1}
 .gx-h{margin:0}
@@ -1139,6 +1139,12 @@ html[data-htc=a] .hc-grid,html[data-htc=b] .hc-grid,html[data-htc=c] .hc-grid,ht
 /* D: placeholder still until the 2U and 1U models are loaded; it covers the stage like the canvas does (Lisa 12-26) */
 .gx3__ph{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;transition:opacity .5s}
 .gx3[data-full] .gx3__ph{opacity:0}
+/* E: still frames instead of the live 3D, cross-faded (same box as the D canvas) */
+.gx-st{position:absolute;inset:0}
+.gx-st__f{position:absolute;inset:0;opacity:0;transition:opacity .5s ease}
+.gx-st__f.is-on{opacity:1}
+.gx-st__f img{display:block;width:100%;height:100%;object-fit:contain}
+@media (prefers-reduced-motion:reduce){.gx-st__f{transition:none}}
 
 </style>
 </head>
@@ -1410,7 +1416,6 @@ document.querySelectorAll('.tsl__view').forEach(function(v){
 </script>
 <script src="catalog.js"></script>
 <script src="guide.js"></script>
-<script type="module" src="guide3d.js"></script>
 <script type="module" src="hero/hero.js"></script>
 <script>{const c=document.querySelector('.cta-final');const f=()=>{if(!c)return;const flat=location.hash==='#cta-flat';c.classList.toggle('cta-bg--flat',flat);c.classList.toggle('cta-bg--layers',!flat)};f();addEventListener('hashchange',f)}</script>
 <script>{
